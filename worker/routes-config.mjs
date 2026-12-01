@@ -47,7 +47,8 @@ export const CSP_REPORT_PATHS = ['/csp-report'];
 // /blog/* has to run first: not_found_handling is 404-page, so a story that exists
 // only in D1 would never reach the Worker. Known static slugs are passed straight
 // back to the asset binding inside worker/blog-pages.mjs.
-export const BLOG_WORKER_FIRST = ['/blog', '/blog/', '/blog/*', '/sitemap.xml', '/blog-admin', '/blog-admin/*'];
+// /blog/ is covered by /blog/*. Listing both makes Wrangler reject the config.
+export const BLOG_WORKER_FIRST = ['/blog', '/blog/*', '/sitemap.xml', '/blog-admin', '/blog-admin/*'];
 
 export const WORKER_FIRST_PATTERNS = [
   ...COMMISSION_PATHS,
