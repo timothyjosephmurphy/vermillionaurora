@@ -1,0 +1,507 @@
+// /blog-admin/: write a story, drop in photos, preview, then press Publish.
+// Password is the Worker secret BLOG_ADMIN_PASSWORD. Nothing here publishes on its own.
+import { STATIC_BLOG_SLUGS } from '../src/content/blog/static-slugs.mjs';
+import { authed, bearerToken, clientIp, cookieHeader, loginAllowed, LOGIN_FAIL_DELAY_MS, noteLoginFail, noteLoginOk, same, secretsAreDistinct, sessionCookie } from './blog-auth.mjs';
+import { isWebp, jpegSize, MAX_IMAGE_BYTES, photoKey, socialKey, validBase, validHash, validSlug, variantHeight, variantWidths, writeImage } from './blog-images.mjs';
+import { publishProblems } from './blog-render.mjs';
+import { anyPost, bumpRevision, listAll, photosFor, tablesReady } from './blog-store.mjs';
+
+const RESERVED = new Set([...STATIC_BLOG_SLUGS, 'index']);
+const json = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
+const MISSING_SECRET = 'Set the BLOG_ADMIN_PASSWORD Worker secret. The editor does nothing until that secret exists.';
+const MISSING_TOKEN = 'Set the BLOG_API_TOKEN Worker secret. The assistant API does nothing until that secret exists.';
+const SAME_SECRET = 'BLOG_API_TOKEN must be different from BLOG_ADMIN_PASSWORD.';
+const MISSING_TABLES = 'Apply catalog/d1/blog-schema.sql to the tjm-catalog database.';
+const API_SCOPE = 'blog-api';
+
+const line = (value, max) => {
+  const s = String(value ?? '').replace(/\s+/g, ' ').trim();
+  if (s.length > max) throw Error('That text is too long.');
+  return s;
+};
+
+async function stored(bucket, key) {
+  if (!bucket) return false;
+  if (typeof bucket.head === 'function') return !!(await bucket.head(key));
+  const hit = await bucket.get(key);
+  return !!hit;
+}
+
+export async function blogAdmin(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/blog-admin' && request.method === 'GET') {
+    return new Response(PAGE, {
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'same-origin',
+      },
+    });
+  }
+  if (!path.startsWith('/blog-admin/api/')) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  if (!env.CATALOG_DB) return json({ error: 'The catalog database is not connected.' }, 503);
+  const op = path.slice('/blog-admin/api/'.length);
+  const db = env.CATALOG_DB;
+  const machine = !!bearerToken(request);
+  try {
+    if (!await tablesReady(db)) return json({ error: MISSING_TABLES }, 503);
+    if (machine) {
+      const denied = await machineGate(request, env, db);
+      if (denied) return denied;
+    } else {
+      if (!env.BLOG_ADMIN_PASSWORD) return json({ error: MISSING_SECRET }, 503);
+      if (request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('Origin') !== url.origin) return json({ error: 'Wrong origin.' }, 403);
+    }
+    if (!machine && op === 'login' && request.method === 'POST') {
+      const ip = clientIp(request);
+      if (!await loginAllowed(db, ip)) return json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
+      const { password } = await request.json().catch(() => ({}));
+      if (!password || !await same(password, env.BLOG_ADMIN_PASSWORD)) {
+        await new Promise(r => setTimeout(r, LOGIN_FAIL_DELAY_MS));
+        await noteLoginFail(db, ip);
+        return json({ error: 'Wrong password.' }, 403);
+      }
+      await noteLoginOk(db, ip);
+      return json({ ok: true }, 200, { 'Set-Cookie': await sessionCookie(env.BLOG_ADMIN_PASSWORD) });
+    }
+    if (op === 'logout' && request.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': cookieHeader('', 0) });
+    if (op === 'session' && request.method === 'GET') {
+      if (!machine && !await authed(request, env)) return json({ ok: false }, 401);
+      return json({ ok: true, machine });
+    }
+    if (!machine && !await authed(request, env)) return json({ error: 'Sign in first.' }, 401);
+    if (op === 'posts' && request.method === 'GET') {
+      const posts = (await listAll(db)).map(({ body_md, ...rest }) => rest);
+      return json({ posts });
+    }
+    if (op === 'post' && request.method === 'GET') {
+      const slug = url.searchParams.get('slug') || '';
+      const post = await anyPost(db, slug);
+      if (!post) return json({ error: 'No story with that address.' }, 404);
+      return json({ post, photos: await photosFor(db, slug) });
+    }
+    if (op === 'save' && request.method === 'POST') return json(await savePost(db, await request.json().catch(() => ({})), { machine }));
+    if (op === 'publish' && request.method === 'POST') return json(await setStatus(db, await request.json().catch(() => ({})), 'published', { machine }));
+    if (op === 'unpublish' && request.method === 'POST') return json(await setStatus(db, await request.json().catch(() => ({})), 'draft', { machine }));
+    if (op === 'photo' && request.method === 'PUT') return jsonResult(await putPhoto(env, url, request));
+    if (op === 'photo/done' && request.method === 'POST') return json(await finishPhoto(env, await request.json().catch(() => ({}))));
+    if (op === 'social' && request.method === 'PUT') return jsonResult(await putSocial(env, url, request));
+    return json({ error: 'Unknown request.' }, 404);
+  } catch (error) {
+    const message = error?.message || 'Request failed.';
+    const unavailable = /no such table|not configured|blog-schema|BLOG_ADMIN_PASSWORD/i.test(message);
+    return json({ error: /no such table/i.test(message) ? MISSING_TABLES : message }, unavailable ? 503 : 400);
+  }
+}
+
+async function machineGate(request, env, db) {
+  if (!env.BLOG_API_TOKEN) return json({ error: MISSING_TOKEN }, 503);
+  if (!await secretsAreDistinct(env)) return json({ error: SAME_SECRET }, 503);
+  const ip = clientIp(request);
+  if (!await loginAllowed(db, ip, Date.now(), API_SCOPE)) return json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
+  if (!await same(bearerToken(request), env.BLOG_API_TOKEN)) {
+    await new Promise(r => setTimeout(r, LOGIN_FAIL_DELAY_MS));
+    await noteLoginFail(db, ip, Date.now(), API_SCOPE);
+    return json({ error: 'Wrong token.' }, 401);
+  }
+  await noteLoginOk(db, ip, API_SCOPE);
+  return null;
+}
+
+function jsonResult(result) {
+  if (result?.conflict) return json({ error: result.error }, 409);
+  return json(result);
+}
+
+function publishFlag(body, machine) {
+  if (!machine || body.publish == null || body.publish === false) return false;
+  if (body.publish === true) return true;
+  throw Error('Pass publish=true to publish. Otherwise the story stays a draft.');
+}
+
+async function savePost(db, body, { machine = false } = {}) {
+  const slug = String(body.slug || '').toLowerCase();
+  if (!validSlug(slug)) throw Error('Use a slug like my-new-story.');
+  const title = line(body.title, 200);
+  if (!title) throw Error('A title is required.');
+  const summary = line(body.summary, 400);
+  const markdown = String(body.body ?? '').replace(/\r\n/g, '\n');
+  if (markdown.length > 100000) throw Error('The story is too long.');
+  const date = String(body.date || '').trim();
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('Use a date like 2026-12-01.');
+  const override = body.bitcoinOverride ? 1 : 0;
+  const wantPublish = publishFlag(body, machine);
+  const now = new Date().toISOString();
+  const cur = await anyPost(db, slug);
+  if (!cur && RESERVED.has(slug)) throw Error('That address is already used by a story on the site.');
+  if (machine && cur?.status === 'published' && !wantPublish) throw Error('This story is already live. Pass publish=true to update it, or unpublish it first.');
+  let cardKey = cur?.card_key || null;
+  let cardAlt = cur?.card_alt || '';
+  let hero = cur?.hero_id || null;
+  if (body.heroId) {
+    const id = String(body.heroId);
+    if (!validHash(id)) throw Error('Choose a photo that was uploaded for this story.');
+    const photos = await photosFor(db, slug);
+    const photo = photos.find(item => item.id === id);
+    if (!photo) throw Error('Upload the card photo before choosing it.');
+    const pick = photo.variants.find(item => item.width >= 960) || photo.variants[photo.variants.length - 1];
+    if (!pick) throw Error('That photo has no sizes yet.');
+    cardKey = pick.key;
+    cardAlt = photo.alt;
+    hero = id;
+  }
+  const next = {
+    slug, title, summary, body_md: markdown, published_on: date || cur?.published_on || null,
+    updated_at: now, status: cur?.status || 'draft', card_key: cardKey, card_alt: cardAlt,
+    social_key: cur?.social_key || null, bitcoin_override: override, hero_id: hero,
+  };
+  if (cur?.status === 'published') {
+    const problems = publishProblems(next, await photosFor(db, slug));
+    if (problems.length) throw Error(problems[0]);
+  }
+  if (!cur) {
+    await db.prepare(`INSERT INTO blog_posts (slug, title, summary, body_md, published_on, updated_at, created_at, status, card_key, card_alt, social_key, bitcoin_override, hero_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, NULL, ?, ?)`).bind(slug, title, summary, markdown, next.published_on, now, now, cardKey, cardAlt, override, hero).run();
+  } else {
+    await db.prepare(`UPDATE blog_posts SET title=?, summary=?, body_md=?, published_on=?, updated_at=?, card_key=?, card_alt=?, bitcoin_override=?, hero_id=? WHERE slug=?`)
+      .bind(title, summary, markdown, next.published_on, now, cardKey, cardAlt, override, hero, slug).run();
+    if (cur.status === 'published') await bumpRevision(db);
+  }
+  if (wantPublish) {
+    const published = await setStatus(db, { ...body, slug, publish: true }, 'published', { machine: true });
+    return { ...published, slug, preview: `/blog/${slug}/?preview=1` };
+  }
+  return { ok: true, slug, status: cur?.status || 'draft', preview: `/blog/${slug}/?preview=1` };
+}
+
+async function setStatus(db, body, status, { machine = false } = {}) {
+  const slug = String(body.slug || '');
+  const cur = await anyPost(db, slug);
+  if (!cur) throw Error('Save the story before publishing it.');
+  if (status === 'published' && machine && body.publish !== true) throw Error('Pass publish=true to publish. Otherwise the story stays a draft.');
+  const now = new Date().toISOString();
+  if (status === 'published') {
+    const post = { ...cur, bitcoin_override: body.bitcoinOverride ? 1 : cur.bitcoin_override };
+    if (body.bitcoinOverride) {
+      await db.prepare('UPDATE blog_posts SET bitcoin_override=1, updated_at=? WHERE slug=?').bind(now, slug).run();
+      post.bitcoin_override = 1;
+      post.updated_at = now;
+    }
+    const problems = publishProblems(post, await photosFor(db, slug));
+    if (problems.length) throw Error(problems.join(' '));
+    await db.prepare(`UPDATE blog_posts SET status='published', published_on=?, updated_at=? WHERE slug=?`).bind(post.published_on, now, slug).run();
+  } else {
+    await db.prepare(`UPDATE blog_posts SET status='draft', updated_at=? WHERE slug=?`).bind(now, slug).run();
+  }
+  const revision = await bumpRevision(db);
+  return { ok: true, status, revision, url: `/blog/${slug}/` };
+}
+
+async function putPhoto(env, url, request) {
+  const slug = url.searchParams.get('slug') || '';
+  const id = url.searchParams.get('id') || '';
+  const base = url.searchParams.get('base') || '';
+  const width = Number(url.searchParams.get('width'));
+  const sourceWidth = Number(url.searchParams.get('sw'));
+  const sourceHeight = Number(url.searchParams.get('sh'));
+  if (!validSlug(slug) || !validHash(id) || !validBase(base)) throw Error('That photo name is not allowed.');
+  if (!await anyPost(env.CATALOG_DB, slug)) throw Error('Save the story before uploading a photo.');
+  if (!variantWidths(sourceWidth).includes(width) || sourceHeight < 1 || sourceHeight > 12000) throw Error('That photo size is not one this story uses.');
+  if (request.headers.get('Content-Type') !== 'image/webp') throw Error('Upload WebP.');
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength < 100 || bytes.byteLength > MAX_IMAGE_BYTES || !isWebp(bytes)) throw Error('That file is not a WebP image.');
+  const key = photoKey(slug, base, id, width);
+  const wrote = await writeImage(env.IMAGES, key, bytes, 'image/webp', url.searchParams.get('replace') === '1');
+  if (wrote.conflict) return { error: 'That photo is already stored. Confirm replace to overwrite it.', conflict: true, status: 409 };
+  return { ok: true, key, unchanged: !!wrote.unchanged };
+}
+
+async function finishPhoto(env, body) {
+  const slug = String(body.slug || '');
+  const id = String(body.id || '');
+  const base = String(body.base || '');
+  const alt = line(body.alt, 300);
+  const width = Number(body.width);
+  const height = Number(body.height);
+  if (!alt) throw Error('Every photo needs alt text.');
+  if (!validSlug(slug) || !validHash(id) || !validBase(base)) throw Error('That photo name is not allowed.');
+  const post = await anyPost(env.CATALOG_DB, slug);
+  if (!post) throw Error('Save the story before uploading a photo.');
+  const widths = variantWidths(width);
+  if (!widths.length || height < 1) throw Error('That photo has no usable size.');
+  const variants = widths.map(w => ({ key: photoKey(slug, base, id, w), width: w, height: variantHeight(width, height, w) }));
+  for (const variant of variants) {
+    if (!await stored(env.IMAGES, variant.key)) throw Error('Upload the photo again. A size is missing.');
+  }
+  const now = new Date().toISOString();
+  await env.CATALOG_DB.prepare(`INSERT INTO blog_photos (id, slug, alt, base, width, height, variants_json, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(slug, id) DO UPDATE SET alt=excluded.alt, base=excluded.base, width=excluded.width, height=excluded.height, variants_json=excluded.variants_json`)
+    .bind(id, slug, alt, base, width, height, JSON.stringify(variants), now).run();
+  if (body.card || !post.card_key) {
+    const pick = variants.find(item => item.width >= 960) || variants[variants.length - 1];
+    await env.CATALOG_DB.prepare('UPDATE blog_posts SET card_key=?, card_alt=?, hero_id=?, updated_at=? WHERE slug=?').bind(pick.key, alt, id, now, slug).run();
+    if (post.status === 'published') await bumpRevision(env.CATALOG_DB);
+  }
+  return { ok: true, id, variants };
+}
+
+async function putSocial(env, url, request) {
+  const slug = url.searchParams.get('slug') || '';
+  if (!validSlug(slug)) throw Error('Use a slug like my-new-story.');
+  const post = await anyPost(env.CATALOG_DB, slug);
+  if (!post) throw Error('Save the story before uploading a photo.');
+  if (request.headers.get('Content-Type') !== 'image/jpeg') throw Error('Upload a JPEG share image.');
+  const bytes = await request.arrayBuffer();
+  const size = jpegSize(bytes);
+  if (!size || size.width !== 1200 || size.height !== 630 || bytes.byteLength > MAX_IMAGE_BYTES) throw Error('The share image must be a 1200 by 630 JPEG.');
+  const key = socialKey(slug);
+  const wrote = await writeImage(env.IMAGES, key, bytes, 'image/jpeg', url.searchParams.get('replace') === '1');
+  if (wrote.conflict) return { error: 'The share image is already stored. Confirm replace to overwrite it.', conflict: true, status: 409 };
+  const now = new Date().toISOString();
+  await env.CATALOG_DB.prepare('UPDATE blog_posts SET social_key=?, updated_at=? WHERE slug=?').bind(key, now, slug).run();
+  if (post.status === 'published') await bumpRevision(env.CATALOG_DB);
+  return { ok: true, key };
+}
+
+export const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Stories admin</title>
+<style>
+body{margin:0;background:#fff;color:#2c2924;font:16px/1.5 Inter,system-ui,sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:14px 20px;background:#2c2924;color:#fff}
+header a{color:#fff;text-decoration:none;font-weight:600}
+header h1{font-size:18px;margin:0 auto 0 0;font-weight:600}
+main{display:grid;grid-template-columns:280px 1fr;gap:24px;padding:20px;max-width:1180px;margin:0 auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+#list button,#tools button,button{font:inherit;padding:8px 12px;cursor:pointer;border:1px solid #d8cfc2;background:#fff;border-radius:6px}
+#list button{display:block;width:100%;text-align:left;border-radius:0;border-left:0;border-right:0}
+#list button[aria-current]{background:#fafafa}
+label{display:block;margin:12px 0 4px;font-size:.9rem}
+input[type=text],input[type=date],textarea,select{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #d8cfc2;border-radius:6px}
+textarea{min-height:280px;resize:vertical}
+#drop{border:1px dashed #d8cfc2;border-radius:8px;padding:16px;background:#fafafa;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.msg{min-height:1.4em}
+.err{color:#9c3e32}
+iframe{width:100%;height:640px;border:1px solid #d8cfc2;border-radius:8px;background:#fff}
+.check{display:flex;gap:8px;align-items:flex-start;margin:14px 0}
+.check input{margin-top:4px}
+small{color:#6f685e}
+</style></head><body>
+<header><h1><a href="/">TJ Murphy</a> · Stories admin</h1><button id="logout" hidden>Sign out</button></header>
+<div id="login" style="max-width:520px;padding:32px 20px">
+<p>Write a story, add photos, look at the preview, then press Publish. Nothing goes on the site until you do. This page needs its own password, stored as the Worker secret BLOG_ADMIN_PASSWORD.</p>
+<form id="lf"><label>Password <input type="password" id="pw" autocomplete="current-password" required></label><button>Sign in</button><p class="msg err" id="lm"></p></form>
+</div>
+<main id="app" hidden>
+<div>
+<p><button id="newer" type="button">New story</button></p>
+<div id="list"></div>
+</div>
+<div>
+<p id="state" class="msg"></p>
+<form id="form">
+<label>Title <input type="text" id="title" required></label>
+<label>Address <input type="text" id="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required> <small>This becomes /blog/your-address/. It cannot be changed after the first save.</small></label>
+<label>Date <input type="date" id="date" required></label>
+<label>Summary <input type="text" id="summary" maxlength="400" required> <small>Shown on the story card.</small></label>
+<label>Story <textarea id="body"></textarea></label>
+<p class="row"><button type="button" id="bitcoin">Insert the Bitcoin line</button></p>
+<label class="check"><input type="checkbox" id="notart"> <span>This post is not about my art, prints, or books. Stories about the work for sale have to say that readers can pay with Bitcoin. Check this only for music, a personal note, or anything else that is not about that work.</span></label>
+<div id="drop">Drop photos here, or choose a file. The browser makes the 480, 960, and 1600 WebP sizes, and the share image.</div>
+<label>Alt text <input type="text" id="alt" placeholder="What the photo shows"></label>
+<p class="row"><input type="file" id="file" accept="image/*"> <label class="check"><input type="checkbox" id="makecard" checked> <span>Use this photo as the card and the share image</span></label></p>
+<label>Card image <select id="hero"></select></label>
+<div class="row" id="tools">
+<button type="submit">Save</button>
+<button type="button" id="preview">Preview</button>
+<button type="button" id="publish">Publish</button>
+<button type="button" id="unpublish" hidden>Unpublish</button>
+</div>
+<p class="msg" id="m"></p>
+</form>
+<iframe id="frame" title="Story preview" hidden></iframe>
+</div>
+</main>
+<script>
+const $=function(s){return document.querySelector(s);};
+let posts=[], current=null, slugLocked=false, timer=0, files={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function api(p,o){
+  o=o||{};
+  return fetch('/blog-admin/api/'+p,{credentials:'same-origin',method:o.method||'GET',headers:Object.assign({},o.json?{'Content-Type':'application/json'}:{},o.headers||{}),body:o.json?JSON.stringify(o.json):o.body}).then(function(r){
+    return (r.headers.get('Content-Type')||'').indexOf('json')>=0?r.json().then(function(j){return {r:r,j:j};}):Promise.resolve({r:r,j:null});
+  }).then(function(x){
+    if(x.r.status===409){var err=Error((x.j&&x.j.error)||'Already stored'); err.conflict=true; throw err;}
+    if(!x.r.ok)throw Error((x.j&&x.j.error)||x.r.statusText);
+    return x.j;
+  });
+}
+function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});}
+function slugify(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);}
+function say(text, bad){var n=$('#m'); n.textContent=text||''; n.className=bad?'msg err':'msg';}
+function payload(){return {slug:$('#slug').value.trim(), title:$('#title').value.trim(), summary:$('#summary').value.trim(), body:$('#body').value, date:$('#date').value, bitcoinOverride:$('#notart').checked, heroId:$('#hero').value};}
+function save(){
+  var body=payload();
+  if(!body.slug||!body.title){say('Add a title and an address first.', true); return Promise.reject(Error('missing'));}
+  return api('save',{method:'POST',json:body}).then(function(res){
+    slugLocked=true; $('#slug').readOnly=true; current=res.slug; say(res.status==='published'?'Saved. The live story is updated.':'Saved as a draft.');
+    return loadList();
+  }).catch(function(err){if(err.message!=='missing')say(err.message,true); throw err;});
+}
+function loadList(){
+  return api('posts').then(function(data){
+    posts=data.posts||[];
+    $('#list').innerHTML=posts.map(function(p){
+      return '<button type="button" data-slug="'+esc(p.slug)+'"'+(p.slug===current?' aria-current="true"':'')+'>'+esc(p.title)+'<br><small>'+esc(p.status)+' · '+esc(p.published_on||'no date')+'</small></button>';
+    }).join('')||'<p><small>No stories yet.</small></p>';
+  });
+}
+function fill(data){
+  var p=data.post, photos=data.photos||[];
+  current=p.slug; slugLocked=true;
+  $('#title').value=p.title||''; $('#slug').value=p.slug; $('#slug').readOnly=true;
+  $('#date').value=p.published_on||today(); $('#summary').value=p.summary||''; $('#body').value=p.body_md||'';
+  $('#notart').checked=!!p.bitcoin_override;
+  $('#hero').innerHTML=photos.map(function(photo){return '<option value="'+esc(photo.id)+'"'+(photo.id===p.hero_id?' selected':'')+'>'+esc(photo.alt||photo.id)+'</option>';}).join('');
+  $('#unpublish').hidden=p.status!=='published';
+  $('#state').textContent=p.status==='published'?'This story is live. Save updates the live page. Unpublish takes it off the site.':'Draft. Preview does not list it. Publish is what makes it live.';
+}
+function openPost(slug){
+  return api('post?slug='+encodeURIComponent(slug)).then(fill).catch(function(err){say(err.message,true);});
+}
+function blank(){
+  current=null; slugLocked=false; $('#form').reset(); $('#slug').readOnly=false; $('#date').value=today();
+  $('#hero').innerHTML=''; $('#unpublish').hidden=true; $('#frame').hidden=true; $('#state').textContent='New draft. Nothing is public.';
+  say('');
+}
+function widths(n){var out=[]; [480,960,1600].forEach(function(w){if(w<n)out.push(w);}); if(n<=1600)out.push(n); else out.push(1600); return out;}
+function blobOf(bmp,w,h,type,q){
+  var c=document.createElement('canvas'); c.width=w; c.height=h;
+  var g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+  if(type==='image/jpeg'){g.fillStyle='rgb(244,239,232)'; g.fillRect(0,0,w,h);} 
+  g.drawImage(bmp,0,0,w,h);
+  return new Promise(function(resolve,reject){c.toBlob(function(blob){blob?resolve(blob):reject(Error('This browser could not make the image.'));},type,q);});
+}
+function sha10(buf){return crypto.subtle.digest('SHA-256',buf).then(function(d){return Array.from(new Uint8Array(d)).map(function(b){return b.toString(16).padStart(2,'0');}).join('').slice(0,10);});}
+function putFile(path, blob, type){
+  return fetch('/blog-admin/api/'+path,{method:'PUT',credentials:'same-origin',headers:{'Content-Type':type},body:blob}).then(function(r){
+    return r.json().catch(function(){return null;}).then(function(j){return {r:r,j:j};});
+  }).then(function(x){
+    if(x.r.status===409){
+      if(!confirm((x.j&&x.j.error)||'Replace the stored file?'))throw Error('Left the existing file in place.');
+      var join=path.indexOf('?')>=0?'&':'?';
+      return fetch('/blog-admin/api/'+path+join+'replace=1',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':type},body:blob}).then(function(r){
+        return r.json().then(function(j){if(!r.ok)throw Error(j.error||r.statusText); return j;});
+      });
+    }
+    if(!x.r.ok)throw Error((x.j&&x.j.error)||x.r.statusText);
+    return x.j;
+  });
+}
+function uploadSocial(slug, bmp){
+  var w=bmp.width,h=bmp.height,maxW=1140,maxH=590,scale=Math.min(maxW/w,maxH/h,1);
+  var dw=Math.max(1,Math.round(w*scale)), dh=Math.max(1,Math.round(h*scale));
+  var c=document.createElement('canvas'); c.width=1200; c.height=630;
+  var g=c.getContext('2d'); g.fillStyle='rgb(244,239,232)'; g.fillRect(0,0,1200,630);
+  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+  g.drawImage(bmp,(1200-dw)/2,(630-dh)/2,dw,dh);
+  return new Promise(function(resolve,reject){c.toBlob(function(blob){blob&&blob.type==='image/jpeg'?resolve(blob):reject(Error('This browser cannot make the JPEG share image. Use Chrome, Edge, or Firefox.'));},'image/jpeg',0.84);})
+    .then(function(blob){return putFile('social?slug='+encodeURIComponent(slug), blob, 'image/jpeg');});
+}
+function uploadOne(file, alt, asCard){
+  var slug=$('#slug').value.trim();
+  return file.arrayBuffer().then(function(buf){return sha10(buf).then(function(id){return {buf:buf,id:id};});}).then(function(got){
+    return createImageBitmap(file,{imageOrientation:'from-image'}).then(function(bmp){
+      var base=(file.name||'photo').toLowerCase().replace(/\\.[a-z0-9]+$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'photo';
+      var list=widths(bmp.width);
+      var chain=Promise.resolve();
+      list.forEach(function(w){
+        chain=chain.then(function(){
+          var h=Math.max(1,Math.round(w*bmp.height/bmp.width));
+          say('Preparing '+w+' px…');
+          return blobOf(bmp,w,h,'image/webp',0.8).then(function(blob){
+            if(blob.type!=='image/webp')throw Error('This browser cannot make WebP. Use Chrome, Edge, or Firefox.');
+            var q='photo?slug='+encodeURIComponent(slug)+'&id='+got.id+'&base='+encodeURIComponent(base)+'&width='+w+'&sw='+bmp.width+'&sh='+bmp.height;
+            return putFile(q, blob, 'image/webp');
+          });
+        });
+      });
+      return chain.then(function(){
+        return api('photo/done',{method:'POST',json:{slug:slug,id:got.id,base:base,alt:alt,width:bmp.width,height:bmp.height,card:!!asCard}});
+      }).then(function(){
+        files[got.id]=file;
+        if($('#body').value.indexOf('photo:'+got.id)<0){
+          var gap=$('#body').value&&!$('#body').value.endsWith('\\n')?'\\n\\n':'';
+          $('#body').value=$('#body').value+gap+'!['+alt.replace(/\\]/g,'')+'](photo:'+got.id+')';
+        }
+        if(asCard)return uploadSocial(slug,bmp);
+      }).then(function(){bmp.close&&bmp.close(); return save();}).then(function(){return openPost(slug);});
+    });
+  });
+}
+$('#lf').onsubmit=function(e){e.preventDefault(); api('login',{method:'POST',json:{password:$('#pw').value}}).then(function(){$('#pw').value=''; return boot();}).catch(function(err){$('#lm').textContent=err.message;});};
+$('#logout').onclick=function(){api('logout',{method:'POST'}).then(function(){location.reload();});};
+$('#newer').onclick=blank;
+$('#list').onclick=function(e){var b=e.target.closest('button[data-slug]'); if(b)openPost(b.getAttribute('data-slug'));};
+$('#title').oninput=function(){if(!slugLocked)$('#slug').value=slugify($('#title').value); schedule();};
+$('#slug').oninput=function(){slugLocked=$('#slug').value!==slugify($('#title').value);};
+['summary','body','date'].forEach(function(id){$('#'+id).oninput=schedule;});
+$('#notart').onchange=schedule;
+function schedule(){
+  clearTimeout(timer);
+  if(!current)return;
+  if(!$('#unpublish').hidden)return;
+  timer=setTimeout(function(){save().catch(function(){});},1500);
+}
+$('#form').onsubmit=function(e){e.preventDefault(); save().catch(function(){});};
+$('#bitcoin').onclick=function(){
+  var line='You can pay with Bitcoin.';
+  if($('#body').value.indexOf(line)>=0){say('That line is already in the story.'); return;}
+  var gap=$('#body').value&&!$('#body').value.endsWith('\\n')?'\\n\\n':'';
+  $('#body').value=$('#body').value+gap+line; schedule();
+};
+$('#preview').onclick=function(){
+  save().then(function(){
+    var src='/blog/'+$('#slug').value+'/?preview=1';
+    $('#frame').hidden=false; $('#frame').src=src;
+  }).catch(function(){});
+};
+$('#publish').onclick=function(){
+  if(!confirm('Publish this story on tjm.art now?'))return;
+  save().then(function(){return api('publish',{method:'POST',json:{slug:$('#slug').value,bitcoinOverride:$('#notart').checked}});})
+    .then(function(res){say('Published. '+res.url); return openPost($('#slug').value).then(loadList);}).catch(function(err){say(err.message,true);});
+};
+$('#unpublish').onclick=function(){
+  if(!confirm('Take this story off the site? The draft stays here.'))return;
+  api('unpublish',{method:'POST',json:{slug:$('#slug').value}}).then(function(){say('Unpublished. It is a draft again.'); return openPost($('#slug').value).then(loadList);}).catch(function(err){say(err.message,true);});
+};
+function take(list){
+  var alt=$('#alt').value.trim();
+  if(!alt){say('Write the alt text first.', true); return;}
+  var file=list&&list[0]; if(!file){say('Choose a photo.', true); return;}
+  var asCard=$('#makecard').checked||!$('#hero').value;
+  save().then(function(){say('Uploading…'); return uploadOne(file, alt, asCard);}).then(function(){say('Photo added.'); $('#alt').value=''; $('#file').value='';}).catch(function(err){say(err.message,true);});
+}
+$('#file').onchange=function(){take($('#file').files);};
+var drop=$('#drop');
+drop.ondragover=function(e){e.preventDefault();};
+drop.ondrop=function(e){e.preventDefault(); take(e.dataTransfer.files);};
+$('#hero').onchange=function(){
+  var id=$('#hero').value, file=files[id], slug=$('#slug').value;
+  if(!file||!slug)return;
+  createImageBitmap(file,{imageOrientation:'from-image'}).then(function(bmp){return uploadSocial(slug,bmp).then(function(){bmp.close&&bmp.close(); return save();});})
+    .then(function(){say('Share image updated.');}).catch(function(err){say(err.message,true);});
+};
+function boot(){
+  return api('session').then(function(){
+    $('#login').hidden=true; $('#app').hidden=false; $('#logout').hidden=false; $('#date').value=$('#date').value||today();
+    return loadList();
+  });
+}
+api('session').then(function(){return boot();}).catch(function(err){
+  if(err.message&&err.message.indexOf('secret')>=0||err.message.indexOf('blog-schema')>=0){$('#lm').textContent=err.message;}
+});
+</script></body></html>`;

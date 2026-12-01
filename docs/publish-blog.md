@@ -1,55 +1,59 @@
 # Publish a Stories from the Studio post
 
-`main` is production. The ruleset **Protected releases** blocks a direct push and requires a pull request whose **`gate`** check is green on an up-to-date branch. Squash-merge is the publish step. Cloudflare Workers Builds then deploys the website Worker from `main`. `.github/workflows/deploy-production.yml` deploys the checkout Worker first, waits for that website version, and checks the live article when the push touches the blog.
+New stories go out from the editor at **https://tjm.art/blog-admin/**. After the one-time setup below, a post does not need a pull request, a merge, or a deploy, and it does not change site code.
 
-A pull request that only changes a story uses the **blog** tier of `.github/workflows/release-gate.yml`. That job runs `npm ci` without downloading browsers, `npm run build`, the catalog drift check, and a check that each new `static/blog/<slug>/index.html` is linked from the blog index. It does not install Chromium or WebKit and it does not run Playwright. Checkout, worker, catalog code, and other site changes keep their existing tiers.
+The stories already on the site stay as modules in `src/content/blog/posts/`. This path does not move them.
 
-## 1. Write the post
+## One-time setup
 
-Start from latest `main`. Copy `static/blog/finding-a-sound-bass-from-dad/index.html` to `static/blog/<slug>/index.html`. The slug is lowercase letters, numbers, and hyphens. Keep one `<h1>`, a `<main>`, and at least one photo. Point photos at `/display/<file>.webp`. Point video and its poster at absolute `https://img.tjm.art/blog/<slug>/...` URLs.
+Do this once, after the editor code is on `main` and Workers Builds has deployed it. Do not put the password in the repo, in `wrangler.jsonc`, or in a shell command that keeps it in history.
 
-Keep the page background plain white. The copied template sets `--paper:#fff`, `theme-color` to `#fff`, and `body { background:#fff }` with no radial gradient. Cards and panels that need to sit off the page use `#fafafa`. Leave that white page in place when you edit the copy. Every story prominently says you can pay with Bitcoin.
-
-The production build writes `sitemap.xml` from every public page, and writes `/blog/feed.xml` (RSS) and `/blog/atom.xml` (Atom) from the static story cards on the blog index. A new card is enough; do not hand-edit those three files.
-
-Add a card at the top of `src/pages/blog/index.astro`, using the same markup as the cards already there. One `data-static-story` article, one `<a>` inside the `<h2>` (the link text is the post title, the href is `/blog/<slug>/`), and the photo in `class="journal-card-image"` so it is not a second link. Do not add a Nostr link, a painting link, or any other `<a>` inside the card. Give the post its own card image. Site-update posts must not use the Esperanza hero.
-
-Commit the display WebPs under `static/display/` and the 1200×630 share JPEG under `static/social/`. Add each new display **basename** to `scripts/display-files.json` in alphabetical order. Put mp4 and poster files that should be served from `img.tjm.art/blog/<slug>/` in `scripts/blog-media-upload/publish-assets/<slug>/`.
-
-Do not also commit catalog JSON, `cloudflare/`, `payments/`, `worker/`, `package.json`, `.github/`, `scripts/ci/`, `static/_headers`, `static/_redirects`, docs, or the uploader source (`worker.mjs`, `worker-tjm.mjs`, wrangler config). Any of those moves the pull request off the blog tier and the gate installs Playwright again.
-
-## 2. Upload media
-
-Display and social URLs are rewritten to `https://img.tjm.art` at build time, so the objects have to be in the `tjm-images` bucket before the squash-merge. From the story branch:
+1. Set the Worker secret **`BLOG_ADMIN_PASSWORD`** on the website Worker `vermillionaurora`:
 
 ```bash
-gh workflow run publish-blog.yml --ref <branch>
-gh run watch
+npx wrangler secret put BLOG_ADMIN_PASSWORD
 ```
 
-The workflow uses the `CLOUDFLARE_BOOK_MEDIA_API_TOKEN` secret. It deploys a temporary Worker bound to `tjm-images`, uploads only files this branch added or changed under `static/display/`, `static/social/`, and `scripts/blog-media-upload/publish-assets/<slug>/`, checks the public SHA-256, and deletes the Worker. Allowed keys are `display/*.{webp,jpg,png}`, `social/*.{jpg,png,webp}`, and `blog/<slug>/*.{webp,jpg,png,mp4}`, up to 90 MB each. An object that is already public with the same hash is left alone. Different bytes are not overwritten.
+Wrangler asks for the value. It is a new password, separate from `CATALOG_ADMIN_PASSWORD`. If the secret is missing, the editor refuses to sign in or save.
 
-The branch must already contain `.github/workflows/publish-blog.yml` (create it from current `main`). The workflow deploys `scripts/blog-media-upload/worker-tjm.mjs` from that branch, so leave the uploader files unchanged.
+The assistant that drafts stories uses a second secret, `BLOG_API_TOKEN`, and `scripts/blog-post.mjs`. That path is described in [blog-publishing.md](blog-publishing.md). The token is not the editor password.
 
-The older **Upload Bitcoin Film Festival blog photos** workflow still writes `images/blog/bitcoin-film-festival/` on `media.vermillionaurora.com`. Leave it for that post.
-
-If the token cannot bind `tjm-images`, upload display and social with `node scripts/sync-images-r2.mjs` instead. That script needs `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` and compares the whole local folder. Video and poster objects under `blog/<slug>/` still go through `publish-blog.yml`.
-
-## 3. Open the pull request and squash-merge
+2. Create the blog tables in the existing D1 database `tjm-catalog`. This adds `blog_posts`, `blog_photos`, `blog_meta`, and `blog_login`. It does not change the catalog tables.
 
 ```bash
-git checkout -b <branch>
-git add static/blog/<slug> src/pages/blog/index.astro static/display/<files> static/social/<file> scripts/display-files.json
-# plus scripts/blog-media-upload/publish-assets/<slug>/ when the post has video
-git commit
-git push -u origin <branch>
-gh pr create --base main --title "Publish <title>"
+npx wrangler d1 execute tjm-catalog --remote --file=catalog/d1/blog-schema.sql
 ```
 
-Wait until **`gate`** is green. On a blog-only diff the job installs dependencies without browsers, runs `npm run build`, checks catalog drift, and checks the new article. It does not install Chromium or run the browser smoke. The ruleset requires the branch to be current with `main`; use Update branch if GitHub says it is behind. Squash-merge. Do not use `--admin`. There is no separate Playwright check to wait for.
+Until that file has been applied, the public site keeps serving the static blog, and the editor reports that the migration is missing.
 
-Merging to `main` is what puts the post on tjm.art. Workers Builds deploys the site. The production workflow then opens the live article and checks its photos.
+## Write and publish
 
-## Layers of Sound (pull request 728)
+Open https://tjm.art/blog-admin/ and sign in.
 
-https://github.com/timothyjosephmurphy/vermillionaurora/pull/728 only changes the blog index, `static/blog/live-looping-guitar/index.html`, three display WebPs, one social JPEG, and `scripts/display-files.json`. Its media is already on `img.tjm.art`. After this gate is on `main`, update that branch from `main` so a new `gate` run starts. The run checks out the merge with `main`, classifies those paths as `blog`, and does not install Playwright. Do not merge 728 from the gate change itself.
+1. Set the title, the address (`/blog/your-address/`), the date, and a short summary. The address cannot be changed after the first save.
+2. Type or paste the story. `##` is a heading. A blank line starts a new paragraph. Photos use `![alt text](photo:…)` which the editor inserts for you.
+3. Drop a photo in. The browser makes WebP at 480, 960, and 1600 pixels wide (or the original width when the photo is smaller) and a 1200×630 share JPEG, padded on a warm off-white ground, not cropped. Write the alt text first. The files go to the `tjm-images` bucket under `blog/<slug>/` and are served from `https://img.tjm.art`. They are not added to `scripts/display-files.json`.
+4. Press **Preview**. That page is `noindex`. It is not on the blog index, the RSS feed, the Atom feed, or the sitemap.
+5. Press **Publish**. That is the only step that makes the story public.
+
+Publish checks the address, one title, a summary, a date, at least one photo, alt text, a card image, and the share image. A story about TJ's art, prints, or books must contain its own paragraph that says exactly:
+
+```
+You can pay with Bitcoin.
+```
+
+The **Insert the Bitcoin line** button adds that paragraph. For a post that is not about the work for sale (music, a personal note), check **This post is not about my art, prints, or books** and Publish will allow it without that line.
+
+**Save** on a draft does not publish. Autosave runs only for a draft that has already been saved once. **Save** on a live story updates the live page. **Unpublish** takes it off the index, the feeds, and the sitemap, and the public address goes back to a normal 404. The draft stays in the editor.
+
+Published pages use the same shell, type, newsletter signup, and article CSS as the module-built stories, including the Open Graph and Twitter tags and Schema.org `BlogPosting` JSON-LD. The index, RSS, Atom, and sitemap pick up the story on the next request. Those pages are cached at the edge under a key that includes a blog revision number. Publish, Unpublish, and a save of a live story bump that number.
+
+If D1 is down, `/blog/`, the feeds, and the sitemap fall back to the files from the last deploy. The older module-built stories are still those files. A request for one of them is handed straight back to the asset layer.
+
+## Stories that still go through git
+
+Use this only when a story needs something the editor does not do (a video, custom HTML, or a change to the page template). `main` is production. The ruleset **Protected releases** blocks a direct push and requires a pull request whose **`gate`** check is green. Do not change that ruleset for a post.
+
+The source is a module at `src/content/blog/posts/<slug>.mjs`, registered in `src/content/blog/posts/index.mjs`. `scripts/render-blog-pages.mjs` writes `static/blog/<slug>/index.html` from that module and `src/content/blog/shell.mjs`. Add a card at the top of `src/pages/blog/index.astro`: one `data-static-story` article, one link in the `<h2>` to `/blog/<slug>/`, and the photo in `class="journal-card-image"`. Keep the page background white. Photos for these older stories still use `/display/…` and `scripts/display-files.json`. Video stays at `https://img.tjm.art/blog/<slug>/…`.
+
+`npm run build` writes `sitemap.xml`, `/blog/feed.xml`, and `/blog/atom.xml` from the built index. Upload changed display and social files with `gh workflow run publish-blog.yml --ref <branch>` before the squash-merge, then `node scripts/verify-blog-pages.mjs --live` after the deploy. The details of that media workflow are in `.github/workflows/publish-blog.yml`.

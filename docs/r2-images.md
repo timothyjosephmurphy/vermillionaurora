@@ -21,6 +21,8 @@ A key is the file's path under `static/` with no leading slash; the URL is `imag
 | Key | Meaning |
 | --- | --- |
 | `display/<base>-<hash10>-<width>.webp` | Display derivative of a catalog original. `<base>` = original name, `<hash10>` = sha1 prefix of the original when first derived, `<width>` = px width (160/480/960/1600, or the original width if smaller). |
+| `blog/<slug>/<base>-<hash10>-<width>.webp` | Photo in a story published from `/blog-admin/`. Widths are 480, 960, and 1600, or the original width when that is smaller. Not listed in `scripts/display-files.json`. |
+| `blog/<slug>/social.jpg` | 1200×630 padded share image for that story, on the same warm off-white ground as `scripts/make-social-images.py`. |
 | `display/<id>-<width>.webp` | Archive / older-work previews (`archivePreview`, `olderWorkPreview`). |
 | `print-editions/thumbs/<file>` | Reserved for print thumbnails (none yet). |
 
