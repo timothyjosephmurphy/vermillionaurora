@@ -16,6 +16,7 @@ import {post as siteUpdateOct192026} from './site-update-oct-19-2026.mjs';
 import {post as siteUpdateOct4162026} from './site-update-oct-4-16-2026.mjs';
 import {post as soccerPhysicsAndPopcornElves} from './soccer-physics-and-popcorn-elves.mjs';
 import {post as teachingMyBotsMyVoice} from './teaching-my-bots-my-voice.mjs';
+import {post as theBlackBomber} from './the-black-bomber.mjs';
 import {post as thirdPlaceSipAndStrollGhostGallery} from './third-place-sip-and-stroll-ghost-gallery.mjs';
 import {post as walkMyPaintings3dGallery} from './walk-my-paintings-3d-gallery.mjs';
 
@@ -38,6 +39,7 @@ export const posts = [
   siteUpdateOct4162026,
   soccerPhysicsAndPopcornElves,
   teachingMyBotsMyVoice,
+  theBlackBomber,
   thirdPlaceSipAndStrollGhostGallery,
   walkMyPaintings3dGallery,
 ];
