@@ -11,7 +11,8 @@ to the website Worker (`vermillionaurora`) and the checkout Worker (`vermillion-
 - `status`: catalog listing status (available / inquiry / not-for-sale / sold / unavailable). Live holds and sales
   still live in the checkout Worker's PaintingStock Durable Object; `/inventory/status` and the 5-minute Etsy original
   sync combine both exactly as before, with this row replacing the generated baseline.
-- `meta.rev` (bumped on every write) and `audit` (every change with before/after).
+- `meta.rev` (bumped on every catalog write) and `audit` (every change with before/after).
+- Blog stories from `/blog-admin/` use separate tables in this same database (`blog_posts`, `blog_photos`, `blog_meta`, `blog_login`). Their revision is `blog_meta.revision`, not `meta.rev`. See `docs/publish-blog.md`.
 
 ## How it reads
 - **Pages**: still built statically (SEO, JSON-LD). For `/`, `/gallery/*`, `/products/*` and `/catalog/products.json`

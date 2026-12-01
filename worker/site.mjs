@@ -4,7 +4,8 @@
 // QuickBooks API, the testimonials API and the original-inventory API (forwarded to the checkout Worker),
 // the testimonials page (approved quotes inlined for crawlers), newsletter signup (own storage plus one
 // at-cost print code, forwarded to the checkout Worker) and the
-// Apple Pay merchant-id file, and /play (hex gallery proxy; Quake files that still exist stay on assets).
+// Apple Pay merchant-id file, /play (hex gallery proxy; Quake files that still exist stay on assets),
+// and /blog, /blog/*, /sitemap.xml, and /blog-admin (D1 stories; static story files are passed back to assets).
 // Route constants live in worker/routes-config.mjs. scripts/sync-worker-routes.mjs copies them into
 // wrangler.jsonc, and tests/worker-routes.test.mjs fails if that list drifts.
 // /site.webmanifest is not in that list.
@@ -25,11 +26,12 @@ import { GALLERY_3D_URL } from '../src/data/gallery-entry.mjs';
 import { playGallery } from './play-gallery.mjs';
 import { withSiteSecurityHeaders, handleCspReport, CSP_REPORT_PATH } from './security-headers.mjs';
 import { isPrintMasterRequest, servePrintMaster, PRINT_MASTER_WORKER_FIRST } from './print-masters.mjs';
+import { blogResponse, isBlogWorkerPath } from './blog-pages.mjs';
 import {
   COMMISSION_PATHS, CATALOG_WORKER_FIRST, QUICKBOOKS_PATHS, TESTIMONIALS_API, TESTIMONIALS_PAGE, NEWSLETTER_PATHS,
-  ORIGINALS_API, CART_API, STICKERS_API, SHOP_REDIRECTS, APPLE_PAY_ASSOCIATION_PATH, NOSTR_JSON_PATH, LNURLP_PREFIX, PLAY_WORKER_FIRST, CSP_REPORT_PATHS,
+  ORIGINALS_API, CART_API, STICKERS_API, SHOP_REDIRECTS, APPLE_PAY_ASSOCIATION_PATH, NOSTR_JSON_PATH, LNURLP_PREFIX, PLAY_WORKER_FIRST, CSP_REPORT_PATHS, BLOG_WORKER_FIRST,
 } from './routes-config.mjs';
-export { TESTIMONIALS_PAGE, TESTIMONIALS_API, PLAY_WORKER_FIRST, COMMISSION_PATHS, CATALOG_WORKER_FIRST, NEWSLETTER_PATHS, ORIGINALS_API, CART_API, STICKERS_API, SHOP_REDIRECTS, APPLE_PAY_ASSOCIATION_PATH, NOSTR_JSON_PATH, LNURLP_PREFIX, PRINT_MASTER_WORKER_FIRST, CSP_REPORT_PATHS };
+export { TESTIMONIALS_PAGE, TESTIMONIALS_API, PLAY_WORKER_FIRST, COMMISSION_PATHS, CATALOG_WORKER_FIRST, NEWSLETTER_PATHS, ORIGINALS_API, CART_API, STICKERS_API, SHOP_REDIRECTS, APPLE_PAY_ASSOCIATION_PATH, NOSTR_JSON_PATH, LNURLP_PREFIX, PRINT_MASTER_WORKER_FIRST, CSP_REPORT_PATHS, BLOG_WORKER_FIRST };
 // Catalog pages and the catalog admin run the Worker first (see worker/catalog-pages.mjs).
 export const COMMISSION_API = COMMISSION_PATHS[0];
 
@@ -178,6 +180,9 @@ export default {
       return Response.redirect(dest.href, 301);
     }
     if (/^\/gallery\/wall\/?$/.test(url.pathname)) return Response.redirect(new URL('/gallery/wall/all/' + url.search, url).href, 301);
+    // Stories written in /blog-admin/ live in D1. Static module posts are passed back to assets.
+    // A D1 error serves the built blog (index, feeds, sitemap, and the static articles).
+    if (isBlogWorkerPath(url.pathname)) return withSiteSecurityHeaders(await blogResponse(request, env, ctx));
     // Live catalog (tjm-catalog D1): owner admin, and catalog pages patched at request time (built page on any D1 error).
     if (/^\/catalog-admin(?:\/|$)/.test(url.pathname)) return withSiteSecurityHeaders(await catalogAdmin(request, env, ctx));
     if (CATALOG_PATHS(url.pathname) && url.hostname === (env.PRIMARY_HOST || 'tjm.art')) {

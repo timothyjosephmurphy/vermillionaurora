@@ -2,8 +2,8 @@
 
 `wrangler.jsonc` sets `assets.run_worker_first` to an explicit route list. Static files, pages, `static/_redirects`
 and 404s are served by the Cloudflare assets layer without invoking the `vermillionaurora` Worker, so they no longer count toward the
-Workers request limit (100,000 a day on the free plan, shared by every Worker in the account). Only the QuickBooks API, the testimonials
-API, `/testimonials/` (approved quotes written into the HTML), `/inventory/originals` and the Apple merchant-id file reach `worker/site.mjs`.
+Workers request limit (100,000 a day on the free plan, shared by every Worker in the account). Only the routes in `worker/routes-config.mjs` reach `worker/site.mjs`. That list includes the QuickBooks API, the testimonials
+API, `/testimonials/` (approved quotes written into the HTML), `/inventory/originals`, the Apple merchant-id file, and `/blog`, `/blog/*`, `/sitemap.xml`, and `/blog-admin`. `/blog/*` is there so a story stored in D1 is not swallowed by the 404 page. A story that already exists as a static file is passed straight back to the asset layer and is not read from D1.
 
 What the Worker used to do for every request now lives elsewhere:
 

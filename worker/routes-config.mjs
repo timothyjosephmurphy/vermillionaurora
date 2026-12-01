@@ -44,6 +44,11 @@ export const PLAY_WORKER_FIRST = ['/play', '/play/*'];
 export const PRINT_MASTER_WORKER_FIRST = ['/print-masters/*', '/api/print-master/*'];
 export const CSP_REPORT_PATHS = ['/csp-report'];
 
+// /blog/* has to run first: not_found_handling is 404-page, so a story that exists
+// only in D1 would never reach the Worker. Known static slugs are passed straight
+// back to the asset binding inside worker/blog-pages.mjs.
+export const BLOG_WORKER_FIRST = ['/blog', '/blog/', '/blog/*', '/sitemap.xml', '/blog-admin', '/blog-admin/*'];
+
 export const WORKER_FIRST_PATTERNS = [
   ...COMMISSION_PATHS,
   ...QUICKBOOKS_PATHS,
@@ -61,4 +66,5 @@ export const WORKER_FIRST_PATTERNS = [
   ...PLAY_WORKER_FIRST,
   ...PRINT_MASTER_WORKER_FIRST,
   ...CSP_REPORT_PATHS,
+  ...BLOG_WORKER_FIRST,
 ];
