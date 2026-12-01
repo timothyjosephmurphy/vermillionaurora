@@ -1,0 +1,77 @@
+# Assistant: send a story to the editor
+
+TJ reviews every story. The assistant writes the markdown and uploads a **draft**. Nothing goes on tjm.art until Publish. Voice and wording stay with TJ and the assistant. This page is only the upload path.
+
+Two secrets, set by hand on the website Worker `vermillionaurora`. They must be different. Do not put either value in the repo or on a command line.
+
+```bash
+npx wrangler secret put BLOG_ADMIN_PASSWORD
+npx wrangler secret put BLOG_API_TOKEN
+npx wrangler d1 execute tjm-catalog --remote --file=catalog/d1/blog-schema.sql
+```
+
+`BLOG_ADMIN_PASSWORD` is the browser sign-in at https://tjm.art/blog-admin/. `BLOG_API_TOKEN` is the Bearer token for the assistant. The password is not accepted as a Bearer token, and the token is not accepted as the password.
+
+## Markdown file
+
+```markdown
+---
+title: A day in the studio
+slug: a-day-in-the-studio
+date: 2026-12-01
+description: One sentence for the story card.
+notArt: false
+photos:
+  - file: window.png
+    alt: The studio window in the morning
+    card: true
+---
+
+The first paragraph.
+
+![The studio window in the morning](window.png)
+
+You can pay with Bitcoin.
+```
+
+`notArt: true` is only for a post that is not about TJ's art, prints, or books. Every other story needs its own paragraph that says exactly `You can pay with Bitcoin.`
+
+Put the image files in one folder. The names in `photos` match those files. In the story, refer to a photo by its file name. The script turns that into the stored photo id.
+
+## Upload a draft
+
+```bash
+BLOG_API_TOKEN='…' node scripts/blog-post.mjs story.md --photos ./photos
+```
+
+That writes a draft and prints:
+
+```text
+draft https://tjm.art/blog/a-day-in-the-studio/
+preview https://tjm.art/blog/a-day-in-the-studio/?preview=1
+```
+
+The script uses Sharp. Each photo becomes WebP at 480, 960, and 1600 pixels wide, or at the original width when the photo is smaller. The card photo also becomes a 1200×630 JPEG, padded on a warm off-white ground, not cropped. Files land in the `tjm-images` bucket under `blog/<slug>/`.
+
+`--publish` is the only way this script makes a story public. It sends `publish: true`. Without that flag the story stays a draft, including when the command is run again. A story that is already live is left unchanged unless `--publish` is passed. `--replace` overwrites photo files that are already stored.
+
+TJ opens the preview after signing in at `/blog-admin/`. The assistant can also request the preview URL with `Authorization: Bearer` and the API token. Anyone else gets a 404. The preview is `noindex` and is not on the index, RSS, Atom, or sitemap.
+
+## API
+
+All of these need `Authorization: Bearer <BLOG_API_TOKEN>`. A wrong token is refused, and eight failures in 15 minutes from the same network wait out the rest of the window. There is no browser Origin check on these calls.
+
+| Request | What it does |
+| --- | --- |
+| `GET /blog-admin/api/posts` | List every story, drafts included. |
+| `GET /blog-admin/api/post?slug=` | One story and its photos. |
+| `POST /blog-admin/api/save` | Create or update a draft. `publish` defaults to false. |
+| `POST /blog-admin/api/publish` | Publish only when the JSON body has `"publish": true`. The Bitcoin rule still applies. |
+| `POST /blog-admin/api/unpublish` | Take a live story back to a draft. |
+| `PUT /blog-admin/api/photo?...` | One already-resized WebP. The Worker does not resize. |
+| `POST /blog-admin/api/photo/done` | Record the photo after every size is uploaded. |
+| `PUT /blog-admin/api/social?slug=` | The 1200×630 JPEG. |
+
+`POST /blog-admin/api/save` with `"publish": true` also publishes, after the same checks. If the checks fail, the story stays a draft and the response says why.
+
+If `BLOG_API_TOKEN` is missing, these calls return 503 and change nothing. The public site keeps serving the static blog.

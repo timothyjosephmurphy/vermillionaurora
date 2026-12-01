@@ -1,7 +1,7 @@
 // /blog-admin/: write a story, drop in photos, preview, then press Publish.
 // Password is the Worker secret BLOG_ADMIN_PASSWORD. Nothing here publishes on its own.
 import { STATIC_BLOG_SLUGS } from '../src/content/blog/static-slugs.mjs';
-import { authed, clientIp, cookieHeader, loginAllowed, LOGIN_FAIL_DELAY_MS, noteLoginFail, noteLoginOk, same, sessionCookie } from './blog-auth.mjs';
+import { authed, bearerToken, clientIp, cookieHeader, loginAllowed, LOGIN_FAIL_DELAY_MS, noteLoginFail, noteLoginOk, same, secretsAreDistinct, sessionCookie } from './blog-auth.mjs';
 import { isWebp, jpegSize, MAX_IMAGE_BYTES, photoKey, socialKey, validBase, validHash, validSlug, variantHeight, variantWidths, writeImage } from './blog-images.mjs';
 import { publishProblems } from './blog-render.mjs';
 import { anyPost, bumpRevision, listAll, photosFor, tablesReady } from './blog-store.mjs';
@@ -9,13 +9,10 @@ import { anyPost, bumpRevision, listAll, photosFor, tablesReady } from './blog-s
 const RESERVED = new Set([...STATIC_BLOG_SLUGS, 'index']);
 const json = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 const MISSING_SECRET = 'Set the BLOG_ADMIN_PASSWORD Worker secret. The editor does nothing until that secret exists.';
+const MISSING_TOKEN = 'Set the BLOG_API_TOKEN Worker secret. The assistant API does nothing until that secret exists.';
+const SAME_SECRET = 'BLOG_API_TOKEN must be different from BLOG_ADMIN_PASSWORD.';
 const MISSING_TABLES = 'Apply catalog/d1/blog-schema.sql to the tjm-catalog database.';
-
-function configured(env) {
-  if (!env.BLOG_ADMIN_PASSWORD) return MISSING_SECRET;
-  if (!env.CATALOG_DB) return 'The catalog database is not connected.';
-  return '';
-}
+const API_SCOPE = 'blog-api';
 
 const line = (value, max) => {
   const s = String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -45,14 +42,20 @@ export async function blogAdmin(request, env) {
     });
   }
   if (!path.startsWith('/blog-admin/api/')) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
-  const problem = configured(env);
-  if (problem) return json({ error: problem }, 503);
-  if (request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('Origin') !== url.origin) return json({ error: 'Wrong origin.' }, 403);
+  if (!env.CATALOG_DB) return json({ error: 'The catalog database is not connected.' }, 503);
   const op = path.slice('/blog-admin/api/'.length);
   const db = env.CATALOG_DB;
+  const machine = !!bearerToken(request);
   try {
     if (!await tablesReady(db)) return json({ error: MISSING_TABLES }, 503);
-    if (op === 'login' && request.method === 'POST') {
+    if (machine) {
+      const denied = await machineGate(request, env, db);
+      if (denied) return denied;
+    } else {
+      if (!env.BLOG_ADMIN_PASSWORD) return json({ error: MISSING_SECRET }, 503);
+      if (request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('Origin') !== url.origin) return json({ error: 'Wrong origin.' }, 403);
+    }
+    if (!machine && op === 'login' && request.method === 'POST') {
       const ip = clientIp(request);
       if (!await loginAllowed(db, ip)) return json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
       const { password } = await request.json().catch(() => ({}));
@@ -66,10 +69,10 @@ export async function blogAdmin(request, env) {
     }
     if (op === 'logout' && request.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': cookieHeader('', 0) });
     if (op === 'session' && request.method === 'GET') {
-      if (!await authed(request, env)) return json({ ok: false }, 401);
-      return json({ ok: true });
+      if (!machine && !await authed(request, env)) return json({ ok: false }, 401);
+      return json({ ok: true, machine });
     }
-    if (!await authed(request, env)) return json({ error: 'Sign in first.' }, 401);
+    if (!machine && !await authed(request, env)) return json({ error: 'Sign in first.' }, 401);
     if (op === 'posts' && request.method === 'GET') {
       const posts = (await listAll(db)).map(({ body_md, ...rest }) => rest);
       return json({ posts });
@@ -80,9 +83,9 @@ export async function blogAdmin(request, env) {
       if (!post) return json({ error: 'No story with that address.' }, 404);
       return json({ post, photos: await photosFor(db, slug) });
     }
-    if (op === 'save' && request.method === 'POST') return json(await savePost(db, await request.json().catch(() => ({}))));
-    if (op === 'publish' && request.method === 'POST') return json(await setStatus(db, await request.json().catch(() => ({})), 'published'));
-    if (op === 'unpublish' && request.method === 'POST') return json(await setStatus(db, await request.json().catch(() => ({})), 'draft'));
+    if (op === 'save' && request.method === 'POST') return json(await savePost(db, await request.json().catch(() => ({})), { machine }));
+    if (op === 'publish' && request.method === 'POST') return json(await setStatus(db, await request.json().catch(() => ({})), 'published', { machine }));
+    if (op === 'unpublish' && request.method === 'POST') return json(await setStatus(db, await request.json().catch(() => ({})), 'draft', { machine }));
     if (op === 'photo' && request.method === 'PUT') return jsonResult(await putPhoto(env, url, request));
     if (op === 'photo/done' && request.method === 'POST') return json(await finishPhoto(env, await request.json().catch(() => ({}))));
     if (op === 'social' && request.method === 'PUT') return jsonResult(await putSocial(env, url, request));
@@ -94,12 +97,32 @@ export async function blogAdmin(request, env) {
   }
 }
 
+async function machineGate(request, env, db) {
+  if (!env.BLOG_API_TOKEN) return json({ error: MISSING_TOKEN }, 503);
+  if (!await secretsAreDistinct(env)) return json({ error: SAME_SECRET }, 503);
+  const ip = clientIp(request);
+  if (!await loginAllowed(db, ip, Date.now(), API_SCOPE)) return json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
+  if (!await same(bearerToken(request), env.BLOG_API_TOKEN)) {
+    await new Promise(r => setTimeout(r, LOGIN_FAIL_DELAY_MS));
+    await noteLoginFail(db, ip, Date.now(), API_SCOPE);
+    return json({ error: 'Wrong token.' }, 401);
+  }
+  await noteLoginOk(db, ip, API_SCOPE);
+  return null;
+}
+
 function jsonResult(result) {
   if (result?.conflict) return json({ error: result.error }, 409);
   return json(result);
 }
 
-async function savePost(db, body) {
+function publishFlag(body, machine) {
+  if (!machine || body.publish == null || body.publish === false) return false;
+  if (body.publish === true) return true;
+  throw Error('Pass publish=true to publish. Otherwise the story stays a draft.');
+}
+
+async function savePost(db, body, { machine = false } = {}) {
   const slug = String(body.slug || '').toLowerCase();
   if (!validSlug(slug)) throw Error('Use a slug like my-new-story.');
   const title = line(body.title, 200);
@@ -110,9 +133,11 @@ async function savePost(db, body) {
   const date = String(body.date || '').trim();
   if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('Use a date like 2026-12-01.');
   const override = body.bitcoinOverride ? 1 : 0;
+  const wantPublish = publishFlag(body, machine);
   const now = new Date().toISOString();
   const cur = await anyPost(db, slug);
   if (!cur && RESERVED.has(slug)) throw Error('That address is already used by a story on the site.');
+  if (machine && cur?.status === 'published' && !wantPublish) throw Error('This story is already live. Pass publish=true to update it, or unpublish it first.');
   let cardKey = cur?.card_key || null;
   let cardAlt = cur?.card_alt || '';
   let hero = cur?.hero_id || null;
@@ -145,13 +170,18 @@ async function savePost(db, body) {
       .bind(title, summary, markdown, next.published_on, now, cardKey, cardAlt, override, hero, slug).run();
     if (cur.status === 'published') await bumpRevision(db);
   }
-  return { ok: true, slug, status: next.status };
+  if (wantPublish) {
+    const published = await setStatus(db, { ...body, slug, publish: true }, 'published', { machine: true });
+    return { ...published, slug, preview: `/blog/${slug}/?preview=1` };
+  }
+  return { ok: true, slug, status: cur?.status || 'draft', preview: `/blog/${slug}/?preview=1` };
 }
 
-async function setStatus(db, body, status) {
+async function setStatus(db, body, status, { machine = false } = {}) {
   const slug = String(body.slug || '');
   const cur = await anyPost(db, slug);
   if (!cur) throw Error('Save the story before publishing it.');
+  if (status === 'published' && machine && body.publish !== true) throw Error('Pass publish=true to publish. Otherwise the story stays a draft.');
   const now = new Date().toISOString();
   if (status === 'published') {
     const post = { ...cur, bitcoin_override: body.bitcoinOverride ? 1 : cur.bitcoin_override };

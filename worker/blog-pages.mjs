@@ -6,7 +6,7 @@
 // Publish and Unpublish bump that revision. If D1 errors, the static blog is served.
 import { STATIC_BLOG_SLUGS } from '../src/content/blog/static-slugs.mjs';
 import { blogAdmin } from './blog-admin.mjs';
-import { authed } from './blog-auth.mjs';
+import { authed, tokenAuthed } from './blog-auth.mjs';
 import { feedXml, mergeIndexHtml, mergeSitemap, renderStory, storiesFromIndex } from './blog-render.mjs';
 import { blogRevision, photosFor, publishedPost, anyPost, listPublished } from './blog-store.mjs';
 
@@ -138,7 +138,7 @@ async function story(request, env, ctx, pathname) {
   if (!env.CATALOG_DB) return env.ASSETS.fetch(request);
   try {
     if (preview) {
-      if (!await authed(request, env)) return env.ASSETS.fetch(request);
+      if (!await authed(request, env) && !await tokenAuthed(request, env)) return env.ASSETS.fetch(request);
       const post = await anyPost(env.CATALOG_DB, slug);
       if (!post) return env.ASSETS.fetch(request);
       const photos = await photosFor(env.CATALOG_DB, slug);

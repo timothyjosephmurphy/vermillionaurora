@@ -16,6 +16,8 @@ npx wrangler secret put BLOG_ADMIN_PASSWORD
 
 Wrangler asks for the value. It is a new password, separate from `CATALOG_ADMIN_PASSWORD`. If the secret is missing, the editor refuses to sign in or save.
 
+The assistant that drafts stories uses a second secret, `BLOG_API_TOKEN`, and `scripts/blog-post.mjs`. That path is described in [blog-publishing.md](blog-publishing.md). The token is not the editor password.
+
 2. Create the blog tables in the existing D1 database `tjm-catalog`. This adds `blog_posts`, `blog_photos`, `blog_meta`, and `blog_login`. It does not change the catalog tables.
 
 ```bash
