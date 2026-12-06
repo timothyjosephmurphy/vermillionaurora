@@ -6,7 +6,7 @@ import worker from '../worker/site.mjs';
 import { blogAdmin, PAGE } from '../worker/blog-admin.mjs';
 import { noteLoginFail } from '../worker/blog-auth.mjs';
 import { blogPathKind, blogResponse, blogCacheUrl } from '../worker/blog-pages.mjs';
-import { hasBitcoinLine, renderMarkdown } from '../worker/blog-markdown.mjs';
+import { hasBitcoinLine, renderMarkdown, videoFigure } from '../worker/blog-markdown.mjs';
 import { jpegSize, photoKey, variantWidths } from '../worker/blog-images.mjs';
 import { mergeIndexHtml, publishProblems, renderStory } from '../worker/blog-render.mjs';
 import { PUBLISHED_LIST_SQL, PUBLISHED_ONE_SQL, listPublished, publishedPost } from '../worker/blog-store.mjs';
@@ -311,4 +311,20 @@ test('a data card sorts ahead of an older static card and does not reorder it', 
   assert.ok(html.indexOf('/blog/test-canvas/') < html.indexOf('/blog/the-black-bomber/'));
   assert.match(html, /class="journal-card-image"/);
   assert.doesNotMatch(html.slice(html.indexOf('test-canvas'), html.indexOf('the-black-bomber')), /<a[^>]*>\s*<img/);
+});
+
+test('a story can embed a stored video with its poster', () => {
+  const md = 'Before.\n\n![A clip of the painting](video:clip.mp4|clip-poster.jpg)\n\nYou can pay with Bitcoin.';
+  const html = renderMarkdown(md, [], { slug: 'test-canvas', cacheBust: 'x' });
+  assert.match(html, /<figure class="photo video"><video controls playsinline preload="metadata" poster="https:\/\/img\.tjm\.art\/blog\/test-canvas\/clip-poster\.jpg" src="https:\/\/img\.tjm\.art\/blog\/test-canvas\/clip\.mp4" aria-label="A clip of the painting"><\/video><\/figure>/);
+  const post = { slug: 'test-canvas', title: 'T', summary: 'S', body_md: md, published_on: '2026-12-01', updated_at: '2026-12-01T00:00:00.000Z', status: 'draft' };
+  assert.match(renderStory(post, []), /<video controls playsinline[^>]+src="https:\/\/img\.tjm\.art\/blog\/test-canvas\/clip\.mp4"/);
+});
+
+test('a video reference cannot name another folder, a script, or a missing poster', () => {
+  for (const spec of ['../x/clip.mp4|p.jpg', 'clip.mp4', 'clip.html|p.jpg', 'clip.mp4|p.svg', 'a/b.mp4|p.jpg', 'clip.mp4"onerror=x|p.jpg']) {
+    assert.doesNotMatch(videoFigure('test-canvas', 'alt', spec, ''), /<video/, spec);
+  }
+  assert.doesNotMatch(videoFigure('Bad Slug', 'alt', 'clip.mp4|p.jpg', ''), /<video/);
+  assert.doesNotMatch(videoFigure('test-canvas', '', 'clip.mp4|p.jpg', ''), /<video/);
 });

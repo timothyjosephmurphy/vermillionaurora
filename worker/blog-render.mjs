@@ -29,7 +29,7 @@ export function renderStory(post, photos, { noindex = false } = {}) {
   const day = post.published_on || String(post.updated_at || '').slice(0, 10);
   const modified = String(post.updated_at || '').slice(0, 10);
   const description = post.summary || post.title;
-  const body = renderMarkdown(post.body_md, photos, { cacheBust: bust });
+  const body = renderMarkdown(post.body_md, photos, { cacheBust: bust, slug });
   const head = [
     `<title>${esc(post.title)} | TJ Murphy</title>`,
     `<meta name="description" content="${esc(description)}">`,

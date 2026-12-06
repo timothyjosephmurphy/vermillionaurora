@@ -19,6 +19,7 @@ export const STATIC_BLOG_SLUGS = [
   'site-update-oct-19-2026',
   'site-update-oct-4-16-2026',
   'soccer-physics-and-popcorn-elves',
+  'sunshine-music-video',
   'teaching-my-bots-my-voice',
   'the-black-bomber',
   'third-place-sip-and-stroll-ghost-gallery',
