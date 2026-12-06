@@ -167,3 +167,9 @@ This canvas does not exist.
   assert.equal(page.status, 200);
   assert.match(await page.text(), /You can pay with Bitcoin/);
 });
+
+test('the upload script leaves a video line alone', () => {
+  const body = rewritePhotoRefs('![Clip](video:clip.mp4|clip-poster.jpg)\n\n![Red](red.png)', [{ file: 'red.png', alt: 'Red', id: 'abcdef1234' }]);
+  assert.match(body, /!\[Clip\]\(video:clip\.mp4\|clip-poster\.jpg\)/);
+  assert.match(body, /!\[Red\]\(photo:abcdef1234\)/);
+});

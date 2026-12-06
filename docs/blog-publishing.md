@@ -38,6 +38,16 @@ You can pay with Bitcoin.
 
 Put the image files in one folder. The names in `photos` match those files. In the story, refer to a photo by its file name. The script turns that into the stored photo id.
 
+## Video
+
+A story can play an mp4 with a poster still. Both files must already be in the `tjm-images` bucket under `blog/<slug>/` and served from `img.tjm.art`. The upload script and the API do not upload video. Put the files there first (for example `wrangler r2 object put tjm-images/blog/<slug>/clip.mp4 --file clip.mp4 --content-type video/mp4 --remote`), then add a block of its own to the story:
+
+```markdown
+![What the clip shows, for screen readers](video:clip.mp4|clip-poster.jpg)
+```
+
+File names are plain lowercase letters, digits, dot, dash, and underscore. The video ends in `.mp4` or `.webm`. The poster ends in `.jpg`, `.png`, or `.webp`. It renders as `<video controls playsinline preload="metadata" poster=…>`. Alt text is required. Anything else renders as plain text, not a player.
+
 ## Upload a draft
 
 ```bash

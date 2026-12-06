@@ -43,6 +43,19 @@ function inline(source, photos, bust) {
   return s;
 }
 
+const VIDEO_FILE = /^[a-z0-9][a-z0-9._-]{0,80}\.(mp4|webm)$/;
+const POSTER_FILE = /^[a-z0-9][a-z0-9._-]{0,80}\.(jpg|jpeg|png|webp)$/;
+const SLUG = /^[a-z0-9-]+$/;
+
+// ![alt](video:clip.mp4|poster.jpg) names two files already stored under blog/<slug>/ in tjm-images.
+export function videoFigure(slug, alt, spec, bust) {
+  const [file, poster] = String(spec || '').split('|');
+  if (!SLUG.test(slug || '') || !VIDEO_FILE.test(file || '') || !POSTER_FILE.test(poster || '') || !alt) return `<p>${esc(alt || 'Video')}</p>`;
+  const src = srcOf(`blog/${slug}/${file}`, bust);
+  const still = srcOf(`blog/${slug}/${poster}`, bust);
+  return `<figure class="photo video"><video controls playsinline preload="metadata" poster="${esc(still)}" src="${esc(src)}" aria-label="${esc(alt)}"></video></figure>`;
+}
+
 function figure(photo, alt, eager, bust) {
   const variants = [...(photo.variants || [])].filter(v => typeof v.key === 'string' && v.key.startsWith(`blog/${photo.slug}/`)).sort((a, b) => a.width - b.width);
   if (!variants.length || !alt) return `<p>${esc(alt || 'Photo')}</p>`;
@@ -54,7 +67,7 @@ function figure(photo, alt, eager, bust) {
   return `<figure class="photo${portrait}"><img${load} src="${srcOf(pick.key, bust)}" srcset="${srcset}" sizes="(max-width: 800px) 100vw, 760px" width="${pick.width}" height="${height}" alt="${esc(alt)}" decoding="async"></figure>`;
 }
 
-export function renderMarkdown(md, photos, { eagerFirst = true, cacheBust = '' } = {}) {
+export function renderMarkdown(md, photos, { eagerFirst = true, cacheBust = '', slug = '' } = {}) {
   const byId = new Map((photos || []).map(photo => [photo.id, photo]));
   const blocks = String(md || '').replace(/\r\n/g, '\n').trim().split(/\n\s*\n/);
   let first = eagerFirst;
@@ -67,6 +80,12 @@ export function renderMarkdown(md, photos, { eagerFirst = true, cacheBust = '' }
     if (onlyPhoto) {
       const photo = byId.get(onlyPhoto[2]);
       out.push(photo ? figure(photo, onlyPhoto[1] || photo.alt, first, cacheBust) : `<p>${esc(`[Missing photo ${onlyPhoto[2]}]`)}</p>`);
+      first = false;
+      continue;
+    }
+    const onlyVideo = trimmed.match(/^!\[([^\]]*)\]\(video:([^)\s]+)\)$/);
+    if (onlyVideo) {
+      out.push(videoFigure(slug, onlyVideo[1], onlyVideo[2], ''));
       first = false;
       continue;
     }
