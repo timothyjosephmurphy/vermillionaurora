@@ -3,7 +3,7 @@ import { renderArticle } from '../src/content/blog/shell.mjs';
 import { logStyle } from '../src/content/blog/styles.mjs';
 import { blogPostingScript, polish } from '../src/content/blog/seo.mjs';
 import { IMAGE_ORIGIN } from './blog-images.mjs';
-import { hasBitcoinLine, hasH1Heading, renderMarkdown } from './blog-markdown.mjs';
+import { hasH1Heading, renderMarkdown } from './blog-markdown.mjs';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -74,7 +74,6 @@ export function publishProblems(post, photos) {
   if (hasH1Heading(post.body_md)) problems.push('Put the title in the title field, not a # heading in the story.');
   if (!post.card_key) problems.push('Choose a card image.');
   if (!post.social_key) problems.push('The share image is missing. Mark a photo as the card image again.');
-  if (!post.bitcoin_override && !hasBitcoinLine(post.body_md)) problems.push('Add a paragraph that says "You can pay with Bitcoin." or mark that this post is not about your art, prints, or books.');
   const page = renderStory(post, photos);
   const titles = page.match(/<h1\b/gi) || [];
   if (titles.length !== 1) problems.push('The story needs exactly one title.');

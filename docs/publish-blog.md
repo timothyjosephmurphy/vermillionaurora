@@ -36,13 +36,7 @@ Open https://tjm.art/blog-admin/ and sign in.
 4. Press **Preview**. That page is `noindex`. It is not on the blog index, the RSS feed, the Atom feed, or the sitemap.
 5. Press **Publish**. That is the only step that makes the story public.
 
-Publish checks the address, one title, a summary, a date, at least one photo, alt text, a card image, and the share image. A story about TJ's art, prints, or books must contain its own paragraph that says exactly:
-
-```
-You can pay with Bitcoin.
-```
-
-The **Insert the Bitcoin line** button adds that paragraph. For a post that is not about the work for sale (music, a personal note), check **This post is not about my art, prints, or books** and Publish will allow it without that line.
+Publish checks the address, one title, a summary, a date, at least one photo, alt text, a card image, and the share image. There is no required payment line. For a story about the work for sale, a short **₿ preferred** note is enough.
 
 **Save** on a draft does not publish. Autosave runs only for a draft that has already been saved once. **Save** on a live story updates the live page. **Unpublish** takes it off the index, the feeds, and the sitemap, and the public address goes back to a normal 404. The draft stays in the editor.
 

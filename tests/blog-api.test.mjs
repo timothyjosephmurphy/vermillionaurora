@@ -126,7 +126,7 @@ test('the API token is not the editor password, and a save stays a draft', async
   assert.equal(locked.status, 429);
 });
 
-test('the script uploads a draft, and publish=true still enforces the Bitcoin line', async () => {
+test('the script uploads a draft, and only publish=true makes it public', async () => {
   const live = env();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blog-post-'));
   const png = await sharp({ create: { width: 1000, height: 600, channels: 3, background: { r: 180, g: 40, b: 36 } } }).png().toBuffer();
@@ -158,14 +158,11 @@ This canvas does not exist.
   const preview = await blogResponse(new Request('https://tjm.art/blog/test-post-please-ignore/?preview=1', { headers: bearer }), live);
   assert.equal(preview.status, 200);
   assert.match(preview.headers.get('x-robots-tag') || '', /noindex/);
-  await assert.rejects(() => runBlogPost({ markdown, photoDir: dir, publish: true, replace: true, token: TOKEN, origin: 'https://tjm.art', fetchImpl }), /Bitcoin/);
-  assert.equal((await listPublished(live.CATALOG_DB)).length, 0);
-  const withLine = markdown + '\nYou can pay with Bitcoin.\n';
-  const published = await runBlogPost({ markdown: withLine, photoDir: dir, publish: true, replace: true, token: TOKEN, origin: 'https://tjm.art', fetchImpl });
+  const published = await runBlogPost({ markdown, photoDir: dir, publish: true, replace: true, token: TOKEN, origin: 'https://tjm.art', fetchImpl });
   assert.equal(published.status, 'published');
   const page = await blogResponse(new Request('https://tjm.art/blog/test-post-please-ignore/'), live);
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /You can pay with Bitcoin/);
+  assert.match(await page.text(), /This canvas does not exist/);
 });
 
 test('the upload script leaves a video line alone', () => {
