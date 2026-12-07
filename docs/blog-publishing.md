@@ -10,6 +10,8 @@ npx wrangler secret put BLOG_API_TOKEN
 npx wrangler d1 execute tjm-catalog --remote --file=catalog/d1/blog-schema.sql
 ```
 
+If setting a secret fails with Cloudflare error 10215 ("latest version isn't currently deployed"), a pull request preview upload is newer than the deployed version. Merge to main and wait for the Workers Builds deploy to finish, then set the secret again.
+
 `BLOG_ADMIN_PASSWORD` is the browser sign-in at https://tjm.art/blog-admin/. `BLOG_API_TOKEN` is the Bearer token for the assistant. The password is not accepted as a Bearer token, and the token is not accepted as the password.
 
 ## Markdown file
@@ -62,6 +64,12 @@ preview https://tjm.art/blog/a-day-in-the-studio/?preview=1
 ```
 
 The script uses Sharp. Each photo becomes WebP at 480, 960, and 1600 pixels wide, or at the original width when the photo is smaller. The card photo also becomes a 1200×630 JPEG, padded on a warm off-white ground, not cropped. Files land in the `tjm-images` bucket under `blog/<slug>/`.
+
+To publish a draft that is already uploaded, without re-uploading anything:
+
+```bash
+curl -sS -X POST https://tjm.art/blog-admin/api/publish -H "Authorization: Bearer $BLOG_API_TOKEN" -H 'Content-Type: application/json' -d '{"slug":"a-day-in-the-studio","publish":true}'
+```
 
 `--publish` is the only way this script makes a story public. It sends `publish: true`. Without that flag the story stays a draft, including when the command is run again. A story that is already live is left unchanged unless `--publish` is passed. `--replace` overwrites photo files that are already stored.
 
