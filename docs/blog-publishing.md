@@ -22,7 +22,6 @@ title: A day in the studio
 slug: a-day-in-the-studio
 date: 2026-12-01
 description: One sentence for the story card.
-notArt: false
 photos:
   - file: window.png
     alt: The studio window in the morning
@@ -33,10 +32,10 @@ The first paragraph.
 
 ![The studio window in the morning](window.png)
 
-You can pay with Bitcoin.
+Originals and prints are on tjm.art. **₿ preferred.**
 ```
 
-`notArt: true` is only for a post that is not about TJ's art, prints, or books. Every other story needs its own paragraph that says exactly `You can pay with Bitcoin.`
+There is no required payment line. For a story about the work for sale, a short **₿ preferred** note is enough.
 
 Put the image files in one folder. The names in `photos` match those files. In the story, refer to a photo by its file name. The script turns that into the stored photo id.
 

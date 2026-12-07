@@ -6,7 +6,7 @@ import worker from '../worker/site.mjs';
 import { blogAdmin, PAGE } from '../worker/blog-admin.mjs';
 import { noteLoginFail } from '../worker/blog-auth.mjs';
 import { blogPathKind, blogResponse, blogCacheUrl } from '../worker/blog-pages.mjs';
-import { hasBitcoinLine, renderMarkdown, videoFigure } from '../worker/blog-markdown.mjs';
+import { renderMarkdown, videoFigure } from '../worker/blog-markdown.mjs';
 import { jpegSize, photoKey, variantWidths } from '../worker/blog-images.mjs';
 import { mergeIndexHtml, publishProblems, renderStory } from '../worker/blog-render.mjs';
 import { PUBLISHED_LIST_SQL, PUBLISHED_ONE_SQL, listPublished, publishedPost } from '../worker/blog-store.mjs';
@@ -134,8 +134,6 @@ test('markdown keeps script and javascript links out of the HTML', () => {
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.match(html, /<p class="pay-bitcoin"><strong>You can pay with Bitcoin\.<\/strong><\/p>/);
   assert.match(html, /src="https:\/\/img\.tjm\.art\/blog\/test-canvas\/red-square-abcdef1234-4\.webp"/);
-  assert.equal(hasBitcoinLine('You can pay with Bitcoin.'), true);
-  assert.equal(hasBitcoinLine('You can pay with Bitcoin. And more.'), false);
 });
 
 test('a rendered story uses the article shell, signup, and BlogPosting tags', () => {
@@ -155,8 +153,7 @@ test('a rendered story uses the article shell, signup, and BlogPosting tags', ()
   const photos = [{ ...PHOTO, slug: 'test-canvas' }];
   const noPay = 'A paragraph.\n\n![A fake red square](photo:abcdef1234)';
   assert.equal(publishProblems(post, photos).length, 0);
-  assert.match(publishProblems({ ...post, body_md: noPay, bitcoin_override: 0 }, photos).join(' '), /Bitcoin/);
-  assert.equal(publishProblems({ ...post, body_md: noPay, bitcoin_override: 1 }, photos).length, 0);
+  assert.equal(publishProblems({ ...post, body_md: noPay, bitcoin_override: 0 }, photos).length, 0);
 });
 
 test('published queries hide drafts, and the index, feeds, and sitemap do too', async () => {
