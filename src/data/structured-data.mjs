@@ -41,3 +41,37 @@ export const collectionPage = ({ name, url, crumbs, items }) => ({
 });
 export const studio = { '@type': 'Organization', name: 'Vermillion Aurora Productions', url: `${SITE}/` };
 export const ld = data => JSON.stringify(data).replace(/</g, '\\u003c');
+
+const absolute = href => new URL(href, `${SITE}/`).href;
+
+// A commission with no painting page is the service on /commissions/. Anything else without a
+// link stays on the testimonials page, where the words are published.
+function productUrl(t, painting) {
+  if (t.paintingHref) return absolute(t.paintingHref);
+  if (/commission/i.test(painting)) return `${SITE}/commissions/`;
+  return `${SITE}/testimonials/`;
+}
+
+// Google review snippets reject VisualArtwork on itemReviewed. The reviewed item is the
+// painting or commission as a Product (TJ Murphy / Vermillion Aurora Productions, a sole
+// proprietorship). A nested Review is enough: do not invent an offer price or aggregateRating.
+export function testimonialReviews(list) {
+  return (Array.isArray(list) ? list : []).filter(t => t?.quote).map(t => {
+    const painting = typeof t.painting === 'string' ? t.painting.trim() : '';
+    const image = t.photo || t.video?.poster || '';
+    const itemReviewed = {
+      '@type': 'Product',
+      name: !painting ? 'Painting by TJ Murphy' : painting.endsWith(' by TJ Murphy') ? painting : `${painting} by TJ Murphy`,
+      url: productUrl(t, painting),
+      brand: { '@type': 'Brand', name: 'TJ Murphy' },
+      seller: { '@type': 'Person', '@id': person['@id'], name: person.name },
+    };
+    if (image) itemReviewed.image = absolute(image);
+    return {
+      '@type': 'Review',
+      author: { '@type': 'Person', name: t.name },
+      reviewBody: t.quote,
+      itemReviewed,
+    };
+  });
+}
