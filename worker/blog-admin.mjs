@@ -308,8 +308,6 @@ small{color:#6f685e}
 <label>Date <input type="date" id="date" required></label>
 <label>Summary <input type="text" id="summary" maxlength="400" required> <small>Shown on the story card.</small></label>
 <label>Story <textarea id="body"></textarea></label>
-<p class="row"><button type="button" id="bitcoin">Insert the Bitcoin line</button></p>
-<label class="check"><input type="checkbox" id="notart"> <span>This post is not about my art, prints, or books. Stories about the work for sale have to say that readers can pay with Bitcoin. Check this only for music, a personal note, or anything else that is not about that work.</span></label>
 <div id="drop">Drop photos here, or choose a file. The browser makes the 480, 960, and 1600 WebP sizes, and the share image.</div>
 <label>Alt text <input type="text" id="alt" placeholder="What the photo shows"></label>
 <p class="row"><input type="file" id="file" accept="image/*"> <label class="check"><input type="checkbox" id="makecard" checked> <span>Use this photo as the card and the share image</span></label></p>
@@ -342,7 +340,7 @@ function api(p,o){
 function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});}
 function slugify(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);}
 function say(text, bad){var n=$('#m'); n.textContent=text||''; n.className=bad?'msg err':'msg';}
-function payload(){return {slug:$('#slug').value.trim(), title:$('#title').value.trim(), summary:$('#summary').value.trim(), body:$('#body').value, date:$('#date').value, bitcoinOverride:$('#notart').checked, heroId:$('#hero').value};}
+function payload(){return {slug:$('#slug').value.trim(), title:$('#title').value.trim(), summary:$('#summary').value.trim(), body:$('#body').value, date:$('#date').value, heroId:$('#hero').value};}
 function save(){
   var body=payload();
   if(!body.slug||!body.title){say('Add a title and an address first.', true); return Promise.reject(Error('missing'));}
@@ -364,7 +362,6 @@ function fill(data){
   current=p.slug; slugLocked=true;
   $('#title').value=p.title||''; $('#slug').value=p.slug; $('#slug').readOnly=true;
   $('#date').value=p.published_on||today(); $('#summary').value=p.summary||''; $('#body').value=p.body_md||'';
-  $('#notart').checked=!!p.bitcoin_override;
   $('#hero').innerHTML=photos.map(function(photo){return '<option value="'+esc(photo.id)+'"'+(photo.id===p.hero_id?' selected':'')+'>'+esc(photo.alt||photo.id)+'</option>';}).join('');
   $('#unpublish').hidden=p.status!=='published';
   $('#state').textContent=p.status==='published'?'This story is live. Save updates the live page. Unpublish takes it off the site.':'Draft. Preview does not list it. Publish is what makes it live.';
@@ -449,7 +446,6 @@ $('#list').onclick=function(e){var b=e.target.closest('button[data-slug]'); if(b
 $('#title').oninput=function(){if(!slugLocked)$('#slug').value=slugify($('#title').value); schedule();};
 $('#slug').oninput=function(){slugLocked=$('#slug').value!==slugify($('#title').value);};
 ['summary','body','date'].forEach(function(id){$('#'+id).oninput=schedule;});
-$('#notart').onchange=schedule;
 function schedule(){
   clearTimeout(timer);
   if(!current)return;
@@ -457,12 +453,6 @@ function schedule(){
   timer=setTimeout(function(){save().catch(function(){});},1500);
 }
 $('#form').onsubmit=function(e){e.preventDefault(); save().catch(function(){});};
-$('#bitcoin').onclick=function(){
-  var line='You can pay with Bitcoin.';
-  if($('#body').value.indexOf(line)>=0){say('That line is already in the story.'); return;}
-  var gap=$('#body').value&&!$('#body').value.endsWith('\\n')?'\\n\\n':'';
-  $('#body').value=$('#body').value+gap+line; schedule();
-};
 $('#preview').onclick=function(){
   save().then(function(){
     var src='/blog/'+$('#slug').value+'/?preview=1';
@@ -471,7 +461,7 @@ $('#preview').onclick=function(){
 };
 $('#publish').onclick=function(){
   if(!confirm('Publish this story on tjm.art now?'))return;
-  save().then(function(){return api('publish',{method:'POST',json:{slug:$('#slug').value,bitcoinOverride:$('#notart').checked}});})
+  save().then(function(){return api('publish',{method:'POST',json:{slug:$('#slug').value,publish:true}});})
     .then(function(res){say('Published. '+res.url); return openPost($('#slug').value).then(loadList);}).catch(function(err){say(err.message,true);});
 };
 $('#unpublish').onclick=function(){
