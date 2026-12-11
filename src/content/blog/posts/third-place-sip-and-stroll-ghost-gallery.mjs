@@ -100,8 +100,8 @@ export const post = {
     <h2>Where to see the work</h2>
     <p>Both Woodinville paintings are on my site:</p>
     <ul>
-      <li>Strawberry Point Backpacking Trip #2 (third place overall): <a href="https://tjm.art/products/strawberry-point-2/">https://tjm.art/products/strawberry-point-2/</a></li>
-      <li>Strawberry Point Backpacking Trip #1: <a href="https://tjm.art/products/strawberry-point-1/">https://tjm.art/products/strawberry-point-1/</a></li>
+      <li>Strawberry Point Backpacking Trip #2 (third place overall): <a href="https://tjm.art/paintings/strawberry-point-2/">https://tjm.art/paintings/strawberry-point-2/</a></li>
+      <li>Strawberry Point Backpacking Trip #1: <a href="https://tjm.art/paintings/strawberry-point-1/">https://tjm.art/paintings/strawberry-point-1/</a></li>
       <li>The whole series: <a href="https://tjm.art/gallery/strawberry-point/">https://tjm.art/gallery/strawberry-point/</a></li>
     </ul>
     <p class="pay-bitcoin"><span class="cart-payment-icons" aria-hidden="true"><svg class="cart-bitcoin-icon" viewBox="0 0 24 24" width="14" height="14" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 5.2h4.9c2.6 0 4.2 1.2 4.2 3.2 0 1.1-.5 1.9-1.4 2.4 1.3.4 2.1 1.5 2.1 3 0 2.2-1.7 3.7-4.5 3.7H8.2V5.2zm2.2 1.9V10H13c1.3 0 2-.5 2-1.5 0-.9-.7-1.4-2-1.4h-2.6zm0 4.8v3.7h2.9c1.4 0 2.1-.7 2.1-1.9s-.7-1.8-2.1-1.8h-2.9z" fill="currentColor"/><path d="M10.1 3.4v2M14.2 3.4v2M10.1 18.6v2M14.2 18.6v2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span> Bitcoin accepted on tjm.art.</p>

@@ -16,7 +16,7 @@ test('every Older Work painting belongs to exactly one product page',()=>{
   assert.equal(new Set(names).size,names.length);
   assert.equal(olderWork.length,manifest.groups.length);
   for(const g of manifest.groups){
-    assert(fs.existsSync(`dist/products/${g.id}/index.html`),g.id);
+    assert(fs.existsSync(`dist/paintings/${g.id}/index.html`),g.id);
     for(const m of g.members){assert.match(m.name,/^TJ /);if(m.index)assert(m.name.endsWith(' '+m.index));}
   }
 });
@@ -44,7 +44,7 @@ test('Older Work gallery is linked from the gallery and shows one tile per page'
   assert.equal(ids.filter(id=>id==='book-art-b7a9cd259d8ac51a236b').length,1);
   for(const p of olderWork){
     const tile=$(`[data-product-id="${p.id}"]`);
-    assert.equal(tile.find(`a[href="/products/${p.id}/"]`).length,1);
+    assert.equal(tile.find(`a[href="/paintings/${p.id}/"]`).length,1);
     const row=tile.find('.card-buy-row'),buy=row.find('[data-card-buy]');
     assert(buy.is(':last-child'));assert.equal(buy.attr('hidden')!==undefined,!showBuy(p));
     if(printsFromLabel(p))assert.equal(row.find('.card-prints-from').text(),printsFromLabel(p));
@@ -56,7 +56,7 @@ test('Older Work gallery is linked from the gallery and shows one tile per page'
 });
 
 test('no contact details or back photographs are published for Older Work',()=>{
-  const pages=['dist/gallery/older-work/index.html',...olderWork.map(p=>`dist/products/${p.id}/index.html`)];
+  const pages=['dist/gallery/older-work/index.html',...olderWork.map(p=>`dist/paintings/${p.id}/index.html`)];
   for(const file of pages){
     const html=fs.readFileSync(file,'utf8');
     assert.doesNotMatch(html,/471.?0639|206.?471|Need processing|IMG_1\d{3}/,file);
@@ -65,11 +65,11 @@ test('no contact details or back photographs are published for Older Work',()=>{
 
 test('Older Work set pages list each priced original with its price and own page, never "not for sale"',()=>{
   for(const p of olderWork){
-    const $=load(fs.readFileSync(`dist/products/${p.id}/index.html`,'utf8'));
+    const $=load(fs.readFileSync(`dist/paintings/${p.id}/index.html`,'utf8'));
     assert.doesNotMatch($('.product-availability').text(),/not for sale/i,p.id);
-    for(const o of olderWorkOriginals.filter(o=>o.back.href===`/products/${p.id}/`)){
+    for(const o of olderWorkOriginals.filter(o=>o.back.href===`/paintings/${p.id}/`)){
       const row=$(`.older-originals-list li[data-original-id="${o.id}"]`);assert.equal(row.length,1,o.id);
-      assert(row.find(`a[href="/products/${o.id}/"]`).length);
+      assert(row.find(`a[href="/paintings/${o.id}/"]`).length);
       if(o.listing.status==='available'){assert.match(row.text(),new RegExp('\\$'+Number(o.listing.price.amount)));assert.equal(row.find('.older-original-buy').text(),'Buy');}
     }
   }

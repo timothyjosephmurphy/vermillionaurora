@@ -44,6 +44,6 @@ try {
   assert(calls.find(c=>c.action==='quote').body.items.every(i=>i.quantity===1&&i.id.endsWith('-small')));
   await page.getByRole('button',{name:'Pay with credit card'}).click();await page.waitForFunction(()=>document.querySelector('[data-order-tracking]').textContent.includes('In production'));
   assert(calls.some(c=>c.action==='start'&&c.body.orderId===id&&c.body.method==='square'));
-  await page.goto(origin+'/products/painting-portrait-in-green/');assert.equal(await page.locator('[data-print-options]').count(),1);assert.equal(await page.locator('.print-test-note').count(),0);
+  await page.goto(origin+'/paintings/painting-portrait-in-green/');assert.equal(await page.locator('[data-print-options]').count(),1);assert.equal(await page.locator('.print-test-note').count(),0);
   assert.deepEqual(errors,[]);console.log('PASS: edition disclosures, sizes, desktop/mobile layout, normal cart, credit-card checkout and print confirmation; all provider calls mocked.');
 }finally{await browser.close();}

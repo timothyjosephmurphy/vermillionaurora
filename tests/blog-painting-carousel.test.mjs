@@ -49,7 +49,7 @@ test('each documented slide links to a real catalog image', () => {
     const product = byId[id];
     const figure = uncommented.match(new RegExp(`<figure class="blog-painting-slide" data-product-id="${id}">[\\s\\S]*?</figure>`))?.[0];
     assert.ok(product && figure, id);
-    assert.match(figure, new RegExp(`href="/products/${id}/"`));
+    assert.match(figure, new RegExp(`href="/paintings/${id}/"`));
     const variants = displayImages[product.image.src]?.variants;
     if (variants?.length) {
       assert.match(figure, /srcset="/);

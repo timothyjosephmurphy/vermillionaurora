@@ -56,7 +56,7 @@
     "painting-shoreline-at-dusk": {
       "enabled": true,
       "title": "El Zonte at Dawn",
-      "path": "/products/painting-shoreline-at-dusk/",
+      "path": "/paintings/painting-shoreline-at-dusk/",
       "idNote": "Use this id for El Zonte at Dawn. el-zonte-before-dawn is a different painting titled El Zonte Before Dawn and is not a sticker.",
       "variantIds": ["3x3", "4x4", "5_5x5_5"],
       "printfulTemplateId": null,
@@ -68,7 +68,7 @@
     "honeybadger-and-cub-with-genesis-block": {
       "enabled": true,
       "title": "Honeybadger and Cub with Genesis Block",
-      "path": "/products/honeybadger-and-cub-with-genesis-block/",
+      "path": "/paintings/honeybadger-and-cub-with-genesis-block/",
       "variantIds": ["3x3", "4x4", "5_5x5_5"],
       "printfulTemplateId": null,
       "storeVariantIds": null,
@@ -79,7 +79,7 @@
     "warszawska-syrenka": {
       "enabled": true,
       "title": "Warszawska Syrenka",
-      "path": "/products/warszawska-syrenka/",
+      "path": "/paintings/warszawska-syrenka/",
       "variantIds": ["3x3", "4x4", "5_5x5_5"],
       "printfulTemplateId": null,
       "storeVariantIds": null,

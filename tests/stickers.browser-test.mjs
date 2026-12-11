@@ -27,7 +27,7 @@ try {
     }
     return route.fulfill({ status: 404, body: 'missing' });
   });
-  await page.goto(`${origin}/products/painting-shoreline-at-dusk/`);
+  await page.goto(`${origin}/paintings/painting-shoreline-at-dusk/`);
   const purchase = page.locator('.product-purchase-actions');
   const print = purchase.locator('[data-print-open]');
   const sticker = purchase.locator('[data-sticker-open]');
@@ -68,7 +68,7 @@ try {
   await page.waitForFunction(() => !document.querySelector('[data-sticker-dialog]').open);
   assert.equal(await sticker.evaluate((element) => element === document.activeElement), true);
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto(`${origin}/products/honeybadger-and-cub-with-genesis-block/`);
+  await page.goto(`${origin}/paintings/honeybadger-and-cub-with-genesis-block/`);
   await page.locator('[data-sticker-open]').waitFor();
   const stacked = await page.locator('.product-purchase-actions').evaluate((section) => {
     const printBox = section.querySelector('[data-print-open]').getBoundingClientRect();
@@ -78,9 +78,9 @@ try {
   assert.equal(stacked, true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
   await page.locator('.product-purchase-actions').screenshot({ path: path.join(shots, 'honeybadger-mobile.png') });
-  await page.goto(`${origin}/products/warszawska-syrenka/`);
+  await page.goto(`${origin}/paintings/warszawska-syrenka/`);
   await page.locator('[data-sticker-open]').waitFor();
-  await page.goto(`${origin}/products/el-zonte-before-dawn/`);
+  await page.goto(`${origin}/paintings/el-zonte-before-dawn/`);
   assert.equal(await page.locator('[data-sticker-open]').count(), 0);
   assert.equal(await page.locator('h1').textContent(), 'El Zonte Before Dawn');
   console.log('PASS: sticker order sits beside print order and the preview does not call Printful');

@@ -12,7 +12,7 @@ test('admin-added painting page fills the Astro product shell', async () => {
   const html = await renderAdded(env, p, live);
   assert.doesNotMatch(html, /noindex/);
   assert.match(html, /<title>New &lt;One&gt; — TJ Murphy<\/title>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/tjm.art\/products\/new-one\/"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/tjm.art\/paintings\/new-one\/"/);
   assert.match(html, /<main class="container product-detail" data-product-id="new-one">/);
   assert.match(html, /class="site-header"/); assert.match(html, /class="site-footer"/);
   assert.equal((html.match(/application\/ld\+json/g) || []).length, 1);

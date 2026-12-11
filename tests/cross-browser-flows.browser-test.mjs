@@ -86,7 +86,7 @@ for(const profile of profiles){
   });
 
   await check('print dialog: type a quantity, then press Add print to cart',async()=>{
-    await page.goto(`${origin}/products/${productSlug}/`);await seed([]);await page.reload();
+    await page.goto(`${origin}/paintings/${productSlug}/`);await seed([]);await page.reload();
     await press(page.locator('[data-print-open]'));const dialog=page.locator('[data-print-dialog]');await dialog.waitFor({state:'visible'});
     await press(dialog.locator('.print-choice').nth(1));await page.waitForFunction(()=>!document.querySelector('[data-print-add]').disabled);
     await typeInto(dialog.locator('[data-print-quantity]'),'2');

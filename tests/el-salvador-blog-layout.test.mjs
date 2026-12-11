@@ -35,7 +35,7 @@ test('El Salvador paintings stay in the article as compact rows', () => {
   assert.ok(rowsAfter >= 1, 'later paintings stay in the closing section');
 
   for (const figure of figures) {
-    assert.match(figure, /<figcaption><a href="https:\/\/tjm\.art\/products\/[^"]+"/);
+    assert.match(figure, /<figcaption><a href="https:\/\/tjm\.art\/paintings\/[^"]+"/);
     assert.match(figure, /alt="[^"]+\S[^"]*"/);
   }
 });

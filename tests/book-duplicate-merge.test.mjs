@@ -10,6 +10,8 @@ import olderWorkProducts from '../catalog/older-work-products.mjs';
 import collections from '../catalog/collections.json' with {type:'json'};
 import {canonicalArtwork,sectionArtworkIds} from '../src/data/canonical-artworks.mjs';
 import {PRODUCT_RENAMES,renamedProductPath} from '../worker/product-renames.mjs';
+import {products as catalogProducts} from '../catalog/catalog.mjs';
+import {urlFor} from '../catalog/urls.mjs';
 import {readyPrints} from '../catalog/prints.mjs';
 
 // TJ, Oct 2026: "Merge the duplicates and keep the book titles" (17 pairs, then 9 more). Each book scan below is the same painting as a
@@ -58,14 +60,14 @@ test('merged duplicates: the catalog page survives with the book title everywher
     assert(bookProducts.some(b=>b.id===scan),`${scan} keeps its data so its book print IDs stay valid`);
     assert(p.facts.some(f=>f.label==='In the book'),`${slug} names its book page`);
     assert.equal(p.image.alt,`${title} by TJ Murphy`);
-    const $=read(`dist/products/${slug}/index.html`);
+    const $=read(`dist/paintings/${slug}/index.html`);
     assert.equal($('h1').text(),title);
     assert.equal($('title').text(),`${title} | TJ Murphy`);
     assert.equal($('meta[property="og:title"]').attr('content'),`${title} — TJ Murphy`);
     assert.equal($('meta[name="twitter:title"]').attr('content'),`${title} — TJ Murphy`);
     assert.equal($('meta[property="og:image:alt"]').attr('content'),`${title} by TJ Murphy`);
     assert($('meta[name="description"]').attr('content').startsWith(title));
-    assert.equal($('link[rel=canonical]').attr('href'),`https://tjm.art/products/${slug}/`);
+    assert.equal($('link[rel=canonical]').attr('href'),`https://tjm.art/paintings/${slug}/`);
     const ld=$('script[type="application/ld+json"]').map((_,s)=>JSON.parse($(s).text())).get().find(x=>x['@type']==='VisualArtwork');
     assert.equal(ld.name,title);
   }
@@ -75,17 +77,17 @@ test('merged duplicates: the catalog page survives with the book title everywher
 });
 
 test('merged duplicates: dropped URLs 301 to the survivor in one hop on both domains',()=>{
-  const finals=new Set([...products,...archiveProducts,...olderWorkProducts].map(p=>`/products/${p.slug}/`));
+  const finals=new Set(catalogProducts.filter(p=>p.type==='painting').map(urlFor));
   for(const [scan,[slug]] of Object.entries(MERGED)){
     for(const from of [`/products/${scan}/`,`/products/${scan}`]){
       const line=redirects.find(([f])=>f===from);
-      assert.deepEqual(line,[from,`/products/${slug}/`,'301'],from);
-      assert.equal(renamedProductPath(from),`/products/${slug}/`,`legacy domain one hop for ${from}`);
+      assert.deepEqual(line,[from,`/paintings/${slug}/`,'301'],from);
+      assert.equal(renamedProductPath(from),`/paintings/${slug}/`,`legacy domain one hop for ${from}`);
     }
   }
   for(const [from,to] of redirects.filter(([f])=>f.startsWith('/products/'))){
     assert(!sources.has(to)&&!sources.has(to.replace(/\/$/,'')),`${from} -> ${to} must not chain`);
-    if(to.startsWith('/products/'))assert(finals.has(to),`${to} must be a built product page`);
+    if(to.startsWith('/paintings/'))assert(finals.has(to),`${to} must be a built product page`);
   }
   for(const [old,slug] of Object.entries(PRODUCT_RENAMES)){
     assert(!byId[old],`${old} must no longer be a product id`);
@@ -101,7 +103,7 @@ test('merged duplicates: each painting shows once and feeds list only the surviv
     assert.equal(new Set(shown).size,shown.length,`${group.id} lists a painting twice`);
     for(const scan of scans)assert(!shown.includes(scan),`${group.id} still shows ${scan}`);
     assert.deepEqual(shown,sectionArtworkIds(group));
-    $('a[href^="/products/book-art-"]').each((_,a)=>assert(!scans.some(s=>$(a).attr('href').startsWith(`/products/${s}/`)),`${group.id} links ${$(a).attr('href')}`));
+    $('a[href^="/products/book-art-"], a[href^="/paintings/book-art-"]').each((_,a)=>assert(!scans.some(s=>$(a).attr('href').startsWith(`/products/${s}/`)||$(a).attr('href').startsWith(`/paintings/${s}/`)),`${group.id} links ${$(a).attr('href')}`));
   }
   const collectionIds=new Set([...products,...archiveProducts].map(p=>p.id));
   for(const entries of Object.values(collections))for(const e of entries)assert(collectionIds.has(e.product),e.product);
@@ -115,7 +117,7 @@ test('merged duplicates: each painting shows once and feeds list only the surviv
   }
   for(const old of Object.keys(PRODUCT_RENAMES))assert(!sitemap.includes(`/products/${old}/`),old);
   for(const [,[slug]] of Object.entries(MERGED)){
-    assert(sitemap.includes(`https://tjm.art/products/${slug}/`),slug);
+    assert(sitemap.includes(`https://tjm.art/paintings/${slug}/`),slug);
     assert(feed.products.some(p=>p.id===slug),slug);
   }
   // Book prints of merged scans (Girl Tuning Guitar, Ukraine) stay purchasable under their unchanged print IDs.
@@ -134,13 +136,13 @@ test('Father Paul and My Dad, Paul Murphy are one painting: the archive page wit
   assert(!products.some(p=>p.id==='painting-portrait-with-scarf'||p.title==='Father Paul'));
   assert.equal(canonicalArtwork['book-art-82127d1886ae57d5cb6e'],slug);
   for(const from of ['/products/painting-portrait-with-scarf/','/products/painting-portrait-with-scarf','/products/book-art-82127d1886ae57d5cb6e/','/products/book-art-82127d1886ae57d5cb6e'])
-    {assert.deepEqual(redirects.find(([f])=>f===from),[from,`/products/${slug}/`,'301'],from);assert.equal(renamedProductPath(from),`/products/${slug}/`);}
+    {assert.deepEqual(redirects.find(([f])=>f===from),[from,`/paintings/${slug}/`,'301'],from);assert.equal(renamedProductPath(from),`/paintings/${slug}/`);}
   const home=collections.home.map(e=>e.product);
   assert(home.includes(slug));
   const $=read('dist/index.html');
   assert.equal($(`.available-paintings-carousel [data-product-id="${slug}"]`).length,0);
   assert.equal($(`.collector-items-carousel [data-product-id="${slug}"]`).length,1);
-  const page=read(`dist/products/${slug}/index.html`);
+  const page=read(`dist/paintings/${slug}/index.html`);
   assert.equal(page('.product-availability').text().trim(),'Not for sale');
 });
 
@@ -150,10 +152,10 @@ test('Pagoda in Botanical Garden is one page: the archive scan survives and the 
   assert.equal(canonicalArtwork[scan],slug);
   assert(bookProducts.some(b=>b.id===scan),'the scan keeps its data so its book print IDs stay valid');
   for(const from of [`/products/${scan}/`,`/products/${scan}`]){
-    assert.deepEqual(redirects.find(([f])=>f===from),[from,`/products/${slug}/`,'301'],from);
-    assert.equal(renamedProductPath(from),`/products/${slug}/`);
+    assert.deepEqual(redirects.find(([f])=>f===from),[from,`/paintings/${slug}/`,'301'],from);
+    assert.equal(renamedProductPath(from),`/paintings/${slug}/`);
   }
-  assert.equal(read(`dist/products/${slug}/index.html`)('h1').text(),'Pagoda in Botanical Garden');
+  assert.equal(read(`dist/paintings/${slug}/index.html`)('h1').text(),'Pagoda in Botanical Garden');
   assert.equal([...products,...archiveProducts].filter(p=>p.title==='Pagoda in Botanical Garden').length,1);
 });
 
@@ -168,6 +170,6 @@ test('Oct 23 2026 (#250): Hummingbird Friend, Axler title, not-for-sale lion and
   assert.equal(arch['archived-painting-354'].listing.status,'not-for-sale');
   assert.equal(arch['archived-painting-354'].listing.price,null);
   assert.equal(book['book-art-94e2edf9a24c90950489'].listing.status,'not-for-sale');
-  const page=read('dist/products/book-art-94e2edf9a24c90950489/index.html');
+  const page=read('dist/paintings/book-art-94e2edf9a24c90950489/index.html');
   assert(page('body').text().includes('Close to the Edge was one of my mom'),'Yes story is on the page');
 });

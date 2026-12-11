@@ -13,7 +13,7 @@ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXEC
 try {
   const page=await browser.newPage(),errors=[];let stale=false;
   await page.addInitScript(()=>{
-    if(!location.pathname.startsWith('/products/'))return;
+    if(!/^\/(?:products|paintings)\//.test(location.pathname))return;
     for(const key of ['va-cart-v1','va-cart-order-v1','va-cart-reservation-v1'])localStorage.removeItem(key);
   });
   page.on('pageerror',e=>errors.push(e.message));
@@ -37,11 +37,11 @@ try {
   });
   await page.goto(origin+'/exhibitions/paul-murphy/');
   assert.match(await page.locator('.section-heading').textContent(),/prints are available for every painting/);
-  for(const id of collections.paul.map(entry=>entry.product).filter(id=>ids.includes(id)))assert(await page.locator(`a[href="/products/${id}/"]`).count(),`Gallery link: ${id}`);
+  for(const id of collections.paul.map(entry=>entry.product).filter(id=>ids.includes(id)))assert(await page.locator(`a[href="/paintings/${id}/"]`).count(),`Gallery link: ${id}`);
   for(const width of [1280,390]){
     await page.setViewportSize({width,height:900});
     for(const id of ids){
-      await page.goto(origin+'/products/'+id+'/');
+      await page.goto(origin+'/paintings/'+id+'/');
       const dialog=page.locator('[data-print-dialog]'),trigger=page.getByRole('button',{name:'Buy a print',exact:true});
       assert(await dialog.isHidden());await trigger.click();
       assert.match(await dialog.textContent(),/without cropping or stretching/);assert.doesNotMatch(await dialog.textContent(),/% of the original/);
@@ -72,7 +72,7 @@ try {
       assert.match(await page.locator('.cart-frame-description').textContent(),new RegExp(framed.frame.name));
     }
   }
-  stale=true;await page.goto(origin+'/products/paul-murphy-painting-55/#print-options');
+  stale=true;await page.goto(origin+'/paintings/paul-murphy-painting-55/#print-options');
   assert(await page.locator('[data-print-dialog]').isVisible());assert(await page.locator('[data-print-add]').isDisabled());
   assert.deepEqual(errors,[]);console.log(`PASS: all ${ids.length} paintings, ${editions.filter(p=>!p.frame).length} print sizes and ${editions.filter(p=>p.frame).length} framed variants, desktop/mobile dialogs and framed cart selections; providers mocked.`);
 } finally {await browser.close();}

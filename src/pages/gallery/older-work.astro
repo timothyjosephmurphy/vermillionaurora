@@ -34,7 +34,7 @@ const description='Older paintings by TJ Murphy: portraits, landscapes and studi
       const prints=printsFromLabel(p),buy=showBuy(p);
       const priceNote=group?(()=>{const ps=group.members.map(originalPrice).filter(Boolean).map(x=>Number(x.amount));return ps.length?(group.members.length===1?`Original $${ps[0]}`:`Originals from $${Math.min(...ps)}`):'';})():'';
       return <li class="archive-card card-tile" data-product-id={p.id} data-prints-from={prints||undefined} data-buy={buy?'true':'false'}>
-      <a href={`/products/${p.id}/`}>
+      <a href={`/paintings/${p.id}/`}>
         <div class="archive-image">{group
           ? <img src={olderWorkPreview(group,480)} srcset={[480,960,1600].map(w=>`${olderWorkPreview(group,w)} ${w}w`).join(', ')} sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 960px) 45vw, 30vw" width={group.preview?.width??group.master.widthPx} height={group.preview?.height??group.master.heightPx} alt={olderWorkAlt(group)} loading={i<3?'eager':'lazy'} decoding="async"/>
           : <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt||p.title} loading={i<3?'eager':'lazy'} decoding="async"/>}

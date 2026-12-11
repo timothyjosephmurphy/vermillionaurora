@@ -17,7 +17,7 @@ try{
   });
   // Amazon frame links are removed from every product page (studio-tracker #127).
   for(const slug of ['painting-portrait-in-green','painting-portrait-with-hat','el-zonte-at-sunrise','painting-guitarist']){
-    await page.goto(origin+'/products/'+slug+'/');
+    await page.goto(origin+'/paintings/'+slug+'/');
     assert.equal(await page.locator('[data-original-frame], [data-frame-recommendations], [data-print-own-frame], a[href*="amazon."][href*="frame"]').count(),0,slug);
   }
   await page.setViewportSize({width:390,height:844});

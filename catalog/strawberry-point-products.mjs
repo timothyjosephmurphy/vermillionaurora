@@ -31,17 +31,17 @@ const paintings=strawberryPaintings.map(p=>{const g=groupOf(p),title=strawberryT
   id:strawberryId(p),slug:strawberryId(p),title,
   description:`${title}, a painting by TJ Murphy from his Strawberry Point backpacking trip on the Pacific coast of the Olympic Peninsula.`,
   facts:[{label:'Series',value:'Strawberry Point Backpacking Trip, painted fall 2026'},{label:'Index',value:`#${p.index}`},...(dims?[{label:'Size',value:`${dims.width} × ${dims.height} in (${cmOf(p)})`}]:[]),{label:'Original',value:show?`Not currently available · ${show}`:price?`Available · $${Number(price.amount)}`:'Not yet for sale · inquire'},...(p.master&&p.index>3?[{label:'Prints',value:'Archival prints on watercolor paper, never larger than the original'}]:[]),
-    ...(g?[{label:'Photographed with',value:strawberryGroupTitle(g),href:`/products/${g.id}/`}]:[])],
+    ...(g?[{label:'Photographed with',value:strawberryGroupTitle(g),href:`/paintings/${g.id}/`}]:[])],
   story:[],image:image(p.display,`${title}, a painting by TJ Murphy`,title),
   inquiry:{label:'Inquire about this painting',note:''},
-  back:g?{href:`/products/${g.id}/`,label:`← Back to ${strawberryGroupTitle(g)}`}:{href:STRAWBERRY_GALLERY,label:'← Back to Strawberry Point Backpacking Trip'}};});
+  back:g?{href:`/paintings/${g.id}/`,label:`← Back to ${strawberryGroupTitle(g)}`}:{href:STRAWBERRY_GALLERY,label:'← Back to Strawberry Point Backpacking Trip'}};});
 const groups=strawberryGroups.map(g=>{const title=strawberryGroupTitle(g);return {...common,
   id:g.id,slug:g.id,title,
   description:`${title}: ${g.members.length} paintings by TJ Murphy from his Strawberry Point backpacking trip, photographed together.`,
-  facts:[{label:'Paintings',value:`${g.members.length}, shown as photographed`},...g.members.map((n,i)=>({label:String(i+1),value:`Strawberry Point Backpacking Trip #${n}`,href:`/products/strawberry-point-${n}/`}))],
+  facts:[{label:'Paintings',value:`${g.members.length}, shown as photographed`},...g.members.map((n,i)=>({label:String(i+1),value:`Strawberry Point Backpacking Trip #${n}`,href:`/paintings/strawberry-point-${n}/`}))],
   story:['Each painting in this photograph has its own page, linked above.'],
   image:image(g.display,`${g.members.length} paintings by TJ Murphy from Strawberry Point, photographed together`,title),
-  gallery:g.members.map(n=>{const p=strawberryPaintings.find(x=>x.index===n);return {...p.display,alt:`${strawberryTitle(p)}, a painting by TJ Murphy`,caption:strawberryTitle(p),href:`/products/strawberry-point-${n}/`};}),
+  gallery:g.members.map(n=>{const p=strawberryPaintings.find(x=>x.index===n);return {...p.display,alt:`${strawberryTitle(p)}, a painting by TJ Murphy`,caption:strawberryTitle(p),href:`/paintings/strawberry-point-${n}/`};}),
   inquiry:{label:'Ask about these paintings',note:''},back:{href:STRAWBERRY_GALLERY,label:'← Back to Strawberry Point Backpacking Trip'},
   strawberryGroup:{members:g.members}};});
 export default [...paintings,...groups];

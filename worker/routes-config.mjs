@@ -38,7 +38,7 @@ export const NOSTR_JSON_PATH = '/.well-known/nostr.json';
 export const LNURLP_PREFIX = '/.well-known/lnurlp/';
 export const LNURLP_PATTERN = `${LNURLP_PREFIX}*`;
 
-export const CATALOG_WORKER_FIRST = ['/', '/products/*', '/gallery', '/gallery/*', '/catalog/products.json', '/catalog-admin', '/catalog-admin/*'];
+export const CATALOG_WORKER_FIRST = ['/', '/products/*', '/paintings', '/paintings/*', '/gallery', '/gallery/*', '/catalog/products.json', '/catalog-admin', '/catalog-admin/*'];
 export const PLAY_WORKER_FIRST = ['/play', '/play/*'];
 
 export const PRINT_MASTER_WORKER_FIRST = ['/print-masters/*', '/api/print-master/*'];

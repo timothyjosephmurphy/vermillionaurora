@@ -41,14 +41,14 @@ test('El Zonte keeps its id (at most one El Zonte note) and moved from Oct 8, 11
   assert.equal(elZonte.imageUrl, 'https://tjm.art/gallery-images/el-zonte-at-dawn-2026.jpg');
   assert.match(elZonte.text, /^Before dawn at the Punta El Zonte hostel/);
   assert.ok(elZonte.text.endsWith('original and prints:'));
-  assert.equal(elZonte.productUrl, '/products/painting-shoreline-at-dusk/');
+  assert.equal(elZonte.productUrl, '/paintings/painting-shoreline-at-dusk/');
   assert.ok(!posts.some(post => post.scheduledAt.startsWith('2026-10-08')));
 });
 
 test('Moonrise Over the Cascades keeps its id and Oct 24 slot, with the renamed text, new image and one product link', () => {
   const moonrise = posts.find(post => post.id === 'campaign-moonrise-north-cascades-2026-10-24');
   assert.equal(moonrise.scheduledAt, '2026-10-24T10:00:00-07:00');
-  assert.equal(moonrise.text, 'Moonrise Over the Cascades. Dark firs, a mountain lake, and a road of moonlight across the water. Watercolor pastel, 12 × 23 in. The original is available, $500, and prints start at $35: https://tjm.art/products/painting-moonlit-water/');
+  assert.equal(moonrise.text, 'Moonrise Over the Cascades. Dark firs, a mountain lake, and a road of moonlight across the water. Watercolor pastel, 12 × 23 in. The original is available, $500, and prints start at $35: https://tjm.art/paintings/painting-moonlit-water/');
   assert.equal(moonrise.imageUrl, 'https://tjm.art/gallery-images/moonrise-over-the-cascades.jpg');
   assert.equal(eventContent(moonrise), `${moonrise.text}\n\n${moonrise.imageUrl}`);
 });
@@ -155,14 +155,14 @@ test('single test is independent of campaign dates and stops after its receipt',
 
 test('campaign event content includes its product link and image after the story', () => {
   const content = eventContent(posts[0]);
-  assert.ok(content.includes('https://tjm.art/products/warszawska-syrenka/'));
+  assert.ok(content.includes('https://tjm.art/paintings/warszawska-syrenka/'));
   assert.ok(content.endsWith(posts[0].imageUrl));
 });
 
 test('test note includes painting link, Nostr attribution and image', () => {
   const content = eventContent(testPost);
   assert.match(content, /test post/);
-  assert.ok(content.includes('/products/warszawska-syrenka/'));
+  assert.ok(content.includes('/paintings/warszawska-syrenka/'));
   assert.match(content, /utm_source=nostr/);
   assert.ok(content.endsWith(testPost.imageUrl));
   assert.equal(scheduledSeconds(fixture[0]), Math.floor(Date.parse(fixture[0].scheduledAt) / 1000));

@@ -60,12 +60,12 @@ test('inferred sizes stay approximate and separately attributed from recorded si
 test('archive gallery and all painting pages render and are discoverable',()=>{
   const $=load(fs.readFileSync('dist/gallery/archived/index.html','utf8'));
   assert.equal($('h1').text(),'Archived Paintings');
-  assert.deepEqual($('.archive-card>a').map((_,a)=>$(a).attr('href')).get(),products.map(p=>`/products/${p.id}/`));
+  assert.deepEqual($('.archive-card>a').map((_,a)=>$(a).attr('href')).get(),products.map(p=>`/paintings/${p.id}/`));
   assert.equal($('.archive-card img').length,54);
   assert.equal($('.archive-unindexed').length,3);
   assert.equal($('link[rel="canonical"]').attr('href'),'https://tjm.art/gallery/archived/');
   for(const p of products){
-    const page=load(fs.readFileSync(`dist/products/${p.id}/index.html`,'utf8'));
+    const page=load(fs.readFileSync(`dist/paintings/${p.id}/index.html`,'utf8'));
     assert.equal(page('h1').text(),p.title);
     assert.equal(page('.product-availability').text(),p.listing.status==='available'?'Available':p.archive.originalWithdrawn?'Not for sale':'Archived painting');
     assert.equal(page('.product-purchase-actions').length,1);

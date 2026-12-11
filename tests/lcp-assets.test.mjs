@@ -139,7 +139,7 @@ test('built home and product ship one hashed stylesheet, deferred scripts, and a
     if (/\.js$/.test(src) && !src.includes('/_astro/')) assert.match(src, /^\/_astro\//, src);
   });
 
-  const productFile = 'dist/products/strawberry-point-11/index.html';
+  const productFile = 'dist/paintings/strawberry-point-11/index.html';
   assert.ok(existsSync(productFile));
   const product = load(readFileSync(productFile, 'utf8'));
   assert.ok(product('link[rel="preconnect"][href="https://img.tjm.art"]').length);

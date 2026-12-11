@@ -28,7 +28,7 @@ test('starter paintings map to the Dawn title and public kiss-cut variants, with
     const painting = product(id);
     const offer = stickerOffer(id);
     assert.equal(offer.title, painting.title);
-    assert.equal(offer.path, `/products/${painting.slug}/`);
+    assert.equal(offer.path, `/paintings/${painting.slug}/`);
     assert.equal(stickers.paintings[id].fileReady, false);
     assert.equal(stickers.paintings[id].printfulTemplateId, null);
     assert.deepEqual(offer.variants.map((variant) => variant.catalogVariantId), [10163, 10164, 10165]);

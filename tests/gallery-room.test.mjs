@@ -26,7 +26,7 @@ test('a symmetric loop of rooms around a courtyard (no dead ends, no pinwheel); 
   assert(!items.some(i=>i!==focal&&Math.abs(i.x-start.x)<focal.width/2+.5&&i.z>start.z&&i.wall==='N'&&i.room===focal.room),'nothing else hangs in the entry sightline');
 });
 test('only paintings with a product page, the two murals, and plaques',()=>{
-  for(const i of items)assert(i.kind==='mural'||i.kind==='plaque'||(i.kind==='painting'&&/^\/products\/[^/]+\/$/.test(i.href)),i.id);
+  for(const i of items)assert(i.kind==='mural'||i.kind==='plaque'||(i.kind==='painting'&&/^\/paintings\/[^/]+\/$/.test(i.href)),i.id);
   assert.equal(items.filter(i=>i.kind==='mural').length,2);
 });
 test('mirrored courtyard windows that no painting crosses',()=>{

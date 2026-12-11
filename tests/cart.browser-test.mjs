@@ -47,7 +47,7 @@ const cartStored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('va-cart-
 try{
  fs.mkdirSync('/tmp/cart-preview',{recursive:true});
  // Duplicate additions remain one original and the cart survives navigation/reload.
- for(const id of ids){await page.goto(`${origin}/products/${id}/`);await page.getByRole('button',{name:'Add to cart',exact:true}).click();await page.getByRole('button',{name:'Added to cart',exact:true}).click();}
+ for(const id of ids){await page.goto(`${origin}/paintings/${id}/`);await page.getByRole('button',{name:'Add to cart',exact:true}).click();await page.getByRole('button',{name:'Added to cart',exact:true}).click();}
  assert.equal((await cartStored()).length,2);
  await page.goto(origin+'/cart/');await page.locator('.cart-line').nth(1).waitFor();await page.reload();await page.locator('.cart-line').nth(1).waitFor();
  assert.equal(await page.locator('.main-nav [data-cart-count]').textContent(),'2');await page.getByRole('button',{name:'Pay with credit card'}).waitFor();assert(await page.getByRole('button',{name:'Pay with credit card'}).isDisabled());assert.equal(await page.getByRole('button',{name:'Pay with credit card'}).evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(222, 219, 215)');assert(await page.getByRole('button',{name:'Calculate shipping & tax'}).isEnabled(),'quote submit remains clickable to explain missing delivery details');
@@ -68,7 +68,7 @@ try{
  availability='sold';await page.reload();await page.locator('.cart-line').waitFor();assert.equal(await page.locator('.cart-line-unavailable').count(),0,'The active reservation keeps the original available in this cart despite later inventory changes.');await page.getByRole('button',{name:'Remove Chase Toole'}).click();await page.getByRole('heading',{name:'A place for the work you love.'}).waitFor();availability='available';
  // A lone item keeps the expedited one-item checkout.
  await page.evaluate(id=>localStorage.setItem('va-cart-v1',JSON.stringify([{id,quantity:1}])),ids[0]);
- await page.goto(`${origin}/products/${ids[0]}/`);
+ await page.goto(`${origin}/paintings/${ids[0]}/`);
  const buyNow=page.getByRole('button',{name:'Buy now',exact:true});await buyNow.waitFor();
  const buyBounds=await buyNow.boundingBox(),titleBounds=await page.locator('.product-summary h1').boundingBox();
  assert(buyBounds.y>=titleBounds.y+titleBounds.height,'Buy now appears below the artwork title');
@@ -87,7 +87,7 @@ try{
  await page.locator('.cart-line').waitFor();assert.equal(await page.locator('.cart-line').count(),1);assert.equal(await page.locator('[data-cart-notice]').textContent().then(text=>text.trim()),'','No one-item explanatory banner is shown');assert.equal(await page.getByRole('link',{name:'View full cart'}).count(),0);
  // When a different item is already saved, Buy Now opens the entire cart.
  await page.evaluate(ids=>localStorage.setItem('va-cart-v1',JSON.stringify(ids.map(id=>({id,quantity:1})))),ids);
- await page.goto(`${origin}/products/${ids[0]}/`);
+ await page.goto(`${origin}/paintings/${ids[0]}/`);
  await page.getByRole('button',{name:'Buy now',exact:true}).click();await page.waitForURL(origin+'/cart/');
  await page.locator('.cart-line').nth(1).waitFor();assert.equal(await page.locator('.cart-line').count(),2);
  assert.deepEqual((await cartStored()).map(i=>i.id),ids);
@@ -109,7 +109,7 @@ try{
  // A pending Chase attempt must not silently discard Dorian or disable Buy now.
  startedHold=true;
  await page.evaluate(id=>localStorage.setItem('va-cart-v1',JSON.stringify([{id,quantity:1}])),ids[0]);
- await page.goto(`${origin}/products/${ids[1]}/`);
+ await page.goto(`${origin}/paintings/${ids[1]}/`);
  await page.getByRole('button',{name:'Add to cart',exact:true}).click();
  await page.getByText('Added locally. Finish the current checkout before reserving or paying for another order.').waitFor();
  assert.deepEqual((await cartStored()).map(i=>i.id),ids);

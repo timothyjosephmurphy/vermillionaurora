@@ -33,7 +33,7 @@
       if(heldIds.has(product.id))product.status='available';
       else if(previous.has(product.id))product.status='reserved';
     }
-    const slug=location.pathname.match(/^\/products\/([a-z0-9-]+)\/?$/)?.[1],area=document.querySelector('[data-cart-product]');
+    const slug=location.pathname.match(/^\/(?:products|paintings)\/([a-z0-9-]+)\/?$/)?.[1],area=document.querySelector('[data-cart-product]');
     if(slug&&heldIds.has(slug)&&area){area.querySelector('[data-cart-add]').disabled=false;area.querySelector('[data-cart-buy]').disabled=false;}
     const note=document.querySelector('[data-cart-reservation]');
     if(note){const hasOriginal=cart.some(item=>stockedId(item.id));note.hidden=!hasOriginal;note.textContent=hasOriginal?`Originals in your cart are reserved until ${new Date(result.expiresAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}. Complete checkout before then to keep the reservation.`:'';}
@@ -70,7 +70,7 @@
       if(cart.length||location.search||location.hash)try{const r=await fetch('/catalog/products.json');const data=await r.json();meta=Object.fromEntries([...data.products,...(data.prints||[])].map(p=>[p.id,p]));}catch{}
       initializePage(root);
     }
-    const slug=location.pathname.match(/^\/products\/([a-z0-9-]+)\/?$/)?.[1];
+    const slug=location.pathname.match(/^\/(?:products|paintings)\/([a-z0-9-]+)\/?$/)?.[1];
     const area=document.querySelector('[data-cart-product]');
     // Preserve old payment return handlers, including outstanding Bitcoin invoices.
     let legacyBitcoin;try{legacyBitcoin=sessionStorage.getItem(`bitcoin-order:${slug}`);}catch{}
@@ -358,7 +358,7 @@
     for(const line of cart){
       const p=meta[line.id],live=capabilities?.products.find(p=>p.id===line.id),isPrint=(live?.type||p?.type)==='print',isDeposit=(live?.type||p?.type)==='deposit',isBook=(live?.type||p?.type)==='book'||isBookId(line.id),details=live||p,amount=live?.amount||p?.amount||p?.listing?.price?.amount;
       if(amount)subtotal+=Number(amount)*line.quantity;
-      const row=node('article',undefined,'cart-line');row.dataset.cartLine=line.id;const link=node('a');link.href=isDeposit?'/commissions/':`/products/${details?.productId||line.id}/`;
+      const row=node('article',undefined,'cart-line');row.dataset.cartLine=line.id;const link=node('a');const pageId=details?.productId||line.id;link.href=isDeposit?'/commissions/':isBook?`/products/${line.id}/`:`/paintings/${pageId}/`;
       if(p?.image||details?.preview){const img=node('img');img.src=(p?.image||details.preview).src;img.alt=p?.title||details.title;link.append(img);}row.append(link);
       const info=node('div'),title=node('h2'),titleLink=node('a',p?.title||live?.title||'Unavailable artwork');titleLink.href=link.href;title.append(titleLink);info.append(title,node('p',isPrint?`Fine-art print · Image ${inches(details.imageSize.width)} × ${inches(details.imageSize.height)} in · Paper ${inches(details.paperSize.width)} × ${inches(details.paperSize.height)} in${details.mat?` · ${details.mat.name} · Mat / frame ${inches(details.mat.outer.width)} × ${inches(details.mat.outer.height)} in`:""}`:isDeposit?(details.commission.stage==='balance'?`Commission balance · ${details.commission.packageTitle} package ${money(details.commission.packagePrice)} · Final payment before the finished work ships${line.requestId?' · Linked to your commission request':''}`:`Commission deposit · ${details.commission.packageTitle} package ${money(details.commission.packagePrice)} · Balance due before the finished work ships${line.requestId?' · Linked to your commission request':''}`):isBook?'Printed book · Made to order':'Original artwork · Quantity 1'),node('p',amount?money(Number(amount)*line.quantity):'Price unavailable','cart-line-price'));
       if(isPrint&&details.frame)info.append(node('p',`${details.frame.name} frame · ${details.frame.glazing.name} acrylic · Assembled by FinerWorks`,'cart-frame-description'));

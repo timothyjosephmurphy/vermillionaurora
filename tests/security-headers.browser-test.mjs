@@ -66,7 +66,7 @@ function blocked(failure) {
 }
 
 try {
-  for (const path of ['/cart/', '/blog/walk-my-paintings-3d-gallery/', '/products/strawberry-point-11/']) {
+  for (const path of ['/cart/', '/blog/walk-my-paintings-3d-gallery/', '/paintings/strawberry-point-11/']) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     const refused = [];
@@ -88,7 +88,7 @@ try {
       assert.equal(posting.author.name, 'TJ Murphy');
       assert.equal(posting.author.url, 'https://tjm.art/about/');
     }
-    if (path === '/products/strawberry-point-11/') {
+    if (path === '/paintings/strawberry-point-11/') {
       const label = await page.locator('a.painting-image-trigger').getAttribute('aria-label');
       const visible = await page.locator('.painting-image-hint').evaluate(el => [...el.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').replace(/\s+/g, ' ').trim());
       assert.equal(visible, 'View full screen');

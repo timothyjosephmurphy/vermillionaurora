@@ -1,7 +1,9 @@
+import products from '../catalog/all-products.mjs';
 import { canonicalArtwork } from '../src/data/canonical-artworks.mjs';
 // Product pages renamed to title-based slugs (Oct 2026). static/_redirects 301s the old tjm.art URLs;
 // the legacy-domain redirect in site.mjs maps them directly to the new URL (one hop).
-// Never reuse an old slug for a different painting.
+// Painting pages now live at /paintings/<slug>. Never reuse an old slug for a different painting.
+const paintingSlugs = new Set(products.filter(product => product.type === 'painting').map(product => product.slug));
 export const PRODUCT_RENAMES = Object.freeze({
   "painting-beach-walk": "sunset-in-el-tunco-el-salvador",
   "painting-family-portrait": "myself-my-mother-ruth-my-grandpa-howard",
@@ -26,10 +28,16 @@ export const PRODUCT_RENAMES = Object.freeze({
 });
 
 // Book scans merged into their catalog painting (src/data/canonical-artworks.mjs) also go straight to it.
+// Returns the public painting path when this request should 301, or null when the path stays.
+export function relocatedPath(pathname) {
+  const slug = pathname.match(/^\/(?:products|paintings)\/([a-z0-9-]+)\/?$/)?.[1];
+  if (!slug) return null;
+  const next = Object.hasOwn(PRODUCT_RENAMES, slug) ? PRODUCT_RENAMES[slug]
+    : Object.hasOwn(canonicalArtwork, slug) ? canonicalArtwork[slug] : null;
+  if (next) return `/paintings/${next}/`;
+  if (pathname.startsWith('/products/') && paintingSlugs.has(slug)) return `/paintings/${slug}/`;
+  return null;
+}
 export function renamedProductPath(pathname) {
-  const slug = pathname.match(/^\/products\/([a-z0-9-]+)\/?$/)?.[1];
-  if (!slug) return pathname;
-  if (Object.hasOwn(PRODUCT_RENAMES, slug)) return `/products/${PRODUCT_RENAMES[slug]}/`;
-  if (Object.hasOwn(canonicalArtwork, slug)) return `/products/${canonicalArtwork[slug]}/`;
-  return pathname;
+  return relocatedPath(pathname) || pathname;
 }

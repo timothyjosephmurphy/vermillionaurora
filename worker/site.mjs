@@ -18,7 +18,7 @@
 // The one-year immutable Cache-Control on 200 responses under /_astro/ and /display/ is a zone Response Header Transform Rule
 // (a static/_headers rule would also stamp it on 404s for those paths).
 import { APPLE_PAY_DOMAIN_ASSOCIATION } from './apple-pay-domain-association.mjs';
-import { renamedProductPath } from './product-renames.mjs';
+import { relocatedPath, renamedProductPath } from './product-renames.mjs';
 import { catalogResponse, CATALOG_PATHS } from './catalog-pages.mjs';
 import { catalogAdmin } from './catalog-admin.mjs';
 import { testimonialsPage } from './testimonials-html.mjs';
@@ -136,6 +136,9 @@ export default {
     const redirect = hostRedirect(request, env);
     if (redirect) return redirect;
     const url = new URL(request.url);
+    // Painting pages are /paintings/<slug>. Old /products/<slug> links, and merged duplicates, 301 there.
+    const paintingPath = relocatedPath(url.pathname);
+    if (paintingPath) return moved(new URL(paintingPath + url.search, url).href);
     // Full-resolution print masters are private. This runs before assets, including on the legacy
     // host that does not redirect /print-masters/. Unsigned requests are 403 and never read R2.
     if (isPrintMasterRequest(url.pathname)) return servePrintMaster(request, env);

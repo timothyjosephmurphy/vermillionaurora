@@ -5,7 +5,7 @@ const on={LEGACY_REDIRECT:'true',PRIMARY_HOST:'tjm.art'},off={LEGACY_REDIRECT:'f
 const loc=(url,env)=>{const r=hostRedirect(new Request(url),env);return r&&[r.status,r.headers.get('Location')];};
 test('legacy domains 301 to the same path and query on tjm.art when enabled',()=>{
   assert.deepEqual(loc('https://vermillionaurora.com/',on),[301,'https://tjm.art/']);
-  assert.deepEqual(loc('https://vermillionaurora.com/products/painting-portrait-in-gold/?ref=ig&x=1',on),[301,'https://tjm.art/products/painting-portrait-in-gold/?ref=ig&x=1']);
+  assert.deepEqual(loc('https://vermillionaurora.com/products/painting-portrait-in-gold/?ref=ig&x=1',on),[301,'https://tjm.art/paintings/painting-portrait-in-gold/?ref=ig&x=1']);
   assert.deepEqual(loc('https://www.vermillionaurora.com/about/',on),[301,'https://tjm.art/about/']);
   assert.deepEqual(loc('http://vermillionaurora.com/home/story.html',on),[301,'https://tjm.art/home/story.html']);
 });
@@ -267,12 +267,12 @@ test('renamed product pages: one-hop 301 from the legacy domain, _redirects on t
     // Hash-bound print records and live checkout identities keep their slugs.
     assert.ok(!Object.hasOwn(prints,old)&&!checkoutSlugs.includes(old),`${old} must not be print- or checkout-bound`);
     for(const path of [`/products/${old}/`,`/products/${old}`])
-      assert.ok(redirects.includes(`${path} /products/${next}/ 301\n`),path);
-    assert.deepEqual(loc(`https://vermillionaurora.com/products/${old}/?ref=ig`,on),[301,`https://tjm.art/products/${next}/?ref=ig`]);
-    assert.deepEqual(loc(`https://www.vermillionaurora.com/products/${old}`,on),[301,`https://tjm.art/products/${next}/`]);
+      assert.ok(redirects.includes(`${path} /paintings/${next}/ 301\n`),path);
+    assert.deepEqual(loc(`https://vermillionaurora.com/products/${old}/?ref=ig`,on),[301,`https://tjm.art/paintings/${next}/?ref=ig`]);
+    assert.deepEqual(loc(`https://www.vermillionaurora.com/products/${old}`,on),[301,`https://tjm.art/paintings/${next}/`]);
     assert.equal(renamedProductPath(`/products/${old}/extra/`),`/products/${old}/extra/`);
   }
-  assert.deepEqual(loc('https://vermillionaurora.com/products/painting-shoreline-at-dusk/',on),[301,'https://tjm.art/products/painting-shoreline-at-dusk/']);
+  assert.deepEqual(loc('https://vermillionaurora.com/products/painting-shoreline-at-dusk/',on),[301,'https://tjm.art/paintings/painting-shoreline-at-dusk/']);
 });
 test('/contact/ is a server-side 301 to the commission form (static/_redirects), not a meta-refresh page, and stays out of the sitemap',async()=>{
   const fs=await import('node:fs');
@@ -290,7 +290,7 @@ test('every Nostr scheduled-post product link resolves to a live product page',a
   const {posts}=await import('../nostr-publisher/src/posts.mjs');
   const slugs=new Set(JSON.parse(fs.readFileSync('catalog/products.json','utf8')).map(p=>p.slug));
   for(const post of posts){
-    const slug=post.productUrl.match(/^\/products\/([a-z0-9-]+)\/$/)?.[1];
+    const slug=post.productUrl.match(/^\/paintings\/([a-z0-9-]+)\/$/)?.[1];
     if(slug)assert.ok(slugs.has(slug),`${post.id} links to ${post.productUrl}`);
   }
 });

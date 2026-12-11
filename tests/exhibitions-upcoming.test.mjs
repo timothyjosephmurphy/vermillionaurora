@@ -30,7 +30,7 @@ test('Ghost Gallery Holiday Mini Show is the one current show and Sip & Stroll s
   assert.equal(sip.venue, 'The Winemakers Reserve');
   assert.equal(sip.location, 'Woodinville, Washington');
   assert.deepEqual(sip.related.map(item => [item.href, item.label]), [
-    ['/products/strawberry-point-2/', 'Third Place Overall for the watercolor Strawberry Point Backpacking Trip #2'],
+    ['/paintings/strawberry-point-2/', 'Third Place Overall for the watercolor Strawberry Point Backpacking Trip #2'],
     ['/blog/third-place-sip-and-stroll-ghost-gallery/', 'Third Place at the Sip & Stroll'],
   ]);
 

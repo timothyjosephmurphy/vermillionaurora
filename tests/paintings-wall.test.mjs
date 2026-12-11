@@ -31,7 +31,7 @@ test('status wording comes from the catalog and the Temple paintings say exactly
     const p=products.find(item=>item.id===art.id);
     assert.equal(art.statusLabel,statusLabel(p));assert(labels.has(art.statusLabel),`${art.id}: ${art.statusLabel}`);
     assert.equal(art.buy,p.listing.status==='available');
-    assert.match(art.href,/^\/products\/[a-z0-9-]+\/$/);if(art.buy)assert.match(art.buyHref,/^\/commissions\/\?(buy|product)=[a-z0-9-]+#form$/);
+    assert.match(art.href,/^\/paintings\/[a-z0-9-]+\/$/);if(art.buy)assert.match(art.buyHref,/^\/commissions\/\?(buy|product)=[a-z0-9-]+#form$/);
   }
   const temples=tjWall.artworks.filter(a=>a.id.startsWith('burning-man-temple')||/Burning Man Temple/.test(a.title));
   assert.equal(temples.length,4);assert(temples.every(a=>a.statusLabel==='Not for sale'&&!a.buy));
@@ -90,7 +90,7 @@ test('previews are small WebP files, never upscaled, and end with the full photo
 });
 test('works with neither a size nor a print are listed, not drawn',()=>{
   const drawn=new Set([...tjWall.artworks,...paulWall.artworks].map(a=>a.id));
-  assert(notToScale.every(i=>!drawn.has(i.id)&&/^\/(products\/[a-z0-9-]+\/|commissions\/#[a-z]+)$/.test(i.href)));
+  assert(notToScale.every(i=>!drawn.has(i.id)&&/^\/(paintings\/[a-z0-9-]+\/|products\/[a-z0-9-]+\/|commissions\/#[a-z]+)$/.test(i.href)));
   assert.equal(notToScale.filter(i=>i.kind==='Commission package').length,3);
   assert.equal(notToScale.filter(i=>i.kind==='Archived painting').length,0);
 });

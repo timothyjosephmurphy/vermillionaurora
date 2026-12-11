@@ -9,6 +9,6 @@ test('audit twins 301 to one page each',()=>{
   const lines=fs.readFileSync('static/_redirects','utf8').split('\n').map(l=>l.trim().split(/\s+/));
   for(const [from,to] of Object.entries(MERGED)){
     assert.equal(canonicalArtwork[from],to);
-    for(const p of [`/products/${from}/`,`/products/${from}`]){assert.deepEqual(lines.find(([f])=>f===p),[p,`/products/${to}/`,'301']);assert.equal(renamedProductPath(p),`/products/${to}/`);}
+    for(const p of [`/products/${from}/`,`/products/${from}`]){assert.deepEqual(lines.find(([f])=>f===p),[p,`/paintings/${to}/`,'301']);assert.equal(renamedProductPath(p),`/paintings/${to}/`);}
   }
 });

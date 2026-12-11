@@ -35,7 +35,7 @@ export class BitcoinOrder extends DurableObject {
           amount:quote.total,currency:'USD',metadata:{orderId:`va-btc-${id}`,itemCode:slug,itemDesc:quote.title},
           checkout:{paymentMethods:['BTC-CHAIN','BTC-LN'],speedPolicy:'MediumSpeed',paymentTolerance:0,
             expirationMinutes:15,monitoringMinutes:1440,redirectAutomatically:true,
-            redirectURL:`${SITE}/products/${slug}/?bitcoin=${id}`}
+            redirectURL:`${SITE}/paintings/${slug}/?bitcoin=${id}`}
         });
         this.validate(data,invoice);
         this.save({...data,invoiceId:invoice.id,url:checkoutUrl(this.env,invoice.checkoutLink),status:'pending'});
