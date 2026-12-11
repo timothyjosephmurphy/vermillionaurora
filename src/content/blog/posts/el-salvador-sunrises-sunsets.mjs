@@ -79,12 +79,12 @@ export const post = {
         <figcaption><a href="https://tjm.art/paintings/painting-clouds-over-water/">El Salvador</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/paintings/book-art-103c2ba59ca485e56a86/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/103c2ba59ca485e56a86.webp" width="363" height="641" alt="El Salvador" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/paintings/book-art-103c2ba59ca485e56a86/">El Salvador, page 45 (1 of 2)</a></figcaption>
+        <a href="https://tjm.art/paintings/el-salvador/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/103c2ba59ca485e56a86.webp" width="363" height="641" alt="El Salvador" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/el-salvador/">El Salvador, page 45 (1 of 2)</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/paintings/book-art-ac338ff3806b66917b3c/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/ac338ff3806b66917b3c.webp" sizes="(max-width: 700px) 46vw, 200px" width="1000" height="594" alt="Untitled — El Salvador, page 38" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/paintings/book-art-ac338ff3806b66917b3c/">Untitled — El Salvador, page 38</a></figcaption>
+        <a href="https://tjm.art/paintings/untitled-el-salvador-page-38/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/ac338ff3806b66917b3c.webp" sizes="(max-width: 700px) 46vw, 200px" width="1000" height="594" alt="Untitled — El Salvador, page 38" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/untitled-el-salvador-page-38/">Untitled — El Salvador, page 38</a></figcaption>
       </figure>
     </div>
     <h2>My first trip</h2>
@@ -92,26 +92,26 @@ export const post = {
     <p>I painted three of them later, from my photos. <em>Sunset from Atami, El Salvador</em> #1, #2 and #3 are very similar scenes, and I like seeing them side by side: the same horizon with the light changing each time.</p>
     <div class="painting-row triple">
       <figure class="photo">
-        <a href="https://tjm.art/paintings/archived-painting-246/"><img src="/display/archived-painting-246-960.webp" srcset="/display/archived-painting-246-160.webp 160w, /display/archived-painting-246-480.webp 480w, /display/archived-painting-246-960.webp 960w, /display/archived-painting-246-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2828" alt="A sunset over ocean water and a terrace railing" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/paintings/archived-painting-246/">Sunset from Atami, El Salvador #1</a></figcaption>
+        <a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-1/"><img src="/display/archived-painting-246-960.webp" srcset="/display/archived-painting-246-160.webp 160w, /display/archived-painting-246-480.webp 480w, /display/archived-painting-246-960.webp 960w, /display/archived-painting-246-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2828" alt="A sunset over ocean water and a terrace railing" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-1/">Sunset from Atami, El Salvador #1</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/paintings/archived-painting-248/"><img src="/display/archived-painting-248-960.webp" srcset="/display/archived-painting-248-160.webp 160w, /display/archived-painting-248-480.webp 480w, /display/archived-painting-248-960.webp 960w, /display/archived-painting-248-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2684" alt="Yellow light breaking through clouds above the sea" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/paintings/archived-painting-248/">Sunset from Atami, El Salvador #2</a></figcaption>
+        <a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-2/"><img src="/display/archived-painting-248-960.webp" srcset="/display/archived-painting-248-160.webp 160w, /display/archived-painting-248-480.webp 480w, /display/archived-painting-248-960.webp 960w, /display/archived-painting-248-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2684" alt="Yellow light breaking through clouds above the sea" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-2/">Sunset from Atami, El Salvador #2</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/paintings/archived-painting-247/"><img src="/display/archived-painting-247-960.webp" srcset="/display/archived-painting-247-160.webp 160w, /display/archived-painting-247-480.webp 480w, /display/archived-painting-247-960.webp 960w, /display/archived-painting-247-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2467" alt="A golden sunset reflected on the sea beside a curved terrace" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/paintings/archived-painting-247/">Sunset from Atami, El Salvador #3</a></figcaption>
+        <a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-3/"><img src="/display/archived-painting-247-960.webp" srcset="/display/archived-painting-247-160.webp 160w, /display/archived-painting-247-480.webp 480w, /display/archived-painting-247-960.webp 960w, /display/archived-painting-247-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2467" alt="A golden sunset reflected on the sea beside a curved terrace" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-3/">Sunset from Atami, El Salvador #3</a></figcaption>
       </figure>
     </div>
     <div class="painting-row">
       <figure class="photo wide">
-        <a href="https://tjm.art/paintings/book-art-e3293c73dbb01f94b39b/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/e3293c73dbb01f94b39b.webp" sizes="(max-width: 700px) 46vw, 340px" width="1000" height="794" alt="El Salvador" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/paintings/book-art-e3293c73dbb01f94b39b/">El Salvador, page 46</a></figcaption>
+        <a href="https://tjm.art/paintings/el-salvador-page-46/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/e3293c73dbb01f94b39b.webp" sizes="(max-width: 700px) 46vw, 340px" width="1000" height="794" alt="El Salvador" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/el-salvador-page-46/">El Salvador, page 46</a></figcaption>
       </figure>
       <figure class="photo wide">
-        <a href="https://tjm.art/paintings/book-art-a2e53a8418a8d84f3dc5/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/a2e53a8418a8d84f3dc5.webp" sizes="(max-width: 700px) 46vw, 340px" width="1000" height="770" alt="El Salvador" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/paintings/book-art-a2e53a8418a8d84f3dc5/">El Salvador, page 47</a></figcaption>
+        <a href="https://tjm.art/paintings/el-salvador-page-47/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/a2e53a8418a8d84f3dc5.webp" sizes="(max-width: 700px) 46vw, 340px" width="1000" height="770" alt="El Salvador" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/el-salvador-page-47/">El Salvador, page 47</a></figcaption>
       </figure>
     </div>
     <h2>The hostel at the river mouth</h2>

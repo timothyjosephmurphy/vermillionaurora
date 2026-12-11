@@ -24,7 +24,7 @@ try{
   await page.locator('#archive-search').fill('#193');
   assert.equal(await page.locator('.archive-card:visible').count(),1);
   await page.locator('.archive-card:visible a').click();
-  await page.waitForURL('**/paintings/archived-painting-193/');
+  await page.waitForURL('**/paintings/painting-193/');
   assert.equal(await page.locator('h1').textContent(),'Painting #193');
   await page.locator('.painting-image-trigger img').evaluate(img=>img.decode());
   await page.screenshot({path:'/tmp/archived-paintings-product.png'});

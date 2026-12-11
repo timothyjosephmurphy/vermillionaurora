@@ -2,7 +2,7 @@
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import {archivePaintings,archiveTitle,archivePreview} from '../../../catalog/archive-products.mjs';
-import {catalogVersion} from '../../../catalog/catalog.mjs';
+import {catalogVersion, publicSlug} from '../../../catalog/catalog.mjs';
 const description='Explore Archived Paintings by TJ Murphy, labeled with the index numbers recorded on their backs.';
 ---
 <!doctype html><html lang="en"><head>
@@ -28,7 +28,7 @@ const description='Explore Archived Paintings by TJ Murphy, labeled with the ind
   </div>
   <ul class="archive-grid" aria-label="Archived Paintings">
     {archivePaintings.map((p,i)=><li class="archive-card" data-archive-order={p.order} data-archive-index={p.index??''} data-archive-search={`${p.index??''} ${archiveTitle(p)} ${p.inscription||''}`.toLowerCase()}>
-      <a href={`/paintings/${p.id}/`}>
+      <a href={`/paintings/${publicSlug(p.id)}/`}>
         <div class="archive-image"><img src={archivePreview(p,480)} srcset={[480,960,1600].map(w=>`${archivePreview(p,w)} ${w}w`).join(', ')} sizes="(max-width: 600px) calc(100vw - 48px), (max-width: 960px) 45vw, 30vw" width={p.front.width} height={p.front.height} alt={p.alt} loading={i<3?'eager':'lazy'} decoding="async"/></div>
         <div class="archive-caption"><h2>{archiveTitle(p)}</h2>{p.index!==null&&p.inscription&&<p>{p.inscription}</p>}{p.index===null&&<p class="archive-unindexed">Index not recorded</p>}{p.year&&<span>{p.year}</span>}</div>
       </a>

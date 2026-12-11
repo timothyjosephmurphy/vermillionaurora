@@ -4,6 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import prints,{printVersion} from '../cloudflare/print-catalog.mjs';
 import {collections} from '../catalog/catalog.mjs';
+import {publicSlug} from '../catalog/urls.mjs';
 import {publicCartItem} from '../cloudflare/cart-policy.mjs';
 const origin='https://vermillionaurora.com',root=path.resolve('dist');
 const editions=Object.values(prints).filter(p=>p.sizeBasis==='image-proportional'&&!p.productId.startsWith('book-art-'));
@@ -37,11 +38,11 @@ try {
   });
   await page.goto(origin+'/exhibitions/paul-murphy/');
   assert.match(await page.locator('.section-heading').textContent(),/prints are available for every painting/);
-  for(const id of collections.paul.map(entry=>entry.product).filter(id=>ids.includes(id)))assert(await page.locator(`a[href="/paintings/${id}/"]`).count(),`Gallery link: ${id}`);
+  for(const id of collections.paul.map(entry=>entry.product).filter(id=>ids.includes(id)))assert(await page.locator(`a[href="/paintings/${publicSlug(id)}/"]`).count(),`Gallery link: ${id}`);
   for(const width of [1280,390]){
     await page.setViewportSize({width,height:900});
     for(const id of ids){
-      await page.goto(origin+'/paintings/'+id+'/');
+      await page.goto(origin+'/paintings/'+publicSlug(id)+'/');
       const dialog=page.locator('[data-print-dialog]'),trigger=page.getByRole('button',{name:'Buy a print',exact:true});
       assert(await dialog.isHidden());await trigger.click();
       assert.match(await dialog.textContent(),/without cropping or stretching/);assert.doesNotMatch(await dialog.textContent(),/% of the original/);
@@ -72,7 +73,7 @@ try {
       assert.match(await page.locator('.cart-frame-description').textContent(),new RegExp(framed.frame.name));
     }
   }
-  stale=true;await page.goto(origin+'/paintings/paul-murphy-painting-55/#print-options');
+  stale=true;await page.goto(origin+'/paintings/pyramid-from-photo/#print-options');
   assert(await page.locator('[data-print-dialog]').isVisible());assert(await page.locator('[data-print-add]').isDisabled());
   assert.deepEqual(errors,[]);console.log(`PASS: all ${ids.length} paintings, ${editions.filter(p=>!p.frame).length} print sizes and ${editions.filter(p=>p.frame).length} framed variants, desktop/mobile dialogs and framed cart selections; providers mocked.`);
 } finally {await browser.close();}

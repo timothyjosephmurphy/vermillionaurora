@@ -48,28 +48,28 @@ Image rules, matching the catalog:
 <section class="blog-painting-carousel" aria-roledescription="carousel" aria-label="Bitcoiners in El Salvador">
   <div class="blog-painting-track" tabindex="0" aria-label="Swipe or use arrow keys to browse paintings.">
     <figure class="blog-painting-slide" data-product-id="book-art-4afb5cab4bdbe1ff6845">
-      <a href="/paintings/book-art-4afb5cab4bdbe1ff6845/">
+      <a href="/paintings/viv-btcviv/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/4afb5cab4bdbe1ff6845.webp" alt="Viv @btcviv" loading="lazy" decoding="async">
         <span class="blog-painting-title">Viv @btcviv</span>
         <span class="blog-painting-caption">Met in El Salvador</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-b38b9ae1893908d604da">
-      <a href="/paintings/book-art-b38b9ae1893908d604da/">
+      <a href="/paintings/alejandra-guajardo-missbitcoin-sv/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/b38b9ae1893908d604da.webp" alt="Alejandra Guajardo @MissBitcoin_sv" loading="lazy" decoding="async">
         <span class="blog-painting-title">Alejandra Guajardo @MissBitcoin_sv</span>
         <span class="blog-painting-caption">Adopting Bitcoin</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-4d53927ad111f0259402">
-      <a href="/paintings/book-art-4d53927ad111f0259402/">
+      <a href="/paintings/scott-dedels-lanternbitcoin/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/4d53927ad111f0259402.webp" alt="Scott Dedels @LanternBitcoin" loading="lazy" decoding="async">
         <span class="blog-painting-title">Scott Dedels @LanternBitcoin</span>
         <span class="blog-painting-caption">Gifted in El Salvador</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-c04c7e48687fe35e65f5">
-      <a href="/paintings/book-art-c04c7e48687fe35e65f5/">
+      <a href="/paintings/maya-parbhoe-mayapar25/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/c04c7e48687fe35e65f5.webp" alt="Maya Parbhoe @MayaPar25" loading="lazy" decoding="async">
         <span class="blog-painting-title">Maya Parbhoe @MayaPar25</span>
         <span class="blog-painting-caption">Gifted in El Salvador</span>
@@ -99,14 +99,14 @@ Image rules, matching the catalog:
 <section class="blog-painting-carousel" aria-roledescription="carousel" aria-label="Bitcoiners in South Africa">
   <div class="blog-painting-track" tabindex="0" aria-label="Swipe or use arrow keys to browse paintings.">
     <figure class="blog-painting-slide" data-product-id="book-art-504e3fafdacd7c9bbcd0">
-      <a href="/paintings/book-art-504e3fafdacd7c9bbcd0/">
+      <a href="/paintings/osisipho-filane-filanesisipho/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/504e3fafdacd7c9bbcd0.webp" alt="Osisipho Filane @FilaneSisipho" loading="lazy" decoding="async">
         <span class="blog-painting-title">Osisipho Filane @FilaneSisipho</span>
         <span class="blog-painting-caption">Whitsand and Mossel Bay</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-4a0bb9cdd6c404c4e77c">
-      <a href="/paintings/book-art-4a0bb9cdd6c404c4e77c/">
+      <a href="/paintings/scarlette-melon-scarlette-melon/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/4a0bb9cdd6c404c4e77c.webp" alt="Scarlette Melon @Scarlette_melon" loading="lazy" decoding="async">
         <span class="blog-painting-title">Scarlette Melon @Scarlette_melon</span>
         <span class="blog-painting-caption">Cape Town to Whitsand</span>
@@ -135,28 +135,28 @@ Image rules, matching the catalog:
 <section class="blog-painting-carousel" aria-roledescription="carousel" aria-label="Conference Bitcoiners">
   <div class="blog-painting-track" tabindex="0" aria-label="Swipe or use arrow keys to browse paintings.">
     <figure class="blog-painting-slide" data-product-id="book-art-7a498f39e7a66a2e8eb5">
-      <a href="/paintings/book-art-7a498f39e7a66a2e8eb5/">
+      <a href="/paintings/nico-bitvolt/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/7a498f39e7a66a2e8eb5.webp" alt="Nico @BITVOLT" loading="lazy" decoding="async">
         <span class="blog-painting-title">Nico @BITVOLT</span>
         <span class="blog-painting-caption">Simply Bitcoin</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-b57fc2205e7bce68d524">
-      <a href="/paintings/book-art-b57fc2205e7bce68d524/">
+      <a href="/paintings/peter-st-onge-profstonge/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/b57fc2205e7bce68d524.webp" alt="Peter St. Onge @profstonge" loading="lazy" decoding="async">
         <span class="blog-painting-title">Peter St. Onge @profstonge</span>
         <span class="blog-painting-caption">Economist on X</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-0ee2717bc04e65d0507e">
-      <a href="/paintings/book-art-0ee2717bc04e65d0507e/">
+      <a href="/paintings/kushboo-kullar-drkhushboo-k/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/0ee2717bc04e65d0507e.webp" alt="Kushboo Kullar @DrKhushboo_K" loading="lazy" decoding="async">
         <span class="blog-painting-title">Kushboo Kullar @DrKhushboo_K</span>
         <span class="blog-painting-caption">Met at Bitcoin conferences</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-e4bbfe556c3c847d9c90">
-      <a href="/paintings/book-art-e4bbfe556c3c847d9c90/">
+      <a href="/paintings/nick-szabo-nickszabo4/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/e4bbfe556c3c847d9c90-color.webp" width="613" height="635" alt="Nick Szabo @NickSzabo4" loading="lazy" decoding="async">
         <span class="blog-painting-title">Nick Szabo @NickSzabo4</span>
         <span class="blog-painting-caption">Unenumerated</span>
@@ -171,28 +171,28 @@ Image rules, matching the catalog:
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-5a462e9705ba39d756a2">
-      <a href="/paintings/book-art-5a462e9705ba39d756a2/">
+      <a href="/paintings/ser-at-pacific-bitcoin-festival/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/5a462e9705ba39d756a2.webp" alt="Ser at Pacific Bitcoin Festival" loading="lazy" decoding="async">
         <span class="blog-painting-title">Ser at Pacific Bitcoin Festival</span>
         <span class="blog-painting-caption">Pacific Bitcoin Festival</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-d95085ce3029e490bb31">
-      <a href="/paintings/book-art-d95085ce3029e490bb31/">
+      <a href="/paintings/cory-klippsten-coryklippsten/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/d95085ce3029e490bb31.webp" alt="Cory Klippsten @coryklippsten" loading="lazy" decoding="async">
         <span class="blog-painting-title">Cory Klippsten @coryklippsten</span>
         <span class="blog-painting-caption">Swan and Pacific Bitcoin</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-6ef848d3ccb6b48184ab">
-      <a href="/paintings/book-art-6ef848d3ccb6b48184ab/">
+      <a href="/paintings/walker-walkeramerica/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/6ef848d3ccb6b48184ab.webp" alt="Walker @WalkerAmerica" loading="lazy" decoding="async">
         <span class="blog-painting-title">Walker @WalkerAmerica</span>
         <span class="blog-painting-caption">Painted with Carla</span>
       </a>
     </figure>
     <figure class="blog-painting-slide" data-product-id="book-art-044d157c01c7bb07eeab">
-      <a href="/paintings/book-art-044d157c01c7bb07eeab/">
+      <a href="/paintings/carla-carlabitcoin/">
         <img src="https://media.vermillionaurora.com/images/book-galleries/v1/044d157c01c7bb07eeab.webp" alt="Carla @carlabitcoin" loading="lazy" decoding="async">
         <span class="blog-painting-title">Carla @carlabitcoin</span>
         <span class="blog-painting-caption">Painted with Walker</span>

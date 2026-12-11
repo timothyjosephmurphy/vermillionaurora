@@ -251,6 +251,7 @@ test('zone redirect rules document the legacy exceptions exactly as the Worker k
 });
 test('renamed product pages: one-hop 301 from the legacy domain, _redirects on tjm.art, no stale catalog ids',async()=>{
   const {PRODUCT_RENAMES,renamedProductPath}=await import('../worker/product-renames.mjs');
+  const {publicSlug}=await import('../catalog/urls.mjs');
   const fs=await import('node:fs');
   const products=JSON.parse(fs.readFileSync('catalog/products.json','utf8'));
   const prints=JSON.parse(fs.readFileSync('catalog/prints.json','utf8')).artworks;
@@ -267,9 +268,9 @@ test('renamed product pages: one-hop 301 from the legacy domain, _redirects on t
     // Hash-bound print records and live checkout identities keep their slugs.
     assert.ok(!Object.hasOwn(prints,old)&&!checkoutSlugs.includes(old),`${old} must not be print- or checkout-bound`);
     for(const path of [`/products/${old}/`,`/products/${old}`])
-      assert.ok(redirects.includes(`${path} /paintings/${next}/ 301\n`),path);
-    assert.deepEqual(loc(`https://vermillionaurora.com/products/${old}/?ref=ig`,on),[301,`https://tjm.art/paintings/${next}/?ref=ig`]);
-    assert.deepEqual(loc(`https://www.vermillionaurora.com/products/${old}`,on),[301,`https://tjm.art/paintings/${next}/`]);
+      assert.ok(redirects.includes(`${path} /paintings/${publicSlug(next)}/ 301\n`),path);
+    assert.deepEqual(loc(`https://vermillionaurora.com/products/${old}/?ref=ig`,on),[301,`https://tjm.art/paintings/${publicSlug(next)}/?ref=ig`]);
+    assert.deepEqual(loc(`https://www.vermillionaurora.com/products/${old}`,on),[301,`https://tjm.art/paintings/${publicSlug(next)}/`]);
     assert.equal(renamedProductPath(`/products/${old}/extra/`),`/products/${old}/extra/`);
   }
   assert.deepEqual(loc('https://vermillionaurora.com/products/painting-shoreline-at-dusk/',on),[301,'https://tjm.art/paintings/painting-shoreline-at-dusk/']);

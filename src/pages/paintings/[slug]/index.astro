@@ -1,9 +1,10 @@
 ---
 import { products } from '../../../../catalog/catalog.mjs';
+import { isPublicPainting, publicSlug } from '../../../../catalog/urls.mjs';
 import CatalogProductPage from '../../../components/CatalogProductPage.astro';
-// Originals, book-gallery paintings and other painting product pages.
+// One page per painting, at the readable public slug. Merged duplicates only redirect.
 export function getStaticPaths() {
-  return products.filter(product => product.type === 'painting').map(product => ({params:{slug:product.slug}, props:{product}}));
+  return products.filter(product => product.type === 'painting' && isPublicPainting(product.slug)).map(product => ({params:{slug:publicSlug(product.slug)}, props:{product}}));
 }
 const {product} = Astro.props;
 ---

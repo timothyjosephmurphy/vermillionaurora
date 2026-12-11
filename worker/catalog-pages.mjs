@@ -5,6 +5,7 @@
 // Patched pages are edge-cached under a key containing the D1 revision, so an edit shows on the next request.
 // Fallback: if D1 is missing, empty or errors, the built page is served unchanged.
 import { readLive } from '../cloudflare/catalog-d1.mjs';
+import { catalogSlugForPath } from '../catalog/painting-paths.mjs';
 const IMAGE_ORIGIN = 'https://img.tjm.art';
 let snapCache = null;
 export async function snapshot(env) {
@@ -179,7 +180,8 @@ export async function catalogResponse(request, env, ctx) {
   if (!live) return env.ASSETS.fetch(request);
   let snap; try { snap = await snapshot(env); } catch { return env.ASSETS.fetch(request); }
   const diff = diffCatalog(live, snap);
-  const slug = url.pathname.match(/^\/(?:products|paintings)\/([^/]+)\/?$/)?.[1];
+  const pathSlug = url.pathname.match(/^\/(?:products|paintings)\/([^/]+)\/?$/)?.[1];
+  const slug = pathSlug ? (catalogSlugForPath(pathSlug) || pathSlug) : pathSlug;
   const addedHere = slug && diff.added.find(p => p.slug === slug);
   const touches = addedHere || url.pathname === '/catalog/products.json' || diff.added.length || (slug ? diff.changes.has(snap.bySlug.get(slug)?.id) : diff.changes.size);
   if (!touches) return env.ASSETS.fetch(request);

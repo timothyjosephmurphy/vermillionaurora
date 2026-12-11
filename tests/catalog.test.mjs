@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {load} from 'cheerio';
 import {products,collections,byId,catalogVersion,validateCatalog,priceLabel,dimensionLabel,dimensionLabelBoth} from '../catalog/catalog.mjs';
-import {ownPath,publicSlug,urlFor} from '../catalog/urls.mjs';
+import {isPublicPainting,ownPath,publicSlug,urlFor} from '../catalog/urls.mjs';
 import {estimatePaperParcelWeightLb} from '../catalog/shipping-estimates.mjs';
 import checkout,{catalogVersion as workerVersion} from '../cloudflare/checkout-catalog.mjs';
 import {inventoryStatus} from '../cloudflare/inventory-api.mjs';
@@ -36,7 +36,7 @@ test('art books sell on this site at $40 with checkout and no Amazon link',()=>{
 });
 test('every product renders at its stable URL with matching content and checkout price',()=>{
  assert.equal(catalogVersion,workerVersion);
- for(const p of products){const $=load(fs.readFileSync(`${built(p)}`,'utf8'));assert.equal($('h1').text(),p.title);assert.equal($('meta[name=catalog-version]').attr('content'),catalogVersion);assert.equal($('link[rel=canonical]').attr('href'),`https://tjm.art${urlFor(p)}`);for(const paragraph of p.story)assert.ok($('main').text().includes(paragraph),p.slug);if(p.image)assert.equal(($('main img, main svg[data-image-src]').first().attr('data-image-src') || $('main img, main svg[data-image-src]').first().attr('src')),publicImageSrc(p.image));if(checkout[p.id]){assert.equal(checkout[p.id].amount,p.listing.price.amount);assert.equal($('.product-detail-price').text(),priceLabel(p));}}
+ for(const p of products){if(p.type==='painting'&&!isPublicPainting(p.slug))continue;const $=load(fs.readFileSync(`${built(p)}`,'utf8'));assert.equal($('h1').text(),p.title);assert.equal($('meta[name=catalog-version]').attr('content'),catalogVersion);assert.equal($('link[rel=canonical]').attr('href'),`https://tjm.art${urlFor(p)}`);for(const paragraph of p.story)assert.ok($('main').text().includes(paragraph),p.slug);if(p.image)assert.equal(($('main img, main svg[data-image-src]').first().attr('data-image-src') || $('main img, main svg[data-image-src]').first().attr('src')),publicImageSrc(p.image));if(checkout[p.id]){assert.equal(checkout[p.id].amount,p.listing.price.amount);assert.equal($('.product-detail-price').text(),priceLabel(p));}}
 });
 test('gallery rows and shared cards use the catalog and preserve collection order',()=>{
  for(const [key,path] of Object.entries({home:'index.html',gallery:'gallery/index.html',paul:'exhibitions/paul-murphy/index.html',chase:'exhibitions/chase-toole/index.html',gavin:'exhibitions/gavin-robertson/index.html'})){
@@ -150,7 +150,7 @@ test('exhibition years match the artist’s confirmed dates across the site',()=
 
 test('Arizona Slot Cave uses the complete left-rotated image in its gallery and full-screen product view',()=>{
  const check=image=>{assert.equal(image.attr('viewBox'),'0 0 3192 3450');assert.equal(image.find('image').attr('transform'),'translate(0 3450) rotate(-90)');assert.equal(image.find('image').attr('href'),byId['paul-murphy-painting-8'].image.src);};
- const page=load(fs.readFileSync('dist/paintings/paul-murphy-painting-8/index.html','utf8'));
+ const page=load(fs.readFileSync('dist/paintings/arizona-slot-cave/index.html','utf8'));
  check(page('.painting-image-trigger svg'));check(page('.painting-lightbox svg'));
  assert.match(page('meta[property="og:image"]').attr('content'),/^https:\/\/img\.tjm\.art\/social\/paul-murphy-painting-8-/);
  const gallery=load(fs.readFileSync('dist/exhibitions/paul-murphy/index.html','utf8'));
@@ -162,7 +162,7 @@ test('original purchase buttons say "Buy"; paintings without online checkout sti
  walk('dist');
  // Blog articles are dated prose and may quote the old label (site-update-oct-4-16-2026), so skip dist/blog/.
  for(const path of html.filter(p=>!p.startsWith('dist/blog/')))assert(!/inquire to buy/i.test(fs.readFileSync(path,'utf8')),`${path} still says "Inquire to buy"`);
- for(const p of products.filter(p=>p.type==='painting'&&p.listing.status==='available')){
+ for(const p of products.filter(p=>p.type==='painting'&&isPublicPainting(p.slug)&&p.listing.status==='available')){
   const $=load(fs.readFileSync(`${built(p)}`,'utf8'));
   const link=$('[data-original-purchase] [data-purchase-inquiry]');
   assert.equal(link.length,1,p.id);
@@ -176,7 +176,7 @@ test('original purchase buttons say "Buy"; paintings without online checkout sti
 });
 test('buyable painting pages link to a shipping quote without calling checkout US-only',()=>{
  const readyPrints=p=>printOptions(p,config,papers).some(o=>o.ready&&!o.testOnly);
- const quotable=products.filter(p=>p.type==='painting'&&(p.listing.status==='available'||readyPrints(p)||stickerOffer(p.id)));
+ const quotable=products.filter(p=>p.type==='painting'&&isPublicPainting(p.slug)&&(p.listing.status==='available'||readyPrints(p)||stickerOffer(p.id)));
  assert.ok(quotable.length>5);
  for(const p of quotable){
   const $=load(fs.readFileSync(`${built(p)}`,'utf8'));
@@ -191,7 +191,7 @@ test('buyable painting pages link to a shipping quote without calling checkout U
   $('[data-shipping-quote]').each((i,el)=>assert.equal($(el).attr('href'),href,p.id));
   assert.doesNotMatch($.root().text(),/\bLLC\b/,p.id);
  }
- const quiet=products.find(p=>p.type==='painting'&&p.listing.status!=='available'&&!readyPrints(p)&&!stickerOffer(p.id));
+ const quiet=products.find(p=>p.type==='painting'&&isPublicPainting(p.slug)&&p.listing.status!=='available'&&!readyPrints(p)&&!stickerOffer(p.id));
  if(quiet)assert.equal(load(fs.readFileSync(`${built(quiet)}`,'utf8'))('.product-quote-line').length,0,quiet.id);
  const commissions=load(fs.readFileSync('dist/commissions/index.html','utf8'));
  assert.equal(commissions('[name=shipCountry]').length,1);

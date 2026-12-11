@@ -172,7 +172,7 @@ test('landing pages and the homepage carousel list every wall label gallery', ()
   const olderIds = older('.older-work-grid > li').map((_, item) => older(item).attr('data-product-id')).get();
   assert.equal(olderIds.filter(id => id === 'older-work-hummingbird-feeder-190').length, 1);
   assert.equal(olderIds.filter(id => id === 'book-art-b7a9cd259d8ac51a236b').length, 1);
-  assert.equal(older(`a[href="/paintings/book-art-b7a9cd259d8ac51a236b/"]`).length, 1);
+  assert.equal(older(`a[href="/paintings/hummingbird-friend/"]`).length, 1);
   assert.equal(older(`a[href="/paintings/older-work-hummingbird-feeder-190/"]`).length, 1);
   assert.equal(selected('#wall-labels a[href="/galleries/festival-burning-man/"] h3').text(), 'Festivals');
   assert.equal(selected('#wall-labels a[href="/galleries/landscapes-by-size/"] h3').text(), 'Landscapes');

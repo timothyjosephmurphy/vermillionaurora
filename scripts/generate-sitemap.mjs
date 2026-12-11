@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { join, relative, resolve, sep } from 'node:path';
 import { canonicalArtwork } from '../src/data/canonical-artworks.mjs';
+import { publicSlug } from '../catalog/urls.mjs';
+import products from '../catalog/all-products.mjs';
 
 // <lastmod> comes from scripts/sitemap-lastmod.json (url -> {hash, lastmod}). A page whose
 // content hash still matches keeps its recorded date; a changed or new page gets the date of
@@ -28,6 +30,7 @@ const excluded = new Set(['cart', 'commission-manager', 'testimonial-manager', '
 const redirected = new Set(['single-portrait', 'double-portrait', 'small-landscape']);
 // Book scans that duplicate a catalog painting 301 to it (src/data/canonical-artworks.mjs).
 for (const scan of Object.keys(canonicalArtwork)) redirected.add(scan);
+for (const product of products) if (product.type === 'painting' && publicSlug(product.slug) !== product.slug) redirected.add(product.slug);
 const pages = [];
 
 async function walk(directory) {

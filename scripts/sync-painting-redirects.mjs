@@ -12,9 +12,9 @@ const check = process.argv.includes('--check');
 const paintingSlugs = new Set(products.filter(product => product.type === 'painting').map(product => product.slug));
 
 function rewriteTarget(line) {
-  const match = line.match(/^(\/products\/[a-z0-9-]+\/?)(\s+)(\/products\/([a-z0-9-]+)\/)(\s+301)\s*$/);
-  if (!match || !paintingSlugs.has(match[4])) return line;
-  return `${match[1]}${match[2]}/paintings/${publicSlug(match[4])}/${match[5]}`;
+  const match = line.match(/^(\S+)(\s+)\/(?:products|paintings)\/([a-z0-9-]+)\/(\s+301)\s*$/);
+  if (!match || !paintingSlugs.has(match[3])) return line;
+  return `${match[1]}${match[2]}/paintings/${publicSlug(match[3])}/${match[4]}`;
 }
 
 const raw = readFileSync(file, 'utf8');

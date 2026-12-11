@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { byId } from '../catalog/catalog.mjs';
+import { publicSlug } from '../catalog/urls.mjs';
 import displayImages from '../scripts/display-images.json' with { type: 'json' };
 
 const root = new URL('..', import.meta.url);
@@ -49,7 +50,7 @@ test('each documented slide links to a real catalog image', () => {
     const product = byId[id];
     const figure = uncommented.match(new RegExp(`<figure class="blog-painting-slide" data-product-id="${id}">[\\s\\S]*?</figure>`))?.[0];
     assert.ok(product && figure, id);
-    assert.match(figure, new RegExp(`href="/paintings/${id}/"`));
+    assert.match(figure, new RegExp(`href="/paintings/${publicSlug(id)}/"`));
     const variants = displayImages[product.image.src]?.variants;
     if (variants?.length) {
       assert.match(figure, /srcset="/);
