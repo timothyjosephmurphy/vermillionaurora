@@ -31,7 +31,7 @@ test('available originals name Available Paintings; sold originals stay on Galle
 });
 
 test('product pages render the crumb and room-shot alts without emptying the main image', () => {
-  const page = fs.readFileSync('src/pages/products/[slug]/index.astro', 'utf8');
+  const page = fs.readFileSync('src/components/CatalogProductPage.astro', 'utf8');
   assert.match(page, /productCrumb\(p\)/);
   assert.match(page, /\{crumb\.name\}/);
   const thumbs = fs.readFileSync('src/components/PaintingImage.astro', 'utf8');

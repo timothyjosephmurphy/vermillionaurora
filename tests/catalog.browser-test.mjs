@@ -20,7 +20,7 @@ try {
   if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({body:fs.readFileSync(file),contentType:({'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream'});
   missing.push(url.pathname);return route.fulfill({status:404});
  });
- const routes=['/','/gallery/','/exhibitions/paul-murphy/','/exhibitions/chase-toole/','/exhibitions/gavin-robertson/','/products/painting-portrait-in-green/','/products/paul-murphy-painting-1/','/products/coined-in-watercolor-film-poster/','/commissions/','/products/watercolor-portraits/'];
+ const routes=['/','/gallery/','/exhibitions/paul-murphy/','/exhibitions/chase-toole/','/exhibitions/gavin-robertson/','/paintings/painting-portrait-in-green/','/paintings/tipi/','/paintings/coined-in-watercolor-film-poster/','/commissions/','/products/watercolor-portraits/'];
  fs.mkdirSync('/tmp/catalog-preview',{recursive:true});
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
@@ -95,11 +95,11 @@ try {
  assert.equal(await page.locator('.collector-archive-link').count(),0);
  assert(await page.locator('.painting-discovery-actions a.button[href="/gallery/"]').count());
  allSold=false;
- await page.goto(origin+'/products/painting-portrait-in-green/');await page.getByText('Sold',{exact:true}).waitFor();await page.screenshot({path:'/tmp/catalog-preview/product-mobile.png',fullPage:true});
+ await page.goto(origin+'/paintings/painting-portrait-in-green/');await page.getByText('Sold',{exact:true}).waitFor();await page.screenshot({path:'/tmp/catalog-preview/product-mobile.png',fullPage:true});
  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'/tmp/catalog-preview/product-desktop.png',fullPage:true});
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
-  await page.goto(origin+'/products/painting-portrait-in-green/');
+  await page.goto(origin+'/paintings/painting-portrait-in-green/');
   const trigger=page.getByRole('link',{name:'View full screen: Chase Toole'}),dialog=page.getByRole('dialog'),image=dialog.locator('img'),close=dialog.getByRole('button',{name:'Close'});
   await trigger.scrollIntoViewIfNeeded();
   const scroll=await page.evaluate(()=>window.scrollY);

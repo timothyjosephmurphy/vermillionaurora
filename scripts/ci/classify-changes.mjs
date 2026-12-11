@@ -24,7 +24,7 @@ const areas=[
   [/gallery-room|babylon/i,['ROOM']],
   [/featured-carousel/,['tests/featured-carousel.browser-test.mjs']],
   [/testimonial/,['tests/testimonials-video.browser-test.mjs','tests/testimonials-send-button.browser-test.mjs']],
-  [/^src\/pages\/products\/|^src\/(layouts|components)\/|^catalog\/|product/,['tests/catalog.browser-test.mjs']],
+  [/^src\/pages\/(?:products|paintings)\/|^src\/(layouts|components)\/|^catalog\/|product/,['tests/catalog.browser-test.mjs']],
   [/print|frame|matting|-mats?\b/,['tests/print-matting.browser-test.mjs','tests/print-editions.browser-test.mjs']],
   [/archive/,['tests/archive-paintings.browser-test.mjs']],
   [/home-map|exhibition/,['tests/home-map.browser-test.mjs','tests/exhibition-map.browser-test.mjs']],

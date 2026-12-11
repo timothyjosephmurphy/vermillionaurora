@@ -57,8 +57,8 @@ const webpSize = buf => {
 };
 const PRODUCT_SIZES = '(max-width: 980px) calc(100vw - 48px), 560px';
 let products = 0;
-for (const slug of await readdir('dist/products').catch(() => [])) {
-  const file = `dist/products/${slug}/index.html`;
+for (const dir of ['dist/products', 'dist/paintings']) for (const slug of await readdir(dir).catch(() => [])) {
+  const file = `${dir}/${slug}/index.html`;
   const html = await readFile(file, 'utf8').catch(() => null);
   if (html === null) continue;
   const next = html.replace(/<img\b[^>]*\sfetchpriority="high"[^>]*>/, tag => {

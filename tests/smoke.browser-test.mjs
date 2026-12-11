@@ -6,18 +6,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {catalogVersion,products} from '../catalog/catalog.mjs';
+import {ownPath} from '../catalog/urls.mjs';
 const root=path.resolve('dist'),origin='https://tjm.art';
 assert(fs.existsSync(path.join(root,'index.html')),'Run npm run build first');
-const product=products.find(p=>p.type==='painting'&&fs.existsSync(path.join(root,'products',p.slug,'index.html')))||products.find(p=>fs.existsSync(path.join(root,'products',p.slug,'index.html')));
-const paths=new Set(['/','/gallery/',`/products/${product.slug}/`,'/cart/']);
+const product=products.find(p=>p.type==='painting'&&fs.existsSync(path.join(root,ownPath(p).slice(1),'index.html')))||products.find(p=>fs.existsSync(path.join(root,ownPath(p).slice(1),'index.html')));
+const paths=new Set(['/','/gallery/',ownPath(product),'/cart/']);
 for(const p of (process.env.SMOKE_PATHS||'').split(/\s+/).filter(Boolean))paths.add(p);
 // Changed content -> pages: blog files map to /blog/, product images/data map to product pages whose slug appears in the file path.
 const changed=(process.env.CHANGED_FILES||'').split(/\s+/).filter(Boolean);
-const slugs=fs.existsSync(path.join(root,'products'))?fs.readdirSync(path.join(root,'products')):[];
+const bySlug=new Map(products.map(p=>[p.slug,ownPath(p)]));
 for(const f of changed){
   if(/(^|\/)blog(\/|-)/.test(f))paths.add('/blog/');
   const base=path.basename(f).replace(/\.[^.]+$/,'').replace(/-(\d+w|small|medium|large|full|thumb|display|print)$/,'');
-  for(const s of slugs)if(base.length>4&&(s===base||f.includes(`/${s}/`)||f.includes(`/${s}.`)))paths.add(`/products/${s}/`);
+  for(const [s,href] of bySlug)if(base.length>4&&(s===base||f.includes(`/${s}/`)||f.includes(`/${s}.`)))paths.add(href);
 }
 const list=[...paths].slice(0,40);
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-zygote']}:{})});
@@ -50,7 +51,7 @@ for(const p of list){
   const body=(await page.locator('body').innerText()).trim();if(body.length<20)failures.push(`${p}: empty page`);
 }
 // Cart smoke: the cart page renders its container and the product page offers a purchase/inquiry action.
-await page.goto(origin+`/products/${product.slug}/`,{waitUntil:'domcontentloaded'});
+await page.goto(origin+ownPath(product),{waitUntil:'domcontentloaded'});
 const actions=await page.locator('button, a[href]').count();if(!actions)failures.push('product page has no actions');
 await browser.close();
 if(errors.length)failures.push(...errors.map(e=>`script error ${e}`));

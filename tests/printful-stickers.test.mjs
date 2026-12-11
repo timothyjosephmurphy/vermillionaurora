@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { load } from 'cheerio';
 
-const page = (slug) => load(fs.readFileSync(`dist/products/${slug}/index.html`, 'utf8'));
+const page = (slug) => load(fs.readFileSync(`dist/paintings/${slug}/index.html`, 'utf8'));
 const starters = [
   ['painting-shoreline-at-dusk', 'El Zonte at Dawn'],
   ['honeybadger-and-cub-with-genesis-block', 'Honeybadger and Cub with Genesis Block'],

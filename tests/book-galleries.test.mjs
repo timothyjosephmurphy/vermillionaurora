@@ -12,6 +12,7 @@ import archiveProducts from '../catalog/archive-products.mjs';
 import olderWorkProducts from '../catalog/older-work-products.mjs';
 import collections from '../catalog/collections.json' with {type:'json'};
 import {canonicalArtwork,sectionAdditions,sectionArtworkIds} from '../src/data/canonical-artworks.mjs';
+import {publicSlug} from '../catalog/urls.mjs';
 import wallLabels from '../catalog/wall-label-galleries.json' with {type:'json'};
 
 const groups=new Map(manifest.sections.map(group=>[group.id,group]));
@@ -121,7 +122,7 @@ test('book gallery sections contain only the retained artwork inventory',()=>{
   assert.equal(originalProducts.find(product=>product.id==='painting-shoreline-at-dusk').title,'El Zonte at Dawn');
   for(const [scan,canonical] of Object.entries(canonicalArtwork)){
     assert([...originalProducts,...archiveProducts,...olderWorkProducts].some(product=>product.id===canonical));
-    assert(fs.readFileSync('static/_redirects','utf8').includes(`/products/${scan}/ /products/${canonical}/ 301`));
+    assert(fs.readFileSync('static/_redirects','utf8').includes(`/products/${scan}/ /paintings/${publicSlug(canonical)}/ 301`));
   }
   const devo=bookProducts.find(p=>p.id===friends.artworks[0]);
   const friendsCard=home('.book-section-carousel a[href="/book-galleries/watercolor-portraits-friends/"] img');
@@ -130,9 +131,9 @@ test('book gallery sections contain only the retained artwork inventory',()=>{
   const bitcoiners=load(fs.readFileSync('dist/book-galleries/watercolor-portraits-bitcoiners/index.html','utf8'));
   for(const source of manifest.artworks.filter(art=>art.originalProductId)) {
     const row=bitcoiners(`[data-product-id="${source.id}"]`);
-    assert.equal(row.find('.product-title-link').attr('href'),`/products/${source.originalProductId}/`);
+    assert.equal(row.find('.product-title-link').attr('href'),`/paintings/${publicSlug(source.originalProductId)}/`);
     const ready=printOptions(bookProducts.find(product=>product.id===source.id),config,papers).some(option=>option.ready);
-    assert.equal(row.find(`a[href="/products/${source.id}/"]`).length,ready?1:0);
+    assert.equal(row.find(`a[href="/paintings/${publicSlug(source.id)}/"]`).length,ready?1:0);
     for(const group of ['home','gallery'])assert(!collections[group].some(e=>e.product===source.originalProductId));
   }
 });
@@ -174,7 +175,7 @@ test('perspective-corrected book photos replace the desk photo everywhere and st
       assert.equal(u.sha256,sha);
       assert.equal(createHash('sha256').update(fs.readFileSync(`scripts/book-photo-corrections/${u.file}`)).digest('hex'),sha);
     }
-    const page=fs.readFileSync(`dist/products/${art.id}/index.html`,'utf8'),$=load(page);
+    const page=fs.readFileSync(`dist/paintings/${publicSlug(art.id)}/index.html`,'utf8'),$=load(page);
     assert(!page.includes(`/v1/${c.key}.`),'old desk photo still referenced');
     assert.deepEqual([...new Set(page.match(new RegExp(`/v1/${c.key}[^"' ]*`,'g')))].sort(),[`/v1/${c.output}.jpg`,`/v1/${c.output}.webp`],'only the current corrected photo is referenced');
     assert.match($('meta[property="og:image"]').attr('content'),/^https:\/\/img\.tjm\.art\/social\//);

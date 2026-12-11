@@ -22,7 +22,7 @@ const originals = olderWorkGroups.flatMap(g=>g.members.map((m,i)=>{const price=o
     facts:[{label:'Index',value:m.index?`#${m.index}`:'Not recorded'},{label:'Size',value:size(m.dimensions)},{label:'Prints',value:g.members.length>1?`Available as part of ${olderWorkTitle(g)}`:'Available'}],
     story:[],image:{src:`https://tjm.art${m.display.fallback}`,fullSrc:m.display.fallback,alt:`${m.name}, a painting by TJ Murphy`,width:m.display.width,height:m.display.height,caption:m.name},
     checkout:{mode:'integrated',shipping:shippingFor(m.dimensions)},inquiry:{label:'Inquire about this painting',note:''},
-    back:{href:`/products/${g.id}/`,label:`← Back to ${olderWorkTitle(g)}`}};}).filter(Boolean));
+    back:{href:`/paintings/${g.id}/`,label:`← Back to ${olderWorkTitle(g)}`}};}).filter(Boolean));
 export const olderWorkOriginals = originals;
 const groupProducts = olderWorkGroups.map(g => {
   const single=g.members.length===1, title=olderWorkTitle(g), m0=g.members[0];

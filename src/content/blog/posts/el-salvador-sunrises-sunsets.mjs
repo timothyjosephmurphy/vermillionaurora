@@ -68,23 +68,23 @@ export const post = {
   main: `
     <p>I woke before dawn at El Zonte, sat down to meditate, and watched the sun come up over surfers paddling out through the waves. The beach is made of big round stones, and every time a wave hit, they tumbled and rumbled. I took a lot of photos that morning. I've been painting from them ever since.</p>
     <figure class="photo">
-      <a href="https://tjm.art/products/painting-shoreline-at-dusk/"><img loading="eager" src="/display/el-zonte-at-dawn-2026-b6bb92e78d-960.webp" srcset="/display/el-zonte-at-dawn-2026-b6bb92e78d-160.webp 160w, /display/el-zonte-at-dawn-2026-b6bb92e78d-960.webp 960w, /display/el-zonte-at-dawn-2026-b6bb92e78d-1600.webp 1600w" sizes="(max-width: 700px) 92vw, 480px" width="1600" height="757" alt="El Zonte shoreline at dawn by TJ Murphy" fetchpriority="high" decoding="async"></a>
-      <figcaption><a href="https://tjm.art/products/painting-shoreline-at-dusk/">El Zonte at Dawn</a></figcaption>
+      <a href="https://tjm.art/paintings/painting-shoreline-at-dusk/"><img loading="eager" src="/display/el-zonte-at-dawn-2026-b6bb92e78d-960.webp" srcset="/display/el-zonte-at-dawn-2026-b6bb92e78d-160.webp 160w, /display/el-zonte-at-dawn-2026-b6bb92e78d-960.webp 960w, /display/el-zonte-at-dawn-2026-b6bb92e78d-1600.webp 1600w" sizes="(max-width: 700px) 92vw, 480px" width="1600" height="757" alt="El Zonte shoreline at dawn by TJ Murphy" fetchpriority="high" decoding="async"></a>
+      <figcaption><a href="https://tjm.art/paintings/painting-shoreline-at-dusk/">El Zonte at Dawn</a></figcaption>
     </figure>
     <h2>Why this beach</h2>
     <p>I wanted to make something that represented Bitcoin culture and its symbols without being so on the nose as to make big orange B's and hooded Satoshis, though those things are great, and I appreciate them. El Zonte is Bitcoin Beach, the place where the phenomenon started. El Salvador was a pioneer in accepting Bitcoin, and it all began at a small surf town on the Pacific. I can't think of anything more fundamental to Bitcoin culture than that stretch of sand, so I painted the sky above it.</p>
     <div class="painting-row">
       <figure class="photo">
-        <a href="https://tjm.art/products/painting-clouds-over-water/"><img src="/display/clouds-over-water-7c8beab564-320.webp" srcset="/display/clouds-over-water-7c8beab564-160.webp 160w, /display/clouds-over-water-7c8beab564-320.webp 320w" sizes="(max-width: 700px) 46vw, 200px" width="320" height="536" alt="El Salvador by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/painting-clouds-over-water/">El Salvador</a></figcaption>
+        <a href="https://tjm.art/paintings/painting-clouds-over-water/"><img src="/display/clouds-over-water-7c8beab564-320.webp" srcset="/display/clouds-over-water-7c8beab564-160.webp 160w, /display/clouds-over-water-7c8beab564-320.webp 320w" sizes="(max-width: 700px) 46vw, 200px" width="320" height="536" alt="El Salvador by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/painting-clouds-over-water/">El Salvador</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/book-art-103c2ba59ca485e56a86/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/103c2ba59ca485e56a86.webp" width="363" height="641" alt="El Salvador" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/book-art-103c2ba59ca485e56a86/">El Salvador, page 45 (1 of 2)</a></figcaption>
+        <a href="https://tjm.art/paintings/el-salvador/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/103c2ba59ca485e56a86.webp" width="363" height="641" alt="El Salvador" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/el-salvador/">El Salvador, page 45 (1 of 2)</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/book-art-ac338ff3806b66917b3c/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/ac338ff3806b66917b3c.webp" sizes="(max-width: 700px) 46vw, 200px" width="1000" height="594" alt="Untitled — El Salvador, page 38" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/book-art-ac338ff3806b66917b3c/">Untitled — El Salvador, page 38</a></figcaption>
+        <a href="https://tjm.art/paintings/untitled-el-salvador-page-38/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/ac338ff3806b66917b3c.webp" sizes="(max-width: 700px) 46vw, 200px" width="1000" height="594" alt="Untitled — El Salvador, page 38" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/untitled-el-salvador-page-38/">Untitled — El Salvador, page 38</a></figcaption>
       </figure>
     </div>
     <h2>My first trip</h2>
@@ -92,26 +92,26 @@ export const post = {
     <p>I painted three of them later, from my photos. <em>Sunset from Atami, El Salvador</em> #1, #2 and #3 are very similar scenes, and I like seeing them side by side: the same horizon with the light changing each time.</p>
     <div class="painting-row triple">
       <figure class="photo">
-        <a href="https://tjm.art/products/archived-painting-246/"><img src="/display/archived-painting-246-960.webp" srcset="/display/archived-painting-246-160.webp 160w, /display/archived-painting-246-480.webp 480w, /display/archived-painting-246-960.webp 960w, /display/archived-painting-246-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2828" alt="A sunset over ocean water and a terrace railing" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/archived-painting-246/">Sunset from Atami, El Salvador #1</a></figcaption>
+        <a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-1/"><img src="/display/archived-painting-246-960.webp" srcset="/display/archived-painting-246-160.webp 160w, /display/archived-painting-246-480.webp 480w, /display/archived-painting-246-960.webp 960w, /display/archived-painting-246-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2828" alt="A sunset over ocean water and a terrace railing" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-1/">Sunset from Atami, El Salvador #1</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/archived-painting-248/"><img src="/display/archived-painting-248-960.webp" srcset="/display/archived-painting-248-160.webp 160w, /display/archived-painting-248-480.webp 480w, /display/archived-painting-248-960.webp 960w, /display/archived-painting-248-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2684" alt="Yellow light breaking through clouds above the sea" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/archived-painting-248/">Sunset from Atami, El Salvador #2</a></figcaption>
+        <a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-2/"><img src="/display/archived-painting-248-960.webp" srcset="/display/archived-painting-248-160.webp 160w, /display/archived-painting-248-480.webp 480w, /display/archived-painting-248-960.webp 960w, /display/archived-painting-248-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2684" alt="Yellow light breaking through clouds above the sea" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-2/">Sunset from Atami, El Salvador #2</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/archived-painting-247/"><img src="/display/archived-painting-247-960.webp" srcset="/display/archived-painting-247-160.webp 160w, /display/archived-painting-247-480.webp 480w, /display/archived-painting-247-960.webp 960w, /display/archived-painting-247-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2467" alt="A golden sunset reflected on the sea beside a curved terrace" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/archived-painting-247/">Sunset from Atami, El Salvador #3</a></figcaption>
+        <a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-3/"><img src="/display/archived-painting-247-960.webp" srcset="/display/archived-painting-247-160.webp 160w, /display/archived-painting-247-480.webp 480w, /display/archived-painting-247-960.webp 960w, /display/archived-painting-247-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2467" alt="A golden sunset reflected on the sea beside a curved terrace" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunset-from-atami-el-salvador-3/">Sunset from Atami, El Salvador #3</a></figcaption>
       </figure>
     </div>
     <div class="painting-row">
       <figure class="photo wide">
-        <a href="https://tjm.art/products/book-art-e3293c73dbb01f94b39b/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/e3293c73dbb01f94b39b.webp" sizes="(max-width: 700px) 46vw, 340px" width="1000" height="794" alt="El Salvador" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/book-art-e3293c73dbb01f94b39b/">El Salvador, page 46</a></figcaption>
+        <a href="https://tjm.art/paintings/el-salvador-page-46/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/e3293c73dbb01f94b39b.webp" sizes="(max-width: 700px) 46vw, 340px" width="1000" height="794" alt="El Salvador" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/el-salvador-page-46/">El Salvador, page 46</a></figcaption>
       </figure>
       <figure class="photo wide">
-        <a href="https://tjm.art/products/book-art-a2e53a8418a8d84f3dc5/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/a2e53a8418a8d84f3dc5.webp" sizes="(max-width: 700px) 46vw, 340px" width="1000" height="770" alt="El Salvador" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/book-art-a2e53a8418a8d84f3dc5/">El Salvador, page 47</a></figcaption>
+        <a href="https://tjm.art/paintings/el-salvador-page-47/"><img src="https://media.vermillionaurora.com/images/book-galleries/v1/a2e53a8418a8d84f3dc5.webp" sizes="(max-width: 700px) 46vw, 340px" width="1000" height="770" alt="El Salvador" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/el-salvador-page-47/">El Salvador, page 47</a></figcaption>
       </figure>
     </div>
     <h2>The hostel at the river mouth</h2>
@@ -119,26 +119,26 @@ export const post = {
     <p>I painted <em>Sunrise from Punta El Zonte Hostel</em>, <em>El Zonte at Dawn</em>, <em>El Zonte Before Dawn</em> and a large <em>Sunrise in El Zonte</em> at 36 by 48 inches. I also painted <em>Sunset in El Zonte, El Salvador</em> and <em>Sunset in El Tunco, El Salvador</em>. The tropical air makes the light especially luminous, and I tried to keep that in the paper.</p>
     <div class="painting-row triple">
       <figure class="photo">
-        <a href="https://tjm.art/products/el-zonte-at-sunrise/"><img src="/display/sunrise-punta-el-zonte-hostel-2026-ce8dd4d1f7-960.webp" srcset="/display/sunrise-punta-el-zonte-hostel-2026-ce8dd4d1f7-160.webp 160w, /display/sunrise-punta-el-zonte-hostel-2026-ce8dd4d1f7-960.webp 960w, /display/sunrise-punta-el-zonte-hostel-2026-ce8dd4d1f7-1219.webp 1219w" sizes="(max-width: 700px) 30vw, 200px" width="1219" height="2400" alt="Sunrise from Punta El Zonte Hostel by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/el-zonte-at-sunrise/">Sunrise from Punta El Zonte Hostel</a></figcaption>
+        <a href="https://tjm.art/paintings/el-zonte-at-sunrise/"><img src="/display/sunrise-punta-el-zonte-hostel-2026-ce8dd4d1f7-960.webp" srcset="/display/sunrise-punta-el-zonte-hostel-2026-ce8dd4d1f7-160.webp 160w, /display/sunrise-punta-el-zonte-hostel-2026-ce8dd4d1f7-960.webp 960w, /display/sunrise-punta-el-zonte-hostel-2026-ce8dd4d1f7-1219.webp 1219w" sizes="(max-width: 700px) 30vw, 200px" width="1219" height="2400" alt="Sunrise from Punta El Zonte Hostel by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/el-zonte-at-sunrise/">Sunrise from Punta El Zonte Hostel</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/sunrise-in-el-zonte-large/"><img src="/display/sunrise-in-el-zonte-large-673f23d562-960.webp" srcset="/display/sunrise-in-el-zonte-large-673f23d562-160.webp 160w, /display/sunrise-in-el-zonte-large-673f23d562-960.webp 960w, /display/sunrise-in-el-zonte-large-673f23d562-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2207" alt="Sunrise in El Zonte (Large) by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/sunrise-in-el-zonte-large/">Sunrise in El Zonte (Large)</a></figcaption>
+        <a href="https://tjm.art/paintings/sunrise-in-el-zonte-large/"><img src="/display/sunrise-in-el-zonte-large-673f23d562-960.webp" srcset="/display/sunrise-in-el-zonte-large-673f23d562-160.webp 160w, /display/sunrise-in-el-zonte-large-673f23d562-960.webp 960w, /display/sunrise-in-el-zonte-large-673f23d562-1600.webp 1600w" sizes="(max-width: 700px) 30vw, 200px" width="1600" height="2207" alt="Sunrise in El Zonte (Large) by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunrise-in-el-zonte-large/">Sunrise in El Zonte (Large)</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/sunset-in-el-zonte-el-salvador/"><img src="/display/golden-reflection-96abad4e39-290.webp" srcset="/display/golden-reflection-96abad4e39-160.webp 160w, /display/golden-reflection-96abad4e39-290.webp 290w" sizes="(max-width: 700px) 30vw, 200px" width="290" height="592" alt="Sunset in El Zonte, El Salvador by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/sunset-in-el-zonte-el-salvador/">Sunset in El Zonte, El Salvador</a></figcaption>
+        <a href="https://tjm.art/paintings/sunset-in-el-zonte-el-salvador/"><img src="/display/golden-reflection-96abad4e39-290.webp" srcset="/display/golden-reflection-96abad4e39-160.webp 160w, /display/golden-reflection-96abad4e39-290.webp 290w" sizes="(max-width: 700px) 30vw, 200px" width="290" height="592" alt="Sunset in El Zonte, El Salvador by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunset-in-el-zonte-el-salvador/">Sunset in El Zonte, El Salvador</a></figcaption>
       </figure>
     </div>
     <div class="painting-row">
       <figure class="photo wide panorama">
-        <a href="https://tjm.art/products/el-zonte-before-dawn/"><img src="/display/el-zonte-before-dawn-71f9a2ec15-960.webp" srcset="/display/el-zonte-before-dawn-71f9a2ec15-160.webp 160w, /display/el-zonte-before-dawn-71f9a2ec15-960.webp 960w, /display/el-zonte-before-dawn-71f9a2ec15-1600.webp 1600w" sizes="(max-width: 700px) 46vw, 340px" width="1600" height="763" alt="El Zonte Before Dawn by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/el-zonte-before-dawn/">El Zonte Before Dawn</a></figcaption>
+        <a href="https://tjm.art/paintings/el-zonte-before-dawn/"><img src="/display/el-zonte-before-dawn-71f9a2ec15-960.webp" srcset="/display/el-zonte-before-dawn-71f9a2ec15-160.webp 160w, /display/el-zonte-before-dawn-71f9a2ec15-960.webp 960w, /display/el-zonte-before-dawn-71f9a2ec15-1600.webp 1600w" sizes="(max-width: 700px) 46vw, 340px" width="1600" height="763" alt="El Zonte Before Dawn by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/el-zonte-before-dawn/">El Zonte Before Dawn</a></figcaption>
       </figure>
       <figure class="photo wide panorama">
-        <a href="https://tjm.art/products/sunset-in-el-tunco-el-salvador/"><img src="/display/beach-walk-eb8da794ce-702.webp" srcset="/display/beach-walk-eb8da794ce-160.webp 160w, /display/beach-walk-eb8da794ce-702.webp 702w" sizes="(max-width: 700px) 46vw, 340px" width="702" height="242" alt="Sunset in El Tunco, El Salvador by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/sunset-in-el-tunco-el-salvador/">Sunset in El Tunco, El Salvador</a></figcaption>
+        <a href="https://tjm.art/paintings/sunset-in-el-tunco-el-salvador/"><img src="/display/beach-walk-eb8da794ce-702.webp" srcset="/display/beach-walk-eb8da794ce-160.webp 160w, /display/beach-walk-eb8da794ce-702.webp 702w" sizes="(max-width: 700px) 46vw, 340px" width="702" height="242" alt="Sunset in El Tunco, El Salvador by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/sunset-in-el-tunco-el-salvador/">Sunset in El Tunco, El Salvador</a></figcaption>
       </figure>
     </div>
     <h2>Made by hand</h2>
@@ -148,20 +148,20 @@ export const post = {
     <p>If you've stood on that beach, you probably already know.</p>
     <div class="painting-row quad">
       <figure class="photo">
-        <a href="https://tjm.art/products/painting-insect-garden/"><img src="/display/insect-garden-db278aa68b-578.webp" srcset="/display/insect-garden-db278aa68b-160.webp 160w, /display/insect-garden-db278aa68b-578.webp 578w" sizes="(max-width: 700px) 46vw, 200px" width="578" height="298" alt="El Salvador: Past - Chase Toole Collab by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/painting-insect-garden/">El Salvador: Past</a></figcaption>
+        <a href="https://tjm.art/paintings/painting-insect-garden/"><img src="/display/insect-garden-db278aa68b-578.webp" srcset="/display/insect-garden-db278aa68b-160.webp 160w, /display/insect-garden-db278aa68b-578.webp 578w" sizes="(max-width: 700px) 46vw, 200px" width="578" height="298" alt="El Salvador: Past - Chase Toole Collab by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/painting-insect-garden/">El Salvador: Past</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/painting-emergence/"><img src="/display/emergence-d2e9acf66b-434.webp" srcset="/display/emergence-d2e9acf66b-160.webp 160w, /display/emergence-d2e9acf66b-434.webp 434w" sizes="(max-width: 700px) 46vw, 200px" width="434" height="360" alt="El Salvador: Present - Chase Toole Collab by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/painting-emergence/">El Salvador: Present</a></figcaption>
+        <a href="https://tjm.art/paintings/painting-emergence/"><img src="/display/emergence-d2e9acf66b-434.webp" srcset="/display/emergence-d2e9acf66b-160.webp 160w, /display/emergence-d2e9acf66b-434.webp 434w" sizes="(max-width: 700px) 46vw, 200px" width="434" height="360" alt="El Salvador: Present - Chase Toole Collab by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/painting-emergence/">El Salvador: Present</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/painting-twin-dragons/"><img src="/display/twin-dragons-8c20e1289c-578.webp" srcset="/display/twin-dragons-8c20e1289c-160.webp 160w, /display/twin-dragons-8c20e1289c-578.webp 578w" sizes="(max-width: 700px) 46vw, 200px" width="578" height="298" alt="El Salvador: Future - Chase Toole Collab by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/painting-twin-dragons/">El Salvador: Future</a></figcaption>
+        <a href="https://tjm.art/paintings/painting-twin-dragons/"><img src="/display/twin-dragons-8c20e1289c-578.webp" srcset="/display/twin-dragons-8c20e1289c-160.webp 160w, /display/twin-dragons-8c20e1289c-578.webp 578w" sizes="(max-width: 700px) 46vw, 200px" width="578" height="298" alt="El Salvador: Future - Chase Toole Collab by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/painting-twin-dragons/">El Salvador: Future</a></figcaption>
       </figure>
       <figure class="photo">
-        <a href="https://tjm.art/products/painting-portrait-in-green/"><img src="/display/portrait-in-green-f8263a9d41-808.webp" sizes="(max-width: 700px) 46vw, 200px" width="808" height="970" alt="Chase Toole by TJ Murphy" loading="lazy" decoding="async"></a>
-        <figcaption><a href="https://tjm.art/products/painting-portrait-in-green/">Chase Toole</a></figcaption>
+        <a href="https://tjm.art/paintings/painting-portrait-in-green/"><img src="/display/portrait-in-green-f8263a9d41-808.webp" sizes="(max-width: 700px) 46vw, 200px" width="808" height="970" alt="Chase Toole by TJ Murphy" loading="lazy" decoding="async"></a>
+        <figcaption><a href="https://tjm.art/paintings/painting-portrait-in-green/">Chase Toole</a></figcaption>
       </figure>
     </div>
     <p>The <a href="https://tjm.art/exhibitions/el-salvador/">Adopting Bitcoin El Salvador</a> exhibition page has more. Most of these are also in my book, Watercolor Landscapes. <a href="https://tjm.art/play/">Take me to the 3D gallery</a>.</p>

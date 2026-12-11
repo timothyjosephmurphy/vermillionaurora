@@ -102,7 +102,7 @@ test('owner moderation: auth, approve with edits, public list and photos, unpubl
   assert.equal((await owner(env,{action:'approve',id,paintingSlug:'not-a-painting'})).status,400);
   const ok=await owner(env,{action:'approve',id,name:'Jane',lat:'47.2455',lng:'-122.4383',city:'Tacoma, WA',map:true});assert.equal(ok.status,200);
   const [pub]=await approved(env);
-  assert.deepEqual(pub,{id,name:'Jane',city:'Tacoma, WA',painting:'Emergence',paintingHref:'/products/painting-emergence/',quote:'It makes our kitchen glow.',photos:[`/testimonials/api/photo/${id}/0`],video:null,pin:[47.25,-122.44],approvedAt:new Date(now).toISOString()});
+  assert.deepEqual(pub,{id,name:'Jane',city:'Tacoma, WA',painting:'Emergence',paintingHref:'/paintings/painting-emergence/',quote:'It makes our kitchen glow.',photos:[`/testimonials/api/photo/${id}/0`],video:null,pin:[47.25,-122.44],approvedAt:new Date(now).toISOString()});
   assert.equal(JSON.stringify(await approved(env)).includes('jane@example.com'),false);
   const photo=await testimonialsApi(new Request('https://tjm.art'+pub.photos[0]),env);assert.equal(photo.status,200);assert.equal(photo.headers.get('Content-Type'),'image/jpeg');
   assert.deepEqual(jpegExifTags(new Uint8Array(await photo.arrayBuffer())),[[0x0112]]);

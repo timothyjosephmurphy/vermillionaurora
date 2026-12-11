@@ -74,18 +74,18 @@ test('a feed card opens the story when the note has one, and never a Nostr note'
   }), '/blog/walk-my-paintings-3d-gallery/');
   assert.equal(journalCardHref({
     title: 'Syrenka',
-    productUrl: '/products/warszawska-syrenka/',
+    productUrl: '/paintings/warszawska-syrenka/',
     noteUrl: 'https://njump.me/note1abc',
     text: 'Visit tjm.art.',
-  }), '/products/warszawska-syrenka/');
+  }), '/paintings/warszawska-syrenka/');
   assert.equal(journalCardHref({
     title: 'Poster',
     productUrl: '/products/something/',
     text: 'Poster https://img.tjm.art/blog/live-looping-guitar/live-looping-guitar-poster.jpg',
   }), '/products/something/');
   assert.equal(journalCardHref({
-    productUrl: 'https://tjm.art/products/warszawska-syrenka/?ref=nostr',
-  }), '/products/warszawska-syrenka/?ref=nostr');
+    productUrl: 'https://tjm.art/paintings/warszawska-syrenka/?ref=nostr',
+  }), '/paintings/warszawska-syrenka/?ref=nostr');
   assert.equal(journalCardHref({
     productUrl: 'https://njump.me/note1abc',
     noteUrl: 'https://njump.me/note1abc',
@@ -117,7 +117,7 @@ test('a blog URL in the note, a /blog/ link, or a matching campaign slug each dr
     id: 'launch-warszawska-syrenka-2026-10-03',
     title: 'Warszawska Syrenka',
     text: 'Visit tjm.art.',
-    productUrl: '/products/warszawska-syrenka/',
+    productUrl: '/paintings/warszawska-syrenka/',
     publishedAt: '2026-10-03T23:00:00-07:00',
   };
   const cases = [

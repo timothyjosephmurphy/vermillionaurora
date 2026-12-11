@@ -24,7 +24,7 @@ test('every main-gallery TJ print appears once at its largest ready black-frame 
       assert(art.sources.length&&art.sources.every(s=>!/print-masters/.test(s.src)),art.id);
       assert(art.sources.at(-1).width<art.sourceWidth,art.id);
     }else{assert.equal(art.sources.at(-1).src,art.fullSrc);assert.equal(art.sources.at(-1).width,art.sourceWidth);}
-    assert.match(art.href,/^\/products\/[a-z0-9-]+\/$/);
+    assert.match(art.href,/^\/paintings\/[a-z0-9-]+\/$/);
   }
 });
 test('physical rectangles never overlap, preserve the gap, and define all four corners',()=>{

@@ -89,7 +89,7 @@ function descriptionText(product, mode) {
     ...(product.story || []),
     `Original artwork by ${MARKET_ARTIST}. ${specs}.`,
     shipLine,
-    `More photos and details: ${MARKET_SITE}/products/${product.slug}/`
+    `More photos and details: ${MARKET_SITE}/paintings/${product.slug}/`
   ].filter(Boolean).join('\n\n');
 }
 

@@ -131,7 +131,7 @@ test('email reply is stored pending, strips GPS, resizes, and stays off the publ
   const [pub] = (await (await testimonialsApi(new Request('https://tjm.art/testimonials/api/approved'), env, null, now)).json()).testimonials;
   assert.equal(pub.name, 'Jane');
   assert.equal(pub.painting, 'Honeybadger and Cub with Genesis Block');
-  assert.equal(pub.paintingHref, '/products/honeybadger-and-cub-with-genesis-block/');
+  assert.equal(pub.paintingHref, '/paintings/honeybadger-and-cub-with-genesis-block/');
   assert.equal(pub.quote, 'The light in our kitchen is different now.');
   assert.equal(pub.photos.length, 1);
   assert.equal(JSON.stringify(pub).includes('jane@example.com'), false);

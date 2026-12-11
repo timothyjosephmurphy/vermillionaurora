@@ -32,7 +32,7 @@ try{
     return route.fulfill({body:fs.readFileSync(file),contentType:({'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.jpg':'image/jpeg','.jpeg':'image/jpeg'})[path.extname(file)]||'application/octet-stream'});
   });
   for(const width of [1400,390]){
-    await page.setViewportSize({width,height:1000});await page.goto(origin+'/products/painting-portrait-in-green/');
+    await page.setViewportSize({width,height:1000});await page.goto(origin+'/paintings/painting-portrait-in-green/');
     const selector=page.locator('[data-print-options]');
     const trigger=page.getByRole('button',{name:'Buy a print',exact:true}),dialog=page.locator('[data-print-dialog]');
     assert(await dialog.isHidden(),'Print options are hidden until requested');
@@ -76,11 +76,11 @@ try{
   await page.locator('[data-print-finish]').selectOption('frame-black');
   await page.locator('input[value$="-small"]').check();
   await Promise.all([page.waitForURL(origin+'/cart/'),page.locator('[data-print-add]').click()]);
-  await page.goto(origin+'/products/painting-portrait-in-green/#print-options');
+  await page.goto(origin+'/paintings/painting-portrait-in-green/#print-options');
   await page.locator('[data-print-finish]').selectOption('frame-natural');
   await page.locator('input[value$="-medium"]').check();
   await Promise.all([page.waitForURL(origin+'/cart/'),page.locator('[data-print-add]').click()]);
-  await page.goto(origin+'/products/painting-portrait-in-gold/');
+  await page.goto(origin+'/paintings/painting-portrait-in-gold/');
   await page.getByRole('button',{name:'Buy a print',exact:true}).click();
   await page.locator('[data-print-finish]').selectOption('frame-white');
   await Promise.all([page.waitForURL(origin+'/cart/'),page.locator('[data-print-add]').click()]);
@@ -94,10 +94,10 @@ try{
   await page.locator('[data-cart-quote]').click();await page.getByRole('button',{name:'Shipping & tax calculated'}).waitFor();await page.locator('[data-cart-payments]').waitFor({state:'visible'});
   assert.deepEqual(quotes[0].items,cart);assert.equal(quotes[0].catalogVersion,'framed-test-'+printVersion);
   assert.match(await page.locator('[data-cart-total]').textContent(),/183.58/);
-  unavailable=true;await page.goto(origin+'/products/painting-portrait-in-green/');await page.getByRole('button',{name:'Buy a print',exact:true}).click();await page.locator('[data-print-finish]').selectOption('frame-black');
+  unavailable=true;await page.goto(origin+'/paintings/painting-portrait-in-green/');await page.getByRole('button',{name:'Buy a print',exact:true}).click();await page.locator('[data-print-finish]').selectOption('frame-black');
   assert(await page.locator('[data-print-add]').isDisabled());
-  unavailable=false;stale=true;await page.goto(origin+'/products/painting-portrait-in-green/');await page.getByRole('button',{name:'Buy a print',exact:true}).click();await page.locator('[data-print-finish]').selectOption('frame-black');
+  unavailable=false;stale=true;await page.goto(origin+'/paintings/painting-portrait-in-green/');await page.getByRole('button',{name:'Buy a print',exact:true}).click();await page.locator('[data-print-finish]').selectOption('frame-black');
   assert(await page.locator('[data-print-add]').isDisabled(),'An old backend must not sell a different print layout than the page preview');
-  await page.goto(origin+'/products/sunset-in-el-tunco-el-salvador/');assert.equal(await page.locator('[data-print-options]').count(),0);assert.match(await page.locator('.product-print-availability').textContent(),/not yet available/);
+  await page.goto(origin+'/paintings/sunset-in-el-tunco-el-salvador/');assert.equal(await page.locator('[data-print-options]').count(),0);assert.match(await page.locator('.product-print-availability').textContent(),/not yet available/);
   assert.deepEqual(errors,[]);console.log('PASS: product-page sizes, frame prices, mobile layout, multiple finish selections, cart details and exact quote IDs; no payments or print orders.');
 }finally{await browser.close();}

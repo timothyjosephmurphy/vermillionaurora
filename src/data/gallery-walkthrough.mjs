@@ -35,7 +35,7 @@ const murals=[
 // exhibition. Only related works may share a column; everything else hangs in a single line, ordered by subject.
 const seriesKey=i=>{
   if(i.exhibition)return 'exhibition:'+i.exhibition;
-  const set=/\/products\/(older-work-.+)-original-\d+\//.exec(i.href||'');if(set)return 'set:'+set[1];
+  const set=/\/paintings\/(older-work-.+)-original-\d+\//.exec(i.href||'');if(set)return 'set:'+set[1];
   const t=String(i.title).replace(/^TJ\s+/,'').replace(/:.*$/,'').replace(/\s*(—\s*study\s*)?(#\s*\d+|\((?:L|R)\)|\d+)\s*$/i,'').trim();
   return /^Painting$|^Untitled/i.test(t)?null:'title:'+t.toLowerCase();
 };
@@ -61,7 +61,7 @@ export const walkthroughRooms=[
   {id:'travels',ring:'N',kind:'gallery',title:'Travels & the Pacific Northwest',galleries:['Travels','Pacific Northwest','Friends Club mural (Lillooet)','Exhibitions: Cape Town, El Salvador, Warsaw'],
     items:[murals[1],murals[2],...arrange([...works(/^(Travels|Pacific Northwest)/),...exhibition('cape-town'),...exhibition('el-salvador'),...exhibition('bitcoin-film-festival-warsaw')])]}
 ];
-for(const r of walkthroughRooms)r.items=r.items.filter(i=>i.kind==='mural'||i.kind==='plaque'||(i.kind==='painting'&&/^\/products\/[^/]+\/$/.test(i.href||'')));
+for(const r of walkthroughRooms)r.items=r.items.filter(i=>i.kind==='mural'||i.kind==='plaque'||(i.kind==='painting'&&/^\/paintings\/[^/]+\/$/.test(i.href||'')));
 // Each room's thumbnail atlas (scripts/build-walkthrough-atlases.mjs): one request fills a room's walls at once; the
 // renderer then upgrades nearby works to ≤960 px previews (never the print masters).
 export const walkthroughAtlases=Object.fromEntries(Object.entries(atlases).map(([id,a])=>[id,{src:remote(a.src),fallback:a.src,width:a.width,height:a.height}]));

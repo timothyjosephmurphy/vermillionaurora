@@ -45,7 +45,7 @@ const fill=async()=>{for(const [name,value] of Object.entries({email:'buyer@exam
 const quote=async()=>{await page.goto(origin+'/cart/');await page.locator('.cart-line').first().waitFor();await fill();await page.getByRole('button',{name:'Calculate shipping & tax'}).click();await page.getByRole('button',{name:'Shipping & tax calculated'}).waitFor();await page.getByRole('button',{name:'Pay with credit card'}).waitFor();};
 const starts=()=>calls.filter(c=>c.action==='start');
 try{
- await page.goto(`${origin}/products/${id}/`);await page.getByRole('button',{name:'Add to cart',exact:true}).click();await page.getByRole('button',{name:'Added to cart',exact:true}).waitFor();
+ await page.goto(`${origin}/paintings/${id}/`);await page.getByRole('button',{name:'Add to cart',exact:true}).click();await page.getByRole('button',{name:'Added to cart',exact:true}).waitFor();
  // Before a quote there is no wallet: the sheet must show the server's shipping and tax.
  await page.goto(origin+'/cart/');await page.locator('.cart-line').first().waitFor();assert(await page.locator('[data-cart-wallets]').isHidden());
  // Chromium-like: Google Pay only.

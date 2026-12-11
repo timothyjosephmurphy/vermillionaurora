@@ -5,6 +5,7 @@
 // Patched pages are edge-cached under a key containing the D1 revision, so an edit shows on the next request.
 // Fallback: if D1 is missing, empty or errors, the built page is served unchanged.
 import { readLive } from '../cloudflare/catalog-d1.mjs';
+import { catalogSlugForPath } from './painting-urls.mjs';
 const IMAGE_ORIGIN = 'https://img.tjm.art';
 let snapCache = null;
 export async function snapshot(env) {
@@ -125,7 +126,7 @@ const statusText = { available: 'Available', sold: 'Sold', 'not-for-sale': 'Not 
 function addedCard(p, live) {
   const img = displaySet(live, p.id), status = live.status.get(p.id)?.status || 'available';
   const price = p.price_amount ? money(p.price_amount) : '';
-  return `<li class="painting-list-row card-tile" data-product-id="${esc(p.id)}" data-availability="${esc(statusText[status] || status)}"${p.price_amount ? ` data-price="${esc(p.price_amount)}"` : ''} data-caption="${esc(p.title)}${price ? ` · ${price}` : ''}"><a href="/products/${esc(p.slug)}/" class="gallery-product-image" aria-label="View ${esc(p.title)}" tabindex="-1">${img ? `<img src="${img.src}" srcset="${img.srcset}" sizes="64px" alt="${esc(p.title)} by ${esc(p.artist || 'TJ Murphy')}" loading="lazy" decoding="async">` : ''}</a><h3><a href="/products/${esc(p.slug)}/" class="product-title-link">${esc(p.title)}</a></h3>${p.width ? `<p class="painting-list-dimensions">${esc(dimsLabel(p.width, p.height, p.unit))} (W × H)</p>` : ''}<div class="painting-list-commerce"><p class="painting-list-price">${esc(price || statusText[status] || '')}</p></div></li>`;
+  return `<li class="painting-list-row card-tile" data-product-id="${esc(p.id)}" data-availability="${esc(statusText[status] || status)}"${p.price_amount ? ` data-price="${esc(p.price_amount)}"` : ''} data-caption="${esc(p.title)}${price ? ` · ${price}` : ''}"><a href="/paintings/${esc(p.slug)}/" class="gallery-product-image" aria-label="View ${esc(p.title)}" tabindex="-1">${img ? `<img src="${img.src}" srcset="${img.srcset}" sizes="64px" alt="${esc(p.title)} by ${esc(p.artist || 'TJ Murphy')}" loading="lazy" decoding="async">` : ''}</a><h3><a href="/paintings/${esc(p.slug)}/" class="product-title-link">${esc(p.title)}</a></h3>${p.width ? `<p class="painting-list-dimensions">${esc(dimsLabel(p.width, p.height, p.unit))} (W × H)</p>` : ''}<div class="painting-list-commerce"><p class="painting-list-price">${esc(price || statusText[status] || '')}</p></div></li>`;
 }
 export function addCards(html, diff, live) {
   if (!diff.added.length) return html;
@@ -139,7 +140,7 @@ export async function renderAdded(env, p, live) {
   let res = await env.ASSETS.fetch(new Request('https://tjm.art/catalog-shell/product/'));
   if (!res.ok) res = await env.ASSETS.fetch(new Request('https://tjm.art/about/'));
   const shell = await res.text();
-  const img = displaySet(live, p.id), status = live.status.get(p.id)?.status || 'available', url = `https://tjm.art/products/${p.slug}/`;
+  const img = displaySet(live, p.id), status = live.status.get(p.id)?.status || 'available', url = `https://tjm.art/paintings/${p.slug}/`;
   const desc = p.description || `${p.title} by ${p.artist || 'TJ Murphy'}.`;
   const ld = { '@context': 'https://schema.org', '@type': 'VisualArtwork', name: p.title, url, creator: { '@type': 'Person', name: p.artist || 'TJ Murphy' }, description: desc,
     ...(img ? { image: img.full } : {}), ...(p.medium ? { artMedium: p.medium } : {}), ...(p.year ? { dateCreated: String(p.year) } : {}),
@@ -171,7 +172,7 @@ export function patchProductsJson(data, live) {
 }
 export const BROWSER_HTML = 'public, max-age=0, must-revalidate';
 export function browserCopy(hit) { const h = new Headers(hit.headers); h.set('Cache-Control', BROWSER_HTML); h.delete('Age'); return new Response(hit.body, { status: hit.status, headers: h }); }
-export const CATALOG_PATHS = path => path === '/' || path === '/catalog/products.json' || /^\/(?:products|gallery)(?:\/|$)/.test(path);
+export const CATALOG_PATHS = path => path === '/' || path === '/catalog/products.json' || /^\/(?:products|paintings|gallery)(?:\/|$)/.test(path);
 export async function catalogResponse(request, env, ctx) {
   const url = new URL(request.url);
   if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request);
@@ -179,7 +180,8 @@ export async function catalogResponse(request, env, ctx) {
   if (!live) return env.ASSETS.fetch(request);
   let snap; try { snap = await snapshot(env); } catch { return env.ASSETS.fetch(request); }
   const diff = diffCatalog(live, snap);
-  const slug = url.pathname.match(/^\/products\/([^/]+)\/?$/)?.[1];
+  const pathSlug = url.pathname.match(/^\/(?:products|paintings)\/([^/]+)\/?$/)?.[1];
+  const slug = pathSlug ? (catalogSlugForPath(pathSlug) || pathSlug) : pathSlug;
   const addedHere = slug && diff.added.find(p => p.slug === slug);
   const touches = addedHere || url.pathname === '/catalog/products.json' || diff.added.length || (slug ? diff.changes.has(snap.bySlug.get(slug)?.id) : diff.changes.size);
   if (!touches) return env.ASSETS.fetch(request);
@@ -190,7 +192,7 @@ export async function catalogResponse(request, env, ctx) {
   if (hit) return browserCopy(hit);
   let body, type = 'text/html; charset=utf-8', base;
   if (addedHere) {
-    if (url.pathname !== `/products/${slug}/`) return Response.redirect(`https://tjm.art/products/${slug}/`, 301);
+    if (url.pathname !== `/paintings/${slug}/`) return Response.redirect(`https://tjm.art/paintings/${slug}/${url.search}`, 301);
     body = await renderAdded(env, addedHere, live);
   } else {
     base = await env.ASSETS.fetch(request);

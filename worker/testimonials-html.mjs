@@ -13,7 +13,7 @@ const ID = /^t-\d{8}-[0-9a-f]{12}$/;
 const PHOTO = /^\/testimonials\/api\/photo\/t-\d{8}-[0-9a-f]{12}\/[0-3]$/;
 const VIDEO = /^\/testimonials\/api\/video\/t-\d{8}-[0-9a-f]{12}$/;
 const POSTER = /^\/testimonials\/api\/video\/t-\d{8}-[0-9a-f]{12}\/poster$/;
-const HREF = /^\/products\/[a-z0-9-]{1,150}\/$/;
+const HREF = /^\/(?:products|paintings)\/[a-z0-9-]{1,150}\/$/;
 const VTYPE = /^video\/(?:mp4|webm)$/;
 
 const plain = (v, n) => typeof v === 'string' ? v.replace(/\0/g, '').replace(/\r\n?/g, '\n').trim().slice(0, n) : '';

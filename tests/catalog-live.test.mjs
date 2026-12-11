@@ -30,7 +30,7 @@ test('price, title and print edits patch only that painting, everywhere it appea
   const t = rows(t => { const p = t.paintings.find(p => p.id === 'el-zonte-at-sunrise'); p.price_amount = '1100.00'; p.title = 'Sunrise Test';
     t.editions.find(e => e.id === 'print-el-zonte-at-sunrise-full').amount = '130.00'; t.editions.find(e => e.id === 'print-el-zonte-at-sunrise-medium').enabled = 0; t.images.find(i => i.product_id === 'el-zonte-at-sunrise').rev = 7; return t; });
   const L = live(t), d = diffCatalog(L, snap);
-  const page = patchHtml(fs.readFileSync('dist/products/el-zonte-at-sunrise/index.html', 'utf8'), 'el-zonte-at-sunrise', d, snap, L);
+  const page = patchHtml(fs.readFileSync('dist/paintings/el-zonte-at-sunrise/index.html', 'utf8'), 'el-zonte-at-sunrise', d, snap, L);
   assert.ok(page.includes('<h1') && page.includes('Sunrise Test') && !page.includes('Sunrise from Punta El Zonte Hostel'));
   assert.ok(page.includes('$1,100') && page.includes('"price":"1100.00"') && !page.includes('$1,000'));
   assert.ok(page.includes('<b>$130.00</b>') && !page.includes('value="print-el-zonte-at-sunrise-medium"'));
@@ -48,7 +48,7 @@ test('price, title and print edits patch only that painting, everywhere it appea
 test('an unavailable or sold original updates the product page details line; prints stay', () => {
   for (const [status, text] of [['unavailable', 'Not currently available'], ['sold', 'Sold']]) {
     const t = rows(t => { const r = t.status.find(s => s.product_id === 'strawberry-point-11'); if (r) r.status = status; else t.status.push({ product_id: 'strawberry-point-11', status }); return t; });
-    const L = live(t), d = diffCatalog(L, snap), src = fs.readFileSync('dist/products/strawberry-point-11/index.html', 'utf8');
+    const L = live(t), d = diffCatalog(L, snap), src = fs.readFileSync('dist/paintings/strawberry-point-11/index.html', 'utf8');
     assert.ok(src.includes('<dt>Original</dt><dd>Available · $200</dd>'));
     const page = patchHtml(src, 'strawberry-point-11', d, snap, L);
     assert.ok(page.includes(`<dt>Original</dt><dd>${text}</dd>`) && !page.includes('<dd>Available · $200</dd>'));

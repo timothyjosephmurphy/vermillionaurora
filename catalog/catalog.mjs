@@ -3,12 +3,12 @@ import { resolve } from 'node:path';
 import productData from './all-products.mjs';
 import collectionData from './collections.json' with {type:'json'};
 import { createHash } from 'node:crypto';
+export { isPainting, ownPath, publicSlug, urlFor } from './urls.mjs';
 
 export const products = productData;
 export const collections = collectionData;
 export const byId = Object.fromEntries(products.map(p => [p.id, p]));
 export const catalogVersion = createHash('sha256').update(JSON.stringify({products, collections})).digest('hex').slice(0, 20);
-export const urlFor = p => `/products/${p.slug}/`;
 export const statusLabel = p => ({available:'Available', sold:'Sold', 'not-for-sale':'Not for sale', inquiry:'Available by inquiry', unavailable:'Not currently available', retired:'Unavailable'})[p.listing?.status] || '';
 // Visible price text omits the currency (all prices are USD); pass true where the code must be shown.
 export const priceLabel = (p, currency=false) => p.listing?.price ? `${p.listing.price.from ? 'From ' : ''}$${Number(p.listing.price.amount).toLocaleString('en-US', {maximumFractionDigits:2})}${currency ? ` ${p.listing.price.currency}` : ''}` : '';

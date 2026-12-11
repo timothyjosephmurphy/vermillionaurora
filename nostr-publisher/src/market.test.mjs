@@ -110,7 +110,7 @@ test('mapper: one original carries both Shopstr and Plebeian tags', () => {
   ]);
   assert.match(listing.content, /\$39\.00 within the United States, \$92\.00 worldwide on Plebeian Market/);
   assert.ok(tag(listing, 't').some((t) => t[1] === 'shopstr') && tag(listing, 't').some((t) => t[1] === 'warsaw'));
-  assert.match(listing.content, /tjm\.art\/products\/warszawska-syrenka\//);
+  assert.match(listing.content, /tjm\.art\/paintings\/warszawska-syrenka\//);
   assert.doesNotMatch(JSON.stringify(listing), /nsec|secret/i);
 });
 

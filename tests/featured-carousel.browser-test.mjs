@@ -42,9 +42,9 @@ try {
     assert.equal(s.card, 1, `${name}: hero carousel card`);
     assert.equal(s.sp.length, 15, `${name}: all Strawberry Point paintings`);
     assert(s.sp.every(id => id.startsWith('strawberry-point-')), `${name}: only Strawberry Point paintings`);
-    assert(/^\/products\/strawberry-point-\d+\/$/.test(new URL(s.cardHref, origin).pathname), `${name}: card links to its painting`);
+    assert(/^\/paintings\/strawberry-point-\d+\/$/.test(new URL(s.cardHref, origin).pathname), `${name}: card links to its painting`);
     assert.equal(s.mediaHrefs.length, 2, `${name}: both featured slides are links`);
-    assert(s.mediaHrefs.every(href => /^\/products\/strawberry-point-\d+\/$/.test(new URL(href, origin).pathname)), `${name}: every featured slide has a painting href`);
+    assert(s.mediaHrefs.every(href => /^\/paintings\/strawberry-point-\d+\/$/.test(new URL(href, origin).pathname)), `${name}: every featured slide has a painting href`);
     assert(s.sized.every(([w, h]) => Number(w) > 0 && Number(h) > 0), `${name}: featured paintings declare width and height`);
     assert(!s.overlap, `${name}: card clear of headline/CTA`);
     assert(s.slides >= 2, `${name}: wide paintings queued`);
