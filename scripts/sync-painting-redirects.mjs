@@ -1,6 +1,8 @@
 // Keep static/_redirects in sync with painting pages.
 // Hand-written rules stay first (renames, books, commissions). Their painting targets
 // are rewritten to /paintings/<slug>. Every other painting then 301s from /products/<slug>.
+// Cloudflare counts the first splat or placeholder, and every rule after it, as dynamic,
+// and allows only 100 of those. Static rules are written before that first dynamic rule.
 import { readFileSync, writeFileSync } from 'node:fs';
 import products from '../catalog/all-products.mjs';
 import { paintingUrlMap, publicSlug } from '../catalog/urls.mjs';
@@ -32,7 +34,29 @@ for (const product of products.filter(item => item.type === 'painting').sort((a,
   for (const from of froms) if (!covered.has(from)) generated.push(`${from} ${dest} 301`);
 }
 generated.push(end);
-const next = `${hand.join('\n')}\n${generated.join('\n')}\n`;
+const sourceOf = line => line && !line.startsWith('#') ? line.trim().split(/\s+/)[0] : '';
+const chunks = [];
+let pending = [];
+for (const line of hand) {
+  pending.push(line);
+  if (sourceOf(line)) { chunks.push(pending); pending = []; }
+}
+if (pending.length) chunks.push(pending);
+const staticChunks = [];
+const dynamicChunks = [];
+for (const chunk of chunks) {
+  const source = chunk.map(sourceOf).find(Boolean) || '';
+  (/[:*]/.test(source) ? dynamicChunks : staticChunks).push(chunk);
+}
+const body = [...staticChunks.flat(), ...generated, ...dynamicChunks.flat()];
+const rules = body.filter(sourceOf);
+const firstDynamic = rules.findIndex(line => /[:*]/.test(sourceOf(line)));
+const dynamicCount = firstDynamic === -1 ? 0 : rules.length - firstDynamic;
+if (dynamicCount > 100 || rules.length - dynamicCount > 2000) {
+  console.error(`static/_redirects has ${rules.length - dynamicCount} static and ${dynamicCount} dynamic rules. Cloudflare allows 2,000 static and 100 dynamic.`);
+  process.exit(1);
+}
+const next = `${body.join('\n')}\n`;
 const mapJson = `${JSON.stringify(paintingUrlMap(), null, 2)}\n`;
 let mapRaw = '';
 try { mapRaw = readFileSync(mapFile, 'utf8'); } catch { mapRaw = ''; }
