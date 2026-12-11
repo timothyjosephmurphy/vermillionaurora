@@ -102,3 +102,19 @@ export function readableRenames() {
     to: urlById.get(product.slug),
   }));
 }
+
+// Committed lookup for the website Worker. It must not import the product catalog.
+export function paintingUrlMap() {
+  const publicBySlug = {};
+  const ownerByPublic = {};
+  for (const [id, pretty] of urlById) {
+    publicBySlug[id] = pretty;
+    ownerByPublic[pretty] = id;
+  }
+  for (const key of redirectKeys) {
+    const pretty = urlById.get(resolveChain(key));
+    if (pretty) publicBySlug[key] = pretty;
+  }
+  const sort = obj => Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));
+  return { publicBySlug: sort(publicBySlug), ownerByPublic: sort(ownerByPublic) };
+}

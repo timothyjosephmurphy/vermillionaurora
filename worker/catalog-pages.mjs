@@ -5,7 +5,7 @@
 // Patched pages are edge-cached under a key containing the D1 revision, so an edit shows on the next request.
 // Fallback: if D1 is missing, empty or errors, the built page is served unchanged.
 import { readLive } from '../cloudflare/catalog-d1.mjs';
-import { catalogSlugForPath } from '../catalog/painting-paths.mjs';
+import { catalogSlugForPath } from './painting-urls.mjs';
 const IMAGE_ORIGIN = 'https://img.tjm.art';
 let snapCache = null;
 export async function snapshot(env) {

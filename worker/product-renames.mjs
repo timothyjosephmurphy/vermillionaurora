@@ -1,4 +1,4 @@
-import { paintingRelocatedPath } from '../catalog/painting-paths.mjs';
+import { paintingRelocatedPath } from './painting-urls.mjs';
 
 export { PRODUCT_RENAMES } from '../catalog/legacy-product-renames.mjs';
 

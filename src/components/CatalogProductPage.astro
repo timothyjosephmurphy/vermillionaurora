@@ -16,6 +16,7 @@ import {printOptions,config,papers} from '../../catalog/prints.mjs';
 import {stickerOffer} from '../../catalog/printful-stickers.mjs';
 import { priceLabel, statusLabel, dimensionLabel } from '../../catalog/catalog.mjs';
 import { productCrumb } from '../data/product-crumb.mjs';
+import { canonicalArtwork } from '../../src/data/canonical-artworks.mjs';
 const {product:source}=Astro.props;
 // Book-gallery artworks whose section is not published (e.g. forewords) link back to their book instead of a missing gallery.
 const publishedSections=new Set(manifest.sections.map(section=>`/book-galleries/${section.id}/`));
@@ -27,7 +28,16 @@ const painting=p.type==='painting';
 const relatedSource=manifest.artworks.find(art=>(art.id===p.id&&art.originalProductId)||art.originalProductId===p.id);
 const relatedProduct=relatedSource?byId[relatedSource.id===p.id?relatedSource.originalProductId:relatedSource.id]:null;
 const relatedPrints=relatedProduct?printOptions(relatedProduct,config,papers).some(option=>option.ready&&!option.testOnly):false;
-const availablePrints=painting?printOptions(p,config,papers).filter(o=>o.ready&&!o.testOnly):[];
+const readyPrints=product=>printOptions(product,config,papers).filter(o=>o.ready&&!o.testOnly);
+// A merged duplicate can be the only record with sellable prints (archived-painting-412 → painting-studio-figure).
+let printProduct=p;
+let availablePrints=painting?readyPrints(p):[];
+if(painting&&availablePrints.length===0){
+  for(const alt of Object.entries(canonicalArtwork).filter(([,to])=>to===p.id).map(([from])=>byId[from]).filter(Boolean).sort((a,b)=>a.id.localeCompare(b.id))){
+    const opts=readyPrints(alt);
+    if(opts.length){availablePrints=opts;printProduct=alt;break;}
+  }
+}
 const sticker=painting?stickerOffer(p.id):null;
 const olderOriginals=p.olderWork&&p.olderWork.members.length>1?p.olderWork.members.filter(m=>m.originalId&&byId[m.originalId]).map(m=>({...m,product:byId[m.originalId],status:byId[m.originalId].listing.status})):[];
 const printFrom=availablePrints.length?Math.min(...availablePrints.map(o=>Number(o.amount))):null;
@@ -140,7 +150,7 @@ const crumb = productCrumb(p);
     </div>
   </article>
   {painting && <RelatedWorks product={p} />}
-  {availablePrints.length>0&&<PrintPurchaseDialog product={p}/>}
+  {availablePrints.length>0&&<PrintPurchaseDialog product={printProduct} title={p.title} quoteSlug={p.slug}/>}
   {sticker&&<StickerPurchaseDialog product={p} offer={sticker}/>}
 </main>}
 <style is:global>.book-quantity{display:inline-flex;align-items:center;gap:8px;margin:0 12px 8px 0;font-size:.95rem}.book-quantity input{width:4.5rem;padding:6px 8px}.book-pay-note,.book-card-price{margin:.35rem 0}.older-originals-list{margin:26px 0}.older-originals-list h2{font:600 1.6rem/1.2 'Cormorant Garamond',serif;margin:0 0 10px}.older-originals-list ul{list-style:none;margin:0;padding:0}.older-originals-list li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3d9ce}.older-original-thumb{display:block;background:#f1ece4;border-radius:3px}.older-original-thumb img{display:block;width:72px;height:72px;object-fit:contain;padding:4px}.older-original-name{color:inherit;font-weight:600}.older-originals-list li p{margin:2px 0 0;font-size:.88rem;color:#665b52}.older-originals-list .older-original-buy{padding:8px 18px;min-height:0}.older-original-view{color:#a34528;font-size:.9rem}</style>

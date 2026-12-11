@@ -3,9 +3,10 @@
 // are rewritten to /paintings/<slug>. Every other painting then 301s from /products/<slug>.
 import { readFileSync, writeFileSync } from 'node:fs';
 import products from '../catalog/all-products.mjs';
-import { publicSlug } from '../catalog/urls.mjs';
+import { paintingUrlMap, publicSlug } from '../catalog/urls.mjs';
 
 const file = new URL('../static/_redirects', import.meta.url);
+const mapFile = new URL('../catalog/painting-url-map.json', import.meta.url);
 const begin = '# BEGIN painting-page-redirects';
 const end = '# END painting-page-redirects';
 const check = process.argv.includes('--check');
@@ -32,15 +33,20 @@ for (const product of products.filter(item => item.type === 'painting').sort((a,
 }
 generated.push(end);
 const next = `${hand.join('\n')}\n${generated.join('\n')}\n`;
+const mapJson = `${JSON.stringify(paintingUrlMap(), null, 2)}\n`;
+let mapRaw = '';
+try { mapRaw = readFileSync(mapFile, 'utf8'); } catch { mapRaw = ''; }
 if (check) {
-  if (next !== raw) {
-    console.error('static/_redirects is out of date. Run: node scripts/sync-painting-redirects.mjs');
+  if (next !== raw || mapJson !== mapRaw) {
+    console.error('static/_redirects or catalog/painting-url-map.json is out of date. Run: node scripts/sync-painting-redirects.mjs');
     process.exit(1);
   }
   console.log(`Painting redirects match (${generated.length - 3} generated rules).`);
-} else if (next !== raw) {
-  writeFileSync(file, next);
-  console.log(`Updated static/_redirects (${generated.length - 3} painting rules).`);
+} else if (next !== raw || mapJson !== mapRaw) {
+  if (mapJson !== mapRaw) writeFileSync(mapFile, mapJson);
+  if (next !== raw) writeFileSync(file, next);
+  const wrote = [next !== raw && 'static/_redirects', mapJson !== mapRaw && 'catalog/painting-url-map.json'].filter(Boolean).join(' and ');
+  console.log(`Updated ${wrote} (${generated.length - 3} painting rules).`);
 } else {
   console.log('static/_redirects already matches painting pages.');
 }

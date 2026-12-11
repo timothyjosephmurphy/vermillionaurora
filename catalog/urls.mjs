@@ -1,6 +1,6 @@
 import { publicSlug } from './painting-paths.mjs';
 
-export { catalogSlugForPath, isOpaqueSlug, isPublicPainting, paintingRelocatedPath, publicSlug, readableRenames, slugifyTitle } from './painting-paths.mjs';
+export { catalogSlugForPath, isOpaqueSlug, isPublicPainting, paintingRelocatedPath, paintingUrlMap, publicSlug, readableRenames, slugifyTitle } from './painting-paths.mjs';
 
 // A painting product page is type "painting": originals, book-gallery paintings
 // (including works sold only through a book), archive and older-work pages.
