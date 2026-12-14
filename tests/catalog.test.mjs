@@ -410,9 +410,12 @@ test('internal catalog notes never reach public product pages (studio-tracker #1
  const bad=/Title not yet recorded|Title and size not yet recorded|\(TJ, [A-Z][a-z]{2} \d{1,2} \d{4}\)|\(position \d+\)|No index visible on the reverse|On file; prints need the painting size/;
  for(const p of products){const file=`${built(p)}`;if(fs.existsSync(file))assert.doesNotMatch(fs.readFileSync(file,'utf8'),bad,p.slug);}
 });
-test('share metadata uses padded img.tjm.art web copies and carries no prices (#119, #98)',()=>{
+test('share metadata uses full-bleed img.tjm.art web copies and carries no prices (#119, #98)',()=>{
  for(const p of products){const file=`${built(p)}`;if(!fs.existsSync(file))continue;const $=load(fs.readFileSync(file,'utf8'));
   for(const sel of ['meta[property="og:image"]','meta[name="twitter:image"]'])assert.match($(sel).attr('content')||'',/^https:\/\/img\.tjm\.art\/social\//,p.slug+' '+sel);
+  assert.match($('meta[property="og:image:width"]').attr('content')||'',/^[1-9]\d+$/,p.slug+' og:image:width');
+  assert.match($('meta[property="og:image:height"]').attr('content')||'',/^[1-9]\d+$/,p.slug+' og:image:height');
+  assert.equal($('meta[name="twitter:card"]').attr('content'),'summary_large_image',p.slug);
   for(const sel of ['meta[property="og:description"]','meta[name="twitter:description"]'])assert.doesNotMatch($(sel).attr('content')||'',/\$\d/,p.slug+' '+sel);
   assert.doesNotMatch($('[data-share-image]').attr('data-share-image')||'',/print-masters/,p.slug);}
 });
