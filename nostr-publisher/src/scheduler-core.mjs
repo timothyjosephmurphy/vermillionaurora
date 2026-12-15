@@ -3,9 +3,11 @@ export function duePosts(posts, nowMs, activatedAtMs, deliveredIds = new Set()) 
     const scheduledMs = Date.parse(post.scheduledAt);
     return Number.isFinite(scheduledMs)
       && scheduledMs <= nowMs
-      && scheduledMs >= activatedAtMs - 5 * 60_000
+      // Backfill entries (X posts TJ asked to catch up on Nostr) keep their original X time,
+      // which is often before the publisher was first activated, so the activation guard skips only campaign entries.
+      && (post.backfill === true || scheduledMs >= activatedAtMs - 5 * 60_000)
       && !deliveredIds.has(post.id);
-  });
+  }).sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
 }
 
 export function eventContent(post) {

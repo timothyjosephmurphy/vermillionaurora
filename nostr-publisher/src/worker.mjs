@@ -5,6 +5,26 @@ import { posts, testPost } from './posts.mjs';
 import { pendingPosts, eventContent, scheduledSeconds } from './scheduler-core.mjs';
 
 const PUBLISHER_NAME = 'Vermillion Aurora';
+// Relays that keep TJ's notes and that Primal reads from. Always included, even if the
+// NOSTR_RELAYS dashboard variable (kept across deploys by keep_vars) lists fewer.
+export const EXTRA_RELAYS = ['wss://relay.primal.net', 'wss://nostr.mom'];
+// A note counts as delivered only once this many relays have said OK (or every relay, if fewer are configured).
+export const MIN_RELAY_ACKS = 2;
+// At most this many notes go out per cron tick, with a pause between them, so a backfill burst is spaced out.
+export const MAX_POSTS_PER_RUN = 3;
+export const SPACING_MS = 4000;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function relayList(configured) {
+  const list = String(configured || '').split(',').map((relay) => relay.trim().replace(/\/+$/, '')).filter(Boolean);
+  return [...new Set([...list, ...EXTRA_RELAYS])];
+}
+
+// Waits for every relay to answer, then reports which ones accepted the event.
+export async function publishAndCount(pool, relays, event) {
+  const results = await Promise.allSettled(pool.publish(relays, event));
+  return results.map((result, index) => (result.status === 'fulfilled' ? relays[index] : null)).filter(Boolean);
+}
 // Website origins allowed to read the public blog feed (tjm.art is primary; the legacy domain 301s to it).
 export const SITE_ORIGINS = ['https://tjm.art', 'https://vermillionaurora.com'];
 export const corsOrigin = (origin) => (SITE_ORIGINS.includes(origin) ? origin : SITE_ORIGINS[0]);
@@ -93,7 +113,7 @@ export class NostrSchedule {
 
     const sent = new Set(await this.state.storage.list({ prefix: 'nostr:sent:' }).then((entries) =>
       [...entries.keys()].map((key) => key.slice('nostr:sent:'.length))));
-    const due = pendingPosts(posts, testPost, now, activatedAt, sent);
+    const due = pendingPosts(posts, testPost, now, activatedAt, sent).slice(0, MAX_POSTS_PER_RUN);
     if (!due.length) return Response.json({ status: 'idle', sent: 0 });
 
     let key;
@@ -103,13 +123,14 @@ export class NostrSchedule {
       await this.state.storage.put(`nostr:attempt:${testPost.id}`, { status: 'invalid-key', attemptedAt: now });
       return Response.json({ status: 'invalid-key' }, { status: 503 });
     }
-    const relays = String(this.env.NOSTR_RELAYS || '').split(',').map((relay) => relay.trim()).filter(Boolean);
+    const relays = relayList(this.env.NOSTR_RELAYS);
     if (!relays.length) throw new Error('No Nostr relays are configured');
 
     const pool = new SimplePool();
     let published = 0;
     try {
-      for (const post of due) {
+      for (const [index, post] of due.entries()) {
+        if (index > 0) await sleep(SPACING_MS);
         const sentKey = `nostr:sent:${post.id}`;
         const leaseKey = `nostr:lease:${post.id}`;
         const acquired = await this.state.storage.transaction(async (txn) => {
@@ -136,9 +157,12 @@ export class NostrSchedule {
             await this.state.storage.put(eventKey, event);
           }
           await this.state.storage.put(`nostr:attempt:${post.id}`, { status: 'sending', attemptedAt: now });
-          const relay = await Promise.any(pool.publish(relays, event).map((result, index) =>
-            result.then(() => relays[index])));
-          await this.state.storage.put(sentKey, { eventId: event.id, acceptedAt: now, relay, publisher: PUBLISHER_NAME });
+          const accepted = await publishAndCount(pool, relays, event);
+          const needed = Math.min(MIN_RELAY_ACKS, relays.length);
+          if (accepted.length < needed) {
+            throw new Error(`only ${accepted.length} of ${relays.length} relays accepted the note (need ${needed})`);
+          }
+          await this.state.storage.put(sentKey, { eventId: event.id, acceptedAt: now, relay: accepted[0], relays: accepted, publisher: PUBLISHER_NAME });
           published += 1;
           console.log(JSON.stringify({ eventId: event.id, postId: post.id, status: 'published' }));
         } catch (error) {
