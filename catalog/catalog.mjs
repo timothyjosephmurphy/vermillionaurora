@@ -62,7 +62,11 @@ export function validateCatalog(items=products, groups=collections) {
     if(price && (!/^\d+\.\d{2}$/.test(price.amount) || Number(price.amount)<=0 || price.currency!=='USD')) fail(p,'positive USD price with two decimal places required');
     if(p.listing?.status==='available' && !price) fail(p,'available artwork needs a price');
     if(p.dimensions && (!['in','cm'].includes(p.dimensions.unit) || !['width','height'].every(k=>Number.isFinite(p.dimensions[k])&&p.dimensions[k]>0))) fail(p,'invalid dimensions');
-    if(p.type==='book') {
+    if(p.type==='book' && p.listing?.status==='inquiry') {
+      // Books not sold through checkout (no print-on-demand files yet): shown with a web PDF and an inquiry link.
+      if(!p.book?.pdfUrl?.startsWith('https://')) fail(p,'book PDF missing');
+      if(p.book.purchaseUrl||p.book.rpi||p.listing.price) fail(p,'inquiry books have no price, purchase link or print files yet');
+    } else if(p.type==='book') {
       const rpi=p.book?.rpi;
       if(!p.book?.pdfUrl?.startsWith('https://')) fail(p,'book PDF missing');
       if(p.book.purchaseUrl) fail(p,'book purchases stay on this site');

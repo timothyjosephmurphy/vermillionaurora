@@ -10,7 +10,7 @@ for(const p of products) {
 }
 const books={};
 for(const p of products) {
-  if(p.type!=='book')continue;
+  if(p.type!=='book'||!p.book.rpi)continue; // books without print files (inquiry only) are not sold through checkout
   const r=p.book.rpi;
   books[p.id]={type:'book',title:p.title,amount:p.listing.price.amount,currency:'USD',sku:r.sku,pageCount:r.pageCount,coverUrl:r.coverUrl,gutsUrl:r.gutsUrl};
 }

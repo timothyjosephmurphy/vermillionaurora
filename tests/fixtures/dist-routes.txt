@@ -713,6 +713,7 @@ print-preview/sunset-in-el-zonte-el-salvador/index.html
 print-preview/warszawska-syrenka/index.html
 print-test/index.html
 privacy/index.html
+products/bounty-of-satoshi/index.html
 products/double-portrait/index.html
 products/reflections-on-time/index.html
 products/single-portrait/index.html
