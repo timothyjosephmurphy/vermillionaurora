@@ -33,7 +33,15 @@ const ROPE = ropeGrades();
 export const GRADE_LISTS = { boulder: BOULDER, rope: ROPE };
 
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-const cache = new WeakMap();
+const SCHEMA_STATEMENTS = CLIMB_SCHEMA.split(';').map(sql => sql.trim()).filter(Boolean);
+
+function readBinding(env, key) {
+  try {
+    return env[key] || null;
+  } catch {
+    return null;
+  }
+}
 
 export class ClimbError extends Error {
   constructor(message, status = 400) {
@@ -217,21 +225,24 @@ export function wrapD1(d1) {
 }
 
 export function openClimbDb(env) {
-  const d1 = env.CLIMB_DB || env.CATALOG_DB;
-  if (!d1) return null;
-  let db = cache.get(d1);
-  if (!db) {
-    db = wrapD1(d1);
-    cache.set(d1, db);
-  }
-  return db;
+  // A missing optional binding can throw when read. Do not use the binding
+  // object as a WeakMap key: that throws on the Workers binding and the
+  // request dies before any SQL runs.
+  const d1 = readBinding(env, 'CLIMB_DB') || readBinding(env, 'CATALOG_DB');
+  if (!d1 || typeof d1.prepare !== 'function') return null;
+  return wrapD1(d1);
 }
 
 export async function ensureClimb(db) {
   if (!db.ready) {
-    db.ready = db.exec(CLIMB_SCHEMA).then(() => db.prepare(
-      'INSERT OR IGNORE INTO climb_crews (id, slug, name, created_at) VALUES (?, ?, ?, ?)',
-    ).bind(DEFAULT_CREW, 'crew', 'The crew', new Date().toISOString()).run()).catch(err => {
+    db.ready = (async () => {
+      // One statement per exec. A single multi-statement script is what the
+      // local driver accepts, and what D1's exec has rejected in production.
+      for (const statement of SCHEMA_STATEMENTS) await db.exec(statement);
+      await db.prepare(
+        'INSERT OR IGNORE INTO climb_crews (id, slug, name, created_at) VALUES (?, ?, ?, ?)',
+      ).bind(DEFAULT_CREW, 'crew', 'The crew', new Date().toISOString()).run();
+    })().catch(err => {
       db.ready = null;
       throw err;
     });

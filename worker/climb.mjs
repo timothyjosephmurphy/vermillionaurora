@@ -221,7 +221,7 @@ export async function climbResponse(request, env) {
     if (err instanceof ClimbError) {
       if (url.pathname.startsWith('/climb/api/')) return json({ error: err.message }, err.status || 400);
     }
-    console.error('climb failed');
+    console.error('climb failed', String(err && err.message || err).slice(0, 300));
     if (url.pathname.startsWith('/climb/api/')) return json({ error: 'The crew list is unavailable right now.' }, 503);
     return html(climbDocument({ origin: publicOrigin(url), unavailable: true }), 503);
   }
