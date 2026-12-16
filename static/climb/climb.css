@@ -1,0 +1,187 @@
+.climb-page { background: var(--bg); }
+.climb-page .header-inner { min-height: 64px; }
+.climb-tabs button { font-size: 0.86rem; }
+@media (max-width: 520px) {
+  .climb-page .brand small { display: none; }
+  .climb-page .brand-mark { width: 40px; height: 46px; }
+}
+.climb-paintings {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.climb {
+  width: min(40rem, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 18px 0 72px;
+}
+.climb h1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+.climb h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.7rem;
+  line-height: 1.15;
+  margin: 22px 0 8px;
+}
+.climb h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 0 0 8px;
+}
+.climb-lede, .climb-note { color: var(--muted); margin: 0 0 16px; }
+.climb-noscript {
+  width: min(40rem, calc(100% - 32px));
+  margin: 0 auto 28px;
+}
+.climb-identity { margin: 0 0 16px; }
+.climb-identity p { margin: 0; }
+.climb-as { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.climb-name-button, .climb-text {
+  background: none;
+  border: 0;
+  color: var(--accent-dark);
+  padding: 8px 0;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.climb-field { display: grid; gap: 6px; margin: 0 0 12px; }
+.climb-field span, .climb legend {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.climb-when { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.climb input, .climb select {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(29, 26, 23, 0.22);
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 12px;
+  font-size: 16px;
+}
+.climb-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.climb-choice legend { flex: 0 0 100%; padding: 0; }
+.climb-choice label {
+  position: relative;
+  flex: 1;
+  min-width: 96px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(29, 26, 23, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.climb-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.climb-choice label.is-on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.climb-choice label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.climb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.climb-chip {
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(29, 26, 23, 0.18);
+  background: rgba(255, 255, 255, 0.7);
+  padding: 8px 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.climb-chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.climb-tabs {
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 8px 0;
+  background: rgba(247, 241, 234, 0.94);
+}
+.climb-tabs button {
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 6px;
+  cursor: pointer;
+}
+.climb-tabs button[aria-selected="true"] {
+  background: #fff;
+  color: var(--ink);
+  border-color: rgba(29, 26, 23, 0.14);
+}
+.climb-card, .climb-hero, .climb-stat, .climb-row {
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.climb-card, .climb-hero { padding: 16px; margin: 0 0 12px; }
+.climb-hero { border-color: rgba(140, 77, 57, 0.35); }
+.climb-time { margin: 0 0 4px; font-size: 1.15rem; font-weight: 600; }
+.climb-kind { color: var(--muted); font-weight: 500; font-size: 0.9rem; }
+.climb-people { margin: 8px 0 14px; }
+.climb-you { margin: 0 0 8px; color: var(--accent-dark); font-weight: 600; }
+.climb-actions, .climb-share { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.climb-actions .button, .climb-share .button, .climb-share a.button { width: 100%; min-height: 48px; text-align: center; }
+.climb-share { margin-top: 10px; }
+.climb-block { width: 100%; margin-top: 4px; }
+.climb-alert, .climb-status {
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+.climb-alert { background: #f8e4dc; color: var(--accent-dark); }
+.climb-status { background: rgba(255, 255, 255, 0.7); }
+.climb-place { margin: 0 0 4px; color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.climb-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin: 0 0 18px; }
+.climb-stat { padding: 14px 12px; min-height: 92px; }
+.climb-stat b {
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.climb-stat span { display: block; margin-top: 8px; color: var(--muted); font-size: 0.78rem; }
+.climb-list { display: grid; gap: 8px; margin: 0 0 18px; }
+.climb-row { padding: 12px 14px; }
+.climb-row p { margin: 0; }
+.climb-meta { color: var(--muted); margin-top: 4px; }
+.climb-board { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.climb-board li { padding: 12px 14px; }
+.climb-board .you { background: rgba(140, 77, 57, 0.1); }
+.climb-rank { color: var(--muted); margin-right: 6px; }
+.climb-tidy { margin-top: 28px; }
+.climb-tidy summary { cursor: pointer; min-height: 44px; color: var(--muted); }
+.climb-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.climb-foot { min-height: 72px; }
+.climb-foot a { color: var(--muted); font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.climb-page :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 420px) {
+  .climb-share, .climb-actions { grid-template-columns: 1fr; }
+}

@@ -5,7 +5,8 @@
 // the testimonials page (approved quotes inlined for crawlers), newsletter signup (own storage plus one
 // at-cost print code, forwarded to the checkout Worker) and the
 // Apple Pay merchant-id file, /play (hex gallery proxy; Quake files that still exist stay on assets),
-// and /blog, /blog/*, /sitemap.xml, and /blog-admin (D1 stories; static story files are passed back to assets).
+// and /blog, /blog/*, /sitemap.xml, and /blog-admin (D1 stories; static story files are passed back to assets),
+// and /climb, /climb/, /climb/p/*, and /climb/api/* (climbing crew; the script and stylesheet stay on assets).
 // Route constants live in worker/routes-config.mjs. scripts/sync-worker-routes.mjs copies them into
 // wrangler.jsonc, and tests/worker-routes.test.mjs fails if that list drifts.
 // /site.webmanifest is not in that list.
@@ -27,11 +28,12 @@ import { playGallery } from './play-gallery.mjs';
 import { withSiteSecurityHeaders, handleCspReport, CSP_REPORT_PATH } from './security-headers.mjs';
 import { isPrintMasterRequest, servePrintMaster, PRINT_MASTER_WORKER_FIRST } from './print-masters.mjs';
 import { blogResponse, isBlogWorkerPath } from './blog-pages.mjs';
+import { climbResponse, isClimbPath } from './climb.mjs';
 import {
   COMMISSION_PATHS, CATALOG_WORKER_FIRST, QUICKBOOKS_PATHS, TESTIMONIALS_API, TESTIMONIALS_PAGE, NEWSLETTER_PATHS,
-  ORIGINALS_API, CART_API, STICKERS_API, SHOP_REDIRECTS, APPLE_PAY_ASSOCIATION_PATH, NOSTR_JSON_PATH, LNURLP_PREFIX, PLAY_WORKER_FIRST, CSP_REPORT_PATHS, BLOG_WORKER_FIRST,
+  ORIGINALS_API, CART_API, STICKERS_API, SHOP_REDIRECTS, APPLE_PAY_ASSOCIATION_PATH, NOSTR_JSON_PATH, LNURLP_PREFIX, PLAY_WORKER_FIRST, CSP_REPORT_PATHS, BLOG_WORKER_FIRST, CLIMB_WORKER_FIRST,
 } from './routes-config.mjs';
-export { TESTIMONIALS_PAGE, TESTIMONIALS_API, PLAY_WORKER_FIRST, COMMISSION_PATHS, CATALOG_WORKER_FIRST, NEWSLETTER_PATHS, ORIGINALS_API, CART_API, STICKERS_API, SHOP_REDIRECTS, APPLE_PAY_ASSOCIATION_PATH, NOSTR_JSON_PATH, LNURLP_PREFIX, PRINT_MASTER_WORKER_FIRST, CSP_REPORT_PATHS, BLOG_WORKER_FIRST };
+export { TESTIMONIALS_PAGE, TESTIMONIALS_API, PLAY_WORKER_FIRST, COMMISSION_PATHS, CATALOG_WORKER_FIRST, NEWSLETTER_PATHS, ORIGINALS_API, CART_API, STICKERS_API, SHOP_REDIRECTS, APPLE_PAY_ASSOCIATION_PATH, NOSTR_JSON_PATH, LNURLP_PREFIX, PRINT_MASTER_WORKER_FIRST, CSP_REPORT_PATHS, BLOG_WORKER_FIRST, CLIMB_WORKER_FIRST };
 // Catalog pages and the catalog admin run the Worker first (see worker/catalog-pages.mjs).
 export const COMMISSION_API = COMMISSION_PATHS[0];
 
@@ -144,6 +146,7 @@ export default {
     if (isPrintMasterRequest(url.pathname)) return servePrintMaster(request, env);
     // Report-only CSP violations (Reporting-Endpoints csp-endpoint and report-uri).
     if (url.pathname === CSP_REPORT_PATH) return handleCspReport(request);
+    if (isClimbPath(url.pathname)) return climbResponse(request, env);
     // /play entry is the hex gallery. Quake files that still exist are served from assets
     // inside playGallery; holo and book covers stay on the R2 redirects.
     if (url.pathname === '/play' || url.pathname.startsWith('/play/')) return withSiteSecurityHeaders(await playGallery(request, env));
