@@ -50,6 +50,11 @@ export const CSP_REPORT_PATHS = ['/csp-report'];
 // /blog/ is covered by /blog/*. Listing both makes Wrangler reject the config.
 export const BLOG_WORKER_FIRST = ['/blog', '/blog/*', '/sitemap.xml', '/blog-admin', '/blog-admin/*'];
 
+// The climbing crew. /climb/app.js and /climb/climb.css stay on the asset layer,
+// so they are not listed here. A broad /climb/* pattern would send those files
+// through the Worker on every phone view.
+export const CLIMB_WORKER_FIRST = ['/climb', '/climb/', '/climb/p/*', '/climb/api/*'];
+
 export const WORKER_FIRST_PATTERNS = [
   ...COMMISSION_PATHS,
   ...QUICKBOOKS_PATHS,
@@ -68,4 +73,5 @@ export const WORKER_FIRST_PATTERNS = [
   ...PRINT_MASTER_WORKER_FIRST,
   ...CSP_REPORT_PATHS,
   ...BLOG_WORKER_FIRST,
+  ...CLIMB_WORKER_FIRST,
 ];
