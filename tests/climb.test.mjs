@@ -35,6 +35,18 @@ function request(url, { method = 'GET', device = TRAVIS, json, headers = {}, sec
   return new Request(url, init);
 }
 
+test('a missing optional binding does not block the catalog database', async () => {
+  const { d1 } = openLocalClimbDb();
+  const env = {
+    get CLIMB_DB() { throw new Error('binding missing'); },
+    CATALOG_DB: d1,
+  };
+  const db = openClimbDb(env);
+  const today = '2026-12-16';
+  const created = await createPlan(db, { name: 'Travis', device: TRAVIS, day: '2026-12-17', time: '18:00', place: 'Vertical World', kind: 'gym' }, today);
+  assert.equal(created.plan.place, 'Vertical World');
+});
+
 test('schema is only climb tables and does not touch catalog or blog', () => {
   assert.match(CLIMB_SCHEMA, /climb_plans/);
   assert.doesNotMatch(CLIMB_SCHEMA, /\bdrop\b|blog_|product|catalog/i);
