@@ -236,9 +236,9 @@ export function openClimbDb(env) {
 export async function ensureClimb(db) {
   if (!db.ready) {
     db.ready = (async () => {
-      // One statement per exec. A single multi-statement script is what the
-      // local driver accepts, and what D1's exec has rejected in production.
-      for (const statement of SCHEMA_STATEMENTS) await db.exec(statement);
+      // D1's exec stops at the first newline, so "CREATE TABLE climb_crews (" is
+      // all it sees and SQLite reports incomplete input. One flat statement each.
+      for (const statement of SCHEMA_STATEMENTS) await db.exec(statement.replace(/\s+/g, ' '));
       await db.prepare(
         'INSERT OR IGNORE INTO climb_crews (id, slug, name, created_at) VALUES (?, ?, ?, ?)',
       ).bind(DEFAULT_CREW, 'crew', 'The crew', new Date().toISOString()).run();

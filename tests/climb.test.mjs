@@ -49,6 +49,9 @@ test('a missing optional binding does not block the catalog database', async () 
 
 test('schema is only climb tables and does not touch catalog or blog', () => {
   assert.match(CLIMB_SCHEMA, /climb_plans/);
+  const flat = CLIMB_SCHEMA.split(';').map(sql => sql.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  assert.equal(flat.some(sql => sql.includes('\n')), false);
+  assert.match(flat[0], /^CREATE TABLE IF NOT EXISTS climb_crews \( id TEXT PRIMARY KEY/);
   assert.doesNotMatch(CLIMB_SCHEMA, /\bdrop\b|blog_|product|catalog/i);
   const { sqlite, db } = memory();
   return db.exec(CLIMB_SCHEMA).then(async () => {
