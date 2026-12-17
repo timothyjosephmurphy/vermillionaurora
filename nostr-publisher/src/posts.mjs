@@ -824,6 +824,15 @@ export const posts = [
     "productUrl": "",
     "text": "Guitar Sketch II. That's me on guitar, with my paintings coming alive between the shots: a flamenco guitarist, Bell Rock in Sedona, a Mayan Warrior, and a sunset over the Twelve Apostles. Watercolor, a little psychedelia, and the music. More of my paintings at tjm.art/paintings/\n\nhttps://img.tjm.art/video/guitar-sketch-ii/guitar-sketch-ii-1080p.mp4",
     "imageUrl": ""
+  },
+  {
+    "id": "backfill-guitar-sketch-iii-2026-12-16",
+    "title": "Guitar Sketch III",
+    "scheduledAt": "2026-12-16T19:20:00-08:00",
+    "backfill": true,
+    "productUrl": "",
+    "text": "Guitar Sketch III. A short improvisation, and my painting Sunrise in El Zonte coming to life on the wall behind me.\n\nhttps://tjm.art/paintings/sunrise-in-el-zonte-large/\n\n₿ preferred\n\nhttps://img.tjm.art/video/guitar-sketch-iii/guitar-sketch-iii-v3-1080p.mp4",
+    "imageUrl": ""
   }
 
 ];
