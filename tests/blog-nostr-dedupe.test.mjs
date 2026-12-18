@@ -108,7 +108,8 @@ test('the indexed 3D gallery story absorbs its Nostr announcement', () => {
   assert.equal(merged.some(entry => entry.post?.id === 'campaign-walk-my-paintings-3d-gallery-2026-11-04'), false);
   assert.equal(merged.some(entry => entry.post?.id === 'campaign-layers-of-sound-live-looping-2026-10-27'), false);
   assert.equal(titles(merged).filter(title => title === 'Layers of Sound: My Live Looping Guitar Setup').length, 1);
-  assert.equal(merged.some(entry => entry.post?.id === 'launch-warszawska-syrenka-2026-10-03'), true);
+  assert.equal(merged.some(entry => entry.post?.id === 'launch-warszawska-syrenka-2026-10-03'), false);
+  assert.equal(merged.some(entry => entry.post?.id === 'campaign-syrenka-commissions-2026-11-05'), true);
 });
 
 test('a blog URL in the note, a /blog/ link, or a matching campaign slug each drop the duplicate', () => {
@@ -149,9 +150,9 @@ test('a blog URL in the note, a /blog/ link, or a matching campaign slug each dr
   ];
   for (const post of cases) {
     const merged = mergeJournalEntries(stories, [{ ...post, title: 'Walk My 206 Paintings in 3D', publishedAt: '2026-11-05T03:25:47.623Z' }, painting]);
-    assert.deepEqual(titles(merged), ['Walk My 206 Paintings in 3D', 'Warszawska Syrenka'], post.id);
+    assert.deepEqual(titles(merged), ['Walk My 206 Paintings in 3D'], post.id);
     assert.equal(merged[0].story.href, '/blog/walk-my-paintings-3d-gallery/');
-    assert.equal(merged[1].post.id, painting.id);
+    assert.equal(merged.length, 1);
   }
 });
 
@@ -179,4 +180,17 @@ test('painting notes, image paths, and unmatched campaign slugs stay on the inde
     'campaign-layers-of-sound-live-looping-2026-10-27',
     'Layers of Sound: My Live Looping Guitar Setup',
   ]);
+});
+
+test('single-painting social cards are left off the blog index, other short notes stay', async () => {
+  const { HIDDEN_PAINTING_CARD_IDS } = await import('../src/pages/blog/journal-feed.mjs');
+  assert.equal(HIDDEN_PAINTING_CARD_IDS.size, 49);
+  const known = new Set(posts.map(post => post.id));
+  for (const id of HIDDEN_PAINTING_CARD_IDS) assert.ok(known.has(id), id);
+  const merged = mergeJournalEntries(indexedStories(), posts);
+  assert.equal(merged.some(entry => HIDDEN_PAINTING_CARD_IDS.has(entry.post?.id)), false);
+  for (const id of ['backfill-guitar-sketch-iii-2026-12-16', 'campaign-syrenka-commissions-2026-11-05', 'campaign-chase-toole-triptych-2026-10-13']) {
+    assert.equal(merged.some(entry => entry.post?.id === id), true, id);
+  }
+  assert.equal(merged.filter(entry => entry.story).length, indexedStories().length);
 });
