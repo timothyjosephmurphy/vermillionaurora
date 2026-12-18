@@ -43,8 +43,8 @@ const structuredData = product.type === 'painting'
         seller:studio}}:{}) }
   : product.type === 'book'
     ? { '@context':'https://schema.org', '@type':'Book', name:product.title, author:{'@type':'Person',name:product.author||'TJ Murphy'}, ...(publicSrc?{image:new URL(publicSrc, Astro.site).href}:{}), description:product.description||product.story?.join(' '),
-        ...(product.book?.rpi?.pageCount?{numberOfPages:product.book.rpi.pageCount}:{}),
-        bookFormat:product.book?.rpi?.sku?.endsWith('-SC')?'Paperback':'Hardcover',
+        ...((product.book?.rpi?.pageCount||product.book?.pageCount)?{numberOfPages:product.book.rpi?.pageCount||product.book.pageCount}:{}),
+        ...(product.book?.rpi?.sku?{bookFormat:product.book.rpi.sku.endsWith('-SC')?'Paperback':'Hardcover'}:{}),
         ...(product.listing?.price?.amount?{offers:{'@type':'Offer',price:product.listing.price.amount,priceCurrency:product.listing.price.currency||'USD',url:canonical,availability:'https://schema.org/InStock',seller:studio}}:{}) } : null;
 ---
 <!doctype html>

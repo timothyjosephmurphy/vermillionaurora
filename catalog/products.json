@@ -5284,6 +5284,40 @@
     }
   },
   {
+    "id": "bounty-of-satoshi",
+    "slug": "bounty-of-satoshi",
+    "type": "book",
+    "title": "The Bounty of Satoshi",
+    "description": "The Bounty of Satoshi: A Cypher Opera. A graphic novella in verse by TJ Murphy, lettered in ink and illustrated in watercolor pastels.",
+    "eyebrow": "Art book · Graphic novella in verse",
+    "artist": "TJ Murphy",
+    "image": {
+      "src": "/products/bounty-of-satoshi/images/cover.jpg",
+      "alt": "The Bounty of Satoshi: A Cypher Opera, by TJ Murphy. Hand-lettered title over a watercolor-pastel painting with columns of hexadecimal code.",
+      "width": 900,
+      "height": 1250
+    },
+    "author": "By TJ Murphy",
+    "listing": {
+      "status": "inquiry"
+    },
+    "story": [
+      "Who is Satoshi Nakamoto? The true story is a mystery. This story is a tribute.",
+      "A graphic novella in verse: twelve sets of four quatrains in alternating rhyming couplets, lettered in ink and illustrated with watercolor pastels.",
+      "What if the character behind the keyboard is two people, engaged in a romance, on a hero’s journey of travail, redemption, achievement, and triumph? What if the treasure they’ve given us is the product of their union?",
+      "The purpose of this work is to inspire a journey of Self-Sovereignty."
+    ],
+    "book": {
+      "pdfUrl": "https://media.vermillionaurora.com/images/Art-book-Bounty-of-Satoshi/Bounty-of-Satoshi-art-book-web.pdf",
+      "pdfSize": "15 MB",
+      "pageCount": 79
+    },
+    "card": {
+      "eyebrow": "Art book · TJ Murphy",
+      "description": "A graphic novella in verse about Satoshi Nakamoto, lettered in ink and illustrated in watercolor pastels."
+    }
+  },
+  {
     "id": "single-portrait",
     "slug": "single-portrait",
     "type": "commission",

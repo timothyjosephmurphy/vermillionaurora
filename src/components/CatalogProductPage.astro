@@ -77,7 +77,13 @@ const crumb = productCrumb(p);
     <img class="book-cover" {...p.image} fetchpriority="high" />
     <div class="book-summary"><p class="eyebrow dark">{p.eyebrow}</p><h1 id="book-title">{p.title}</h1><p class="book-author">{p.author}</p>
       {p.story.map(text=><p class="book-description">{text}</p>)}
-      <div data-cart-product>
+      {p.listing.status==='inquiry' ? <div class="book-inquiry">
+        <div class="book-actions">
+          <a class="button button-solid" href={`mailto:tj@tjm.art?subject=${encodeURIComponent(p.title+' book')}`}>Ask about the book</a>
+          <a class="button button-ghost" href="#read-book">Read the book</a>
+        </div>
+        <p class="book-pay-note">₿ preferred</p>
+      </div> : <div data-cart-product>
         <div class="book-actions">
           <label class="book-quantity">Quantity <input data-cart-qty type="number" min="1" max="10" step="1" value="1" inputmode="numeric" aria-label={`Quantity of ${p.title}`} /></label>
           <button type="button" class="button button-solid" data-cart-buy>Buy now</button>
@@ -90,7 +96,7 @@ const crumb = productCrumb(p);
         <p class="product-pay-line">Pay with Bitcoin / Lightning (BTCPay) or card.</p>
         <p class="book-purchase-note">Printed to order and shipped to you. Shipping and tax are calculated at checkout.</p>
         <p class="cart-product-message" data-cart-added role="status" aria-live="polite"></p>
-      </div>
+      </div>}
       <ProductShare product={p}/>
     </div>
   </section>
