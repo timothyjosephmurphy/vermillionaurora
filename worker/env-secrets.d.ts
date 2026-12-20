@@ -6,6 +6,10 @@ interface SiteSecrets {
 	BLOG_ADMIN_PASSWORD: string;
 	BLOG_API_TOKEN: string;
 	PRINT_MASTER_SIGNING_SECRET?: string;
+	/** Optional. When unset, climbers can delete only what they added. */
+	CLIMB_ADMIN_SECRET?: string;
+	/** Optional dedicated D1 database for /climb. When unset, climb tables live in CATALOG_DB. */
+	CLIMB_DB?: D1Database;
 	/** Optional stand-in for the hex gallery fetch. Not a deployed binding. */
 	HEX_FETCH?: Fetcher;
 }

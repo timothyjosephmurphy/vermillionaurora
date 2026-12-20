@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { posts, testPost } from './posts.mjs';
+import { posts as allPosts, testPost } from './posts.mjs';
+
+const posts = allPosts.filter(post => !post.backfill);
+const backfill = allPosts.filter(post => post.backfill);
 import { duePosts, pendingPosts, eventContent, scheduledSeconds } from './scheduler-core.mjs';
 
 const fixture = [
@@ -166,4 +169,42 @@ test('test note includes painting link, Nostr attribution and image', () => {
   assert.match(content, /utm_source=nostr/);
   assert.ok(content.endsWith(testPost.imageUrl));
   assert.equal(scheduledSeconds(fixture[0]), Math.floor(Date.parse(fixture[0].scheduledAt) / 1000));
+});
+
+test('backfill: 63 missing X posts plus Guitar Sketch II and Guitar Sketch III, oldest first, ids unique', () => {
+  assert.equal(backfill.length, 65);
+  assert.equal(new Set(allPosts.map(post => post.id)).size, allPosts.length);
+  assert.ok(backfill.every(post => post.id.startsWith('backfill-')));
+  const times = backfill.map(post => Date.parse(post.scheduledAt));
+  assert.deepEqual(times, [...times].sort((a, b) => a - b));
+  const gs = backfill.at(-2);
+  assert.equal(gs.id, 'backfill-guitar-sketch-ii-2026-12-15');
+  assert.equal(gs.text, "Guitar Sketch II. That's me on guitar, with my paintings coming alive between the shots: a flamenco guitarist, Bell Rock in Sedona, a Mayan Warrior, and a sunset over the Twelve Apostles. Watercolor, a little psychedelia, and the music. More of my paintings at tjm.art/paintings/\n\nhttps://img.tjm.art/video/guitar-sketch-ii/guitar-sketch-ii-1080p.mp4");
+  const gs3 = backfill.at(-1);
+  assert.equal(gs3.id, 'backfill-guitar-sketch-iii-2026-12-16');
+  assert.equal(gs3.text, "Guitar Sketch III. A short improvisation, and my painting Sunrise in El Zonte coming to life on the wall behind me.\n\nhttps://tjm.art/paintings/sunrise-in-el-zonte-large/\n\n₿ preferred\n\nhttps://img.tjm.art/video/guitar-sketch-iii/guitar-sketch-iii-v3-1080p.mp4");
+});
+
+test('backfill: entries dated before activation are due, older campaign entries are not, and delivered ones never repeat', () => {
+  const activatedAt = Date.parse('2026-10-03T20:00:00Z');
+  const now = Date.parse('2026-12-16T00:00:00Z');
+  const due = duePosts(allPosts, now, activatedAt, new Set(posts.map(post => post.id)));
+  assert.equal(due.length, 64);
+  assert.equal(due[0].id, backfill[0].id);
+  assert.equal(duePosts(allPosts, now, activatedAt, new Set(allPosts.map(post => post.id))).length, 0);
+  assert.deepEqual(duePosts([{ id: 'campaign-old', scheduledAt: '2026-03-13T14:03:33-07:00' }], now, activatedAt), []);
+});
+
+test('backfill: no X handles or t.co links, links are https, and music posts carry no Bitcoin line', () => {
+  for (const post of backfill) {
+    const content = eventContent(post);
+    assert.ok(!/(^|\s)@\w/.test(content), post.id + ' handle');
+    assert.ok(!/t\.co\//.test(content), post.id + ' t.co');
+    assert.ok(!/Brekkie \(Brekkie\)/.test(content), post.id);
+    assert.ok(content.trim().length > 0, post.id);
+    for (const url of content.match(/https?:\/\/\S+/g) || []) assert.ok(/^https:\/\//.test(url) || /^http:\/\/(www\.)?tjm\.art/.test(url), post.id + ' ' + url);
+  }
+  const music = backfill.filter(post => /blues|Irish|Wild Rover|Molly Malone|loop|dubstep|sound:|Sunshine|Guitar Sketch|open mic|Russell Leone|fifths|Psychedelic|vibes/i.test(post.title));
+  assert.ok(music.length >= 8, String(music.length));
+  for (const post of music) assert.ok(!/₿|Bitcoin/.test(post.text) || /painting/i.test(post.text), post.id + ' music bitcoin line');
 });

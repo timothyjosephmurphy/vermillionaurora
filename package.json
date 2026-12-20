@@ -14,7 +14,8 @@
     "sitemap:lastmod": "node scripts/generate-sitemap.mjs --update",
     "check:tags": "node scripts/check-painting-tags.mjs",
     "test:room": "node -e 0",
-    "typecheck": "node scripts/generate-worker-types.mjs && tsc -p tsconfig.site.json --noEmit && tsc -p tsconfig.checkout.json --noEmit && node scripts/check-worker-bindings.mjs"
+    "typecheck": "node scripts/generate-worker-types.mjs && tsc -p tsconfig.site.json --noEmit && tsc -p tsconfig.checkout.json --noEmit && node scripts/check-worker-bindings.mjs",
+    "climb": "node scripts/climb-preview.mjs"
   },
   "license": "ISC",
   "type": "module",

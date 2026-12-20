@@ -6,6 +6,61 @@ const FEED_URL = 'https://vermillion-nostr-publisher.timothyjosephmurphy.workers
 const BLOG_HOSTS = new Set(['tjm.art', 'vermillionaurora.com']);
 const CAMPAIGN_ID = /^campaign-(.+)-\d{4}-\d{2}-\d{2}$/;
 
+// Single-painting social posts with a short description, left off the blog index
+// so the blog keeps the longer stories (TJ, Dec 17, 2026). The notes stay on
+// Nostr and X; only this page skips them. Remove an id to show that card again.
+export const HIDDEN_PAINTING_CARD_IDS = new Set([
+  'backfill-x-2132540740651614255',
+  'backfill-x-2132646667815961058',
+  'backfill-x-2132902359814595071',
+  'backfill-x-2131922618093568394',
+  'backfill-x-2132177603972788706',
+  'backfill-x-2132285158543757730',
+  'backfill-x-2131559537756795170',
+  'backfill-x-2131817006512902379',
+  'backfill-x-2131091317946003585',
+  'backfill-x-2131196627780042904',
+  'backfill-x-2131453514832347373',
+  'backfill-x-2130729871412269133',
+  'backfill-x-2130835558008025190',
+  'backfill-x-2130368192899911692',
+  'backfill-x-2130473589971333468',
+  'backfill-x-2129746565061357730',
+  'backfill-x-2130005061736517952',
+  'backfill-x-2130111408087912570',
+  'backfill-x-2129385072998465922',
+  'backfill-x-2129643043930189854',
+  'backfill-x-2128933810712596501',
+  'backfill-x-2129021615643980032',
+  'backfill-x-2129280512438981101',
+  'backfill-x-2118041860417475058',
+  'backfill-x-2118404503426744764',
+  'backfill-x-2118766885680394340',
+  'backfill-x-2117317212881010715',
+  'backfill-x-2117679478503616782',
+  'backfill-x-2116214884044013740',
+  'backfill-x-2116576783982043149',
+  'backfill-x-2115490161572135136',
+  'backfill-x-2115852265227485645',
+  'backfill-x-2113677718952759602',
+  'backfill-x-2114402302425444621',
+  'backfill-x-2112590445922377865',
+  'backfill-x-2112953169068044726',
+  'backfill-x-2057597914176995781',
+  'campaign-berlin-el-salvador-sign-2026-11-07',
+  'campaign-sunrise-rainier-eagle-2026-11-03',
+  'campaign-maui-sunset-kihei-2026-10-31',
+  'campaign-honeybadger-prints-2026-10-27',
+  'campaign-moonrise-north-cascades-2026-10-24',
+  'campaign-coined-in-watercolor-poster-2026-10-22',
+  'campaign-friends-club-mural-2026-10-20',
+  'campaign-dorian-nakamoto-2026-10-17',
+  'campaign-cormorant-mural-2026-10-15',
+  'launch-sunrise-el-zonte-bitcoin-beach-2026-10-08',
+  'launch-honeybadger-cub-2026-10-06',
+  'launch-warszawska-syrenka-2026-10-03',
+]);
+
 export function blogSlugFromUrl(value) {
   const raw = String(value || '').trim();
   if (!raw) return '';
@@ -70,10 +125,11 @@ export function dedupeNostrAnnouncements(posts, slugs) {
   return (Array.isArray(posts) ? posts : []).filter(post => !nostrPostAnnouncesStory(post, slugs));
 }
 
-// Newest first. Static story cards stay; announcing notes are omitted.
+// Newest first. Static story cards stay; announcing notes and hidden painting cards are omitted.
 export function mergeJournalEntries(staticStories, nostrPosts) {
   const stories = staticStories || [];
-  const incoming = dedupeNostrAnnouncements(nostrPosts, storySlugs(stories));
+  const incoming = dedupeNostrAnnouncements(nostrPosts, storySlugs(stories))
+    .filter(post => !HIDDEN_PAINTING_CARD_IDS.has(post?.id));
   return [
     ...stories.map(story => ({ story, time: Date.parse(story.datetime || '') || 0 })),
     ...incoming.map(post => ({ post, time: Date.parse(post.publishedAt) || 0 })),
