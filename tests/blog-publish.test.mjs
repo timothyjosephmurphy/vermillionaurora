@@ -222,6 +222,27 @@ test('preview is noindex for a signed-in request and a publish failure stays a d
   assert.doesNotMatch(await (await blogResponse(new Request('https://tjm.art/blog/'), live)).text(), /Test canvas/);
 });
 
+test('slashless /blog redirects to /blog/ and leaves the editor alone', async () => {
+  const live = env();
+  const moved = await blogResponse(new Request('https://tjm.art/blog?utm=weekly'), live);
+  assert.equal(moved.status, 307);
+  assert.equal(moved.headers.get('Location'), 'https://tjm.art/blog/?utm=weekly');
+  const head = await blogResponse(new Request('https://tjm.art/blog', { method: 'HEAD' }), live);
+  assert.equal(head.status, 307);
+  assert.equal(head.headers.get('Location'), 'https://tjm.art/blog/');
+  const index = await blogResponse(new Request('https://tjm.art/blog/'), live);
+  assert.equal(index.status, 200);
+  assert.match(await index.text(), /The Black Bomber/);
+  const admin = await blogResponse(new Request('https://tjm.art/blog-admin'), live);
+  assert.equal(admin.status, 200);
+  assert.match(await admin.text(), /noindex/);
+  const adminSlash = await blogResponse(new Request('https://tjm.art/blog-admin/'), live);
+  assert.equal(adminSlash.status, 200);
+  const viaWorker = await worker.fetch(new Request('https://tjm.art/blog?ref=nav'), live);
+  assert.equal(viaWorker.status, 307);
+  assert.equal(viaWorker.headers.get('Location'), 'https://tjm.art/blog/?ref=nav');
+});
+
 test('a static story and a D1 failure do not read or depend on the database', async () => {
   let reads = 0;
   const live = env({ CATALOG_DB: { prepare() { reads += 1; throw Error('down'); } } });
