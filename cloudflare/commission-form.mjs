@@ -1,4 +1,5 @@
 import {saveCommissionReferences,removeCommissionReferences} from './commission-privacy.mjs';
+import {commissionTextIsSpam} from './commission-spam.mjs';
 import {corsOrigin,isSiteOrigin} from './site-origins.mjs';
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg","image/png","image/webp","image/heic","image/heif"]);
@@ -38,6 +39,8 @@ export async function commissionForm(request,env) {
       if (website) return json({success:true},200,cors);
       if (!name || !email || !description) return json({success:false,error:"Name, email, and project description are required."},400,cors);
       if (!validEmail(email)) return json({success:false,error:"Please enter a valid email address."},400,cors);
+      // Same quiet drop as the honeypot: no inquiry row, no mail to TJ, no auto-reply.
+      if (commissionTextIsSpam({size, description})) return json({success:true},200,cors);
       const destination=[shipCity,shipCountry].filter(Boolean).join(", ");
       if (destination && !description.includes(destination)) description=`Shipping destination: ${destination}\n\n${description}`;
 
