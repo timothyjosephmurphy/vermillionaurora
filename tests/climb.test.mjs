@@ -235,6 +235,8 @@ test('the footer link is quiet and the script does not inject HTML', () => {
   const footer = fs.readFileSync('src/components/SiteFooter.astro', 'utf8');
   const header = fs.readFileSync('src/components/SiteHeader.astro', 'utf8');
   assert.match(footer, /class="footer-climb" href="\/climb\/" rel="nofollow"/);
+  assert.match(footer, /\.footer-links a\.footer-climb \{[^}]*color: var\(--muted\)/);
+  assert.doesNotMatch(footer, /\.footer-links a\.footer-climb \{[^}]*opacity:\s*0\.55/);
   const links = footer.match(/<div class="footer-links">([\s\S]*?)<\/div>/)[1];
   const anchors = [...links.matchAll(/<a\b([^>]*)>/g)];
   assert.match(anchors.at(-1)[1], /href="\/health\/"/);
