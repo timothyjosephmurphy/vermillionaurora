@@ -9,5 +9,6 @@ Disallow: /originals-manager/
 Disallow: /quickbooks/
 Disallow: /print-preview/
 Disallow: /print-test/
+Disallow: /deltoid/
 
 Sitemap: https://tjm.art/sitemap.xml

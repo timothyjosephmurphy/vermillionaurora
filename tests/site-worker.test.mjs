@@ -210,7 +210,7 @@ const workerFirst=async()=>{
   return config.assets.run_worker_first;
 };
 test('run_worker_first lists exactly the routes the Worker serves, so static files never invoke it',async()=>{
-  const {QUICKBOOKS_API,TESTIMONIALS_API,TESTIMONIALS_PAGE,NEWSLETTER_PATHS,ORIGINALS_API,APPLE_PAY_ASSOCIATION_PATH,NOSTR_JSON_PATH,LNURLP_PREFIX,CATALOG_WORKER_FIRST,CART_API,STICKERS_API,SHOP_REDIRECTS,PLAY_WORKER_FIRST,COMMISSION_PATHS,PRINT_MASTER_WORKER_FIRST,CSP_REPORT_PATHS,BLOG_WORKER_FIRST,CLIMB_WORKER_FIRST}=await import('../worker/site.mjs');
+  const {QUICKBOOKS_API,TESTIMONIALS_API,TESTIMONIALS_PAGE,NEWSLETTER_PATHS,ORIGINALS_API,APPLE_PAY_ASSOCIATION_PATH,NOSTR_JSON_PATH,LNURLP_PREFIX,CATALOG_WORKER_FIRST,CART_API,STICKERS_API,SHOP_REDIRECTS,PLAY_WORKER_FIRST,COMMISSION_PATHS,PRINT_MASTER_WORKER_FIRST,CSP_REPORT_PATHS,BLOG_WORKER_FIRST,CLIMB_WORKER_FIRST,DELTOID_WORKER_FIRST}=await import('../worker/site.mjs');
   const patterns=await workerFirst();
   assert.ok(Array.isArray(patterns)&&patterns.length>0&&patterns.length<=100,'an explicit pattern list, not true');
   assert.ok(patterns.every(p=>p.startsWith('/')&&!p.startsWith('!/')),'no negative patterns needed');
@@ -218,7 +218,7 @@ test('run_worker_first lists exactly the routes the Worker serves, so static fil
   // Every route the Worker handles runs the Worker first.
   for(const path of [...QUICKBOOKS_API,TESTIMONIALS_API+'approved',TESTIMONIALS_API+'submit',TESTIMONIALS_API+'photo/abc/1',TESTIMONIALS_API+'video/abc/poster',TESTIMONIALS_API+'owner',...TESTIMONIALS_PAGE,...NEWSLETTER_PATHS,ORIGINALS_API,APPLE_PAY_ASSOCIATION_PATH,NOSTR_JSON_PATH,LNURLP_PREFIX+'tj',...CSP_REPORT_PATHS])assert.ok(matches(path),path+' must run the Worker');
   // Every pattern is a route the Worker actually handles (no stray patterns).
-  const handled=new Set([...QUICKBOOKS_API,ORIGINALS_API,CART_API+'*',STICKERS_API+'*',...Object.keys(SHOP_REDIRECTS),APPLE_PAY_ASSOCIATION_PATH,NOSTR_JSON_PATH,LNURLP_PREFIX+'*',TESTIMONIALS_API+'*',...TESTIMONIALS_PAGE,...NEWSLETTER_PATHS,...CATALOG_WORKER_FIRST,...PLAY_WORKER_FIRST,...COMMISSION_PATHS,...PRINT_MASTER_WORKER_FIRST,...CSP_REPORT_PATHS,...BLOG_WORKER_FIRST,...CLIMB_WORKER_FIRST]);
+  const handled=new Set([...QUICKBOOKS_API,ORIGINALS_API,CART_API+'*',STICKERS_API+'*',...Object.keys(SHOP_REDIRECTS),APPLE_PAY_ASSOCIATION_PATH,NOSTR_JSON_PATH,LNURLP_PREFIX+'*',TESTIMONIALS_API+'*',...TESTIMONIALS_PAGE,...NEWSLETTER_PATHS,...CATALOG_WORKER_FIRST,...PLAY_WORKER_FIRST,...COMMISSION_PATHS,...PRINT_MASTER_WORKER_FIRST,...CSP_REPORT_PATHS,...BLOG_WORKER_FIRST,...CLIMB_WORKER_FIRST,...DELTOID_WORKER_FIRST]);
   for(const p of patterns)assert.ok(handled.has(p),p+' is not a Worker route');
   assert.equal(patterns.length,handled.size);
   // Static files, pages and admin pages are served by the assets layer, not the Worker.
@@ -228,6 +228,7 @@ test('run_worker_first lists exactly the routes the Worker serves, so static fil
   // HTML is passed straight to assets inside the Worker (tested in blog-publish.test.mjs).
   for(const path of ['/blog','/blog/','/blog/feed.xml','/blog/atom.xml','/sitemap.xml','/blog-admin','/blog-admin/api/save'])assert.ok(matches(path),path+' must run the Worker');
   for(const path of ['/climb','/climb/','/climb/p/abcdefgh','/climb/api/board'])assert.ok(matches(path),path+' must run the Worker');
+  for(const path of ['/deltoid','/deltoid/','/deltoid/sales/','/deltoid/sales/sales.css','/deltoid/sales/hero-split-planet.webp','/deltoid/sales/interest'])assert.ok(matches(path),path+' must run the Worker');
   for(const path of ['/about/','/_astro/index.abc.css','/display/a-123-160.webp','/gallery-images/a.jpg','/product-media/el-zonte/room-1-2400.webp','/robots.txt','/catalog/version.json','/print-editions/a.jpg','/quickbooks/','/quickbooks/disconnected/','/testimonials/api','/testimonial-manager/','/originals-manager/','/inventory/','/.well-known/security.txt','/favicon.ico','/site.webmanifest','/neural-dance/manifest.webmanifest','/neural-dance/live/manifest.webmanifest','/neural-dance/live/','/neural-dance/debug/','/404.html','/nope/','/climb/app.js','/climb/climb.css','/cart/'])assert.ok(!matches(path),path+' must not invoke the Worker');
 });
 test('assets keep their routing settings and the service binding is unchanged',async()=>{
