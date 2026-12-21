@@ -92,9 +92,10 @@ test('a built sales page stays noindex and out of the sitemap', () => {
   assert.match(html, /House guardian/);
   assert.match(html, /Connecting Crab/);
   assert.match(html, /print-seam-falls\.webp/);
-  assert.match(html, /print-split-planet\.webp/);
+  assert.match(html, /print-aurelith\.webp/);
   assert.match(html, /Seam Falls · Mock-up/);
-  assert.doesNotMatch(html, /print-house-guardian|print-connecting-crab|clam|Calm Clam/i);
+  assert.match(html, /Aurelith · Mock-up/);
+  assert.doesNotMatch(html, /print-house-guardian|print-connecting-crab|print-split-planet|The two halves · Mock-up|clam|Calm Clam/i);
   assert.match(html, /href="\/deltoid\/sales\/sales\.css"/);
   assert.doesNotMatch(html, /\/_astro\/site-/);
   if (fs.existsSync('dist/sitemap.xml')) {
