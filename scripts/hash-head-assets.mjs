@@ -132,6 +132,9 @@ function withDefer(tag) {
 
 export async function hashHeadHtml(html, page) {
   if (page === '/play' || page.startsWith('/play/')) return html;
+  // Keep Deltoid CSS and JS on gated /deltoid/ URLs. Hashing them into /_astro/
+  // would publish those files outside the password gate.
+  if (page === '/deltoid' || page.startsWith('/deltoid/')) return html;
   let next = /\/blog\/[a-z0-9-]+\/$/.test(page) ? eagerBlogHero(html) : html;
   const isCart = page === '/cart/';
 
@@ -238,7 +241,7 @@ export async function hashHeadAssets() {
   let pages = 0;
   for (const file of files) {
     const page = pagePath(file);
-    if (page === '/play' || page.startsWith('/play/')) continue;
+    if (page === '/play' || page.startsWith('/play/') || page === '/deltoid' || page.startsWith('/deltoid/')) continue;
     const html = await readFile(file, 'utf8');
     const next = await hashHeadHtml(html, page);
     if (next !== html) {

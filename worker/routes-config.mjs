@@ -55,6 +55,11 @@ export const BLOG_WORKER_FIRST = ['/blog', '/blog/*', '/sitemap.xml', '/blog-adm
 // through the Worker on every phone view.
 export const CLIMB_WORKER_FIRST = ['/climb', '/climb/', '/climb/p/*', '/climb/api/*'];
 
+// Planet Deltoid stays behind the shared preview password. Every nested page,
+// stylesheet, script, and image under /deltoid/ must invoke the Worker so a
+// static asset cannot leak past the gate.
+export const DELTOID_WORKER_FIRST = ['/deltoid', '/deltoid/*'];
+
 export const WORKER_FIRST_PATTERNS = [
   ...COMMISSION_PATHS,
   ...QUICKBOOKS_PATHS,
@@ -74,4 +79,5 @@ export const WORKER_FIRST_PATTERNS = [
   ...CSP_REPORT_PATHS,
   ...BLOG_WORKER_FIRST,
   ...CLIMB_WORKER_FIRST,
+  ...DELTOID_WORKER_FIRST,
 ];
