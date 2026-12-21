@@ -5,6 +5,10 @@ interface SiteSecrets {
 	CATALOG_ADMIN_PASSWORD: string;
 	BLOG_ADMIN_PASSWORD: string;
 	BLOG_API_TOKEN: string;
+	/** Shared Planet Deltoid preview password. Unset means /deltoid stays closed. */
+	PREVIEW_PASSWORD?: string;
+	/** Optional Basic-auth user for /deltoid. Defaults to preview. */
+	PREVIEW_USER?: string;
 	PRINT_MASTER_SIGNING_SECRET?: string;
 	/** Optional. When unset, climbers can delete only what they added. */
 	CLIMB_ADMIN_SECRET?: string;

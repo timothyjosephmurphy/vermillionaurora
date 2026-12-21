@@ -164,6 +164,9 @@ export async function blogResponse(request, env, ctx) {
   if (kind === 'admin') return blogAdmin(request, env);
   if (kind === 'static' || !kind) return env.ASSETS.fetch(request);
   if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request);
+  // /blog is worker-first, so Cloudflare html_handling never adds the slash.
+  // Keep /blog/ as the only 200 URL and preserve the query string.
+  if (url.pathname === '/blog') return Response.redirect(new URL(`/blog/${url.search}`, url.origin).href, 307);
   if (url.pathname === '/blog/index.html') return Response.redirect(new URL('/blog/', url.origin).href, 301);
   if (kind === 'post') return story(request, env, ctx, url.pathname);
   return listing(request, env, ctx, kind);
