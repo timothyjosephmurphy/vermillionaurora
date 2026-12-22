@@ -384,6 +384,12 @@ test('the homepage ends Exhibitions with the framed print wall',()=>{
  assert.equal($('#exhibitions a[href="/exhibitions/3d-gallery/"] h3').text().trim(),'Walk-Through 3D Gallery');
  assert.equal($('.hero-room-link').attr('href'),'https://tjm.art/play/');
  assert.equal($('.hero-room-link').text().trim(),'Take me to the 3D gallery');
+ assert.equal($('#painting-wall-peek').length,0,'homepage gallery wall peek is removed');
+ assert.equal($('.hero-slideshow .hero-video').length,2);
+ assert.match($('.hero-poster').attr('src')||'',/https:\/\/img\.tjm\.art\/hero\/v1\/01-sunrise-el-zonte-poster\.webp$/);
+ const heroClips=JSON.parse($('.hero-slideshow').attr('data-hero-clips')||'[]');
+ assert.equal(heroClips.length,8);
+ assert.deepEqual(heroClips.map(c=>c.id),['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles','07-hope-vermillion-aurora','08-strawberry-point-1']);
  // The 3D gallery left the top nav to keep it on one line (TJ, Nov 12 2026); it stays in the hero and footer.
  assert.equal($('.main-nav a[href="https://tjm.art/play/"]').length,0);
  assert.equal($('.site-footer a[href="https://tjm.art/play/"]').length,1);

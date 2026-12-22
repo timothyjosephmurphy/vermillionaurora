@@ -33,14 +33,11 @@ const availablePaintings=featuredPlaceBefore.reduce((list,[move,before])=>{const
 const collectorPaintings=homePaintings.filter(product=>!['available','inquiry'].includes(product.listing?.status));
 const collectorPreview=collectorPaintings;
 const featured=availablePaintings[0]||homePaintings[0];
-import displayImages from '../../scripts/display-images.json';
-import {tjWall} from '../data/paintings-wall.mjs';
-// Hero background: a slow crossfade through the wide (landscape, >= 1.6:1) Featured works. Slide 1 stays the
-// Hope hero image (the LCP); the rest load one at a time, only just before they are shown.
-const HERO_FIRST='/display/esperanza-hero-aba277665d-1134.webp';
-const landscapeRatio=p=>{const i=p.image||{};if(i.width&&i.height)return i.width/i.height;const d=p.dimensions;return d?d.width/d.height:0;};
-const heroSrc=p=>{const f=p.image?.fullSrc||p.image?.src||'';if(f.startsWith('/display/'))return f;const e=displayImages[f];const v=e?.variants?.filter(x=>x.w<=1920).at(-1);return v?.src||null;};
-const heroSlides=[HERO_FIRST,...availablePaintings.filter(p=>p.id!=='hope-the-vermillion-aurora'&&landscapeRatio(p)>=1.6).map(heroSrc).filter(Boolean)];
+// Hero background: TJ's animated paintings cycle full-bleed from R2. The first poster is the LCP;
+// later clips load only as they are about to play. Files stay on img.tjm.art — never in this repo.
+const HERO_ORIGIN='https://img.tjm.art/hero/v1';
+const HERO_CLIPS=['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles','07-hope-vermillion-aurora','08-strawberry-point-1'].map(id=>({id,webm:`${HERO_ORIGIN}/${id}.webm`,mp4:`${HERO_ORIGIN}/${id}.mp4`,poster:`${HERO_ORIGIN}/${id}-poster.webp`}));
+const HERO_FIRST=HERO_CLIPS[0];
 import { person, website, ld } from '../data/structured-data.mjs';
 import { printsFromLabel, showBuy, lowestPrintPrice } from '../data/card-commerce.mjs';
 ---
@@ -53,8 +50,8 @@ import { printsFromLabel, showBuy, lowestPrintPrice } from '../data/card-commerc
     <script type="application/ld+json" set:html={ld(website)} />
     <title>TJ Murphy | Original Watercolor Paintings &amp; Prints, Seattle</title>
     <meta name="description" content="Original watercolor pastel paintings and fine-art prints of Pacific Northwest landscapes, travels and portraits by Seattle artist TJ Murphy. Originals from $75, prints from $25, commissions from $100.">
-    <!-- Hero background is the LCP element; keep this URL in sync with .hero-background in styles.css. -->
-    <link rel="preload" as="image" type="image/webp" href="/display/esperanza-hero-aba277665d-1134.webp" fetchpriority="high">
+    <!-- Hero poster is the LCP element; keep this URL in sync with the first .hero-poster. -->
+    <link rel="preload" as="image" type="image/webp" href={HERO_FIRST.poster} fetchpriority="high">
     <link href="/fonts/fonts.css" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="/featured-carousel/carousel.css">
@@ -71,25 +68,18 @@ import { printsFromLabel, showBuy, lowestPrintPrice } from '../data/card-commerc
 </head>
   <body class="home-page">
     <div class="page-shell">
-      <section class="wall-peek" id="painting-wall-peek" aria-label="The Painting Wall">
-        <a href="/gallery/wall/all/" class="wall-peek-link">
-          <span class="wall-peek-frame"><img data-wall-src="/gallery-wall/framed-wall.webp" width="1600" height="880" alt="TJ Murphy’s framed paintings arranged on the painting wall" decoding="async"/></span>
-          <span class="wall-peek-text"><span class="wall-peek-eyebrow">Above the studio</span><span class="wall-peek-title">The Painting Wall</span><span class="wall-peek-sub">{tjWall.artworks.length} paintings at true size · Walk the wall →</span></span>
-        </a>
-      </section>
-      <script is:inline>
-        // Land on the usual top content: the wall sits above it and is revealed by scrolling up.
-        // Only on a fresh navigation without a #fragment; reloads and back/forward keep the browser's position.
-        (function(){var w=document.getElementById('painting-wall-peek');if(!w)return;var n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
-          if(location.hash||(n.type&&n.type!=='navigate')||window.scrollY>2)return;var h=w.offsetHeight,de=document.documentElement;
-          de.style.minHeight=(h+innerHeight+2)+'px';window.scrollTo({top:h,left:0,behavior:'instant'});
-          document.addEventListener('DOMContentLoaded',function(){de.style.minHeight='';},{once:true});})();
-      </script>
       <SiteHeader />
 
       <main id="main-content">
         <section class="hero" id="top">
-          <div class="hero-background hero-slideshow" aria-hidden="true" data-hero-slides={JSON.stringify(heroSlides.slice(1))}><img class="hero-slide is-active" src={HERO_FIRST} alt="" loading="eager" fetchpriority="high" decoding="async"/><img class="hero-slide" alt="" decoding="async"/></div>
+          <div class="hero-background hero-slideshow" aria-hidden="true" data-hero-clips={JSON.stringify(HERO_CLIPS)}>
+            <img class="hero-poster" src={HERO_FIRST.poster} alt="" width="1280" height="720" loading="eager" fetchpriority="high" decoding="async"/>
+            <video class="hero-video" muted playsinline preload="auto" poster={HERO_FIRST.poster} data-clip={HERO_FIRST.id} disablepictureinpicture>
+              <source src={HERO_FIRST.webm} type="video/webm"/>
+              <source src={HERO_FIRST.mp4} type="video/mp4"/>
+            </video>
+            <video class="hero-video" muted playsinline preload="none" disablepictureinpicture></video>
+          </div>
           <a class="hero-room-link" href={GALLERY_3D_URL}>{GALLERY_3D_LABEL}</a>
           <div class="container hero-grid">
             <div class="hero-copy">
@@ -347,23 +337,19 @@ import { printsFromLabel, showBuy, lowestPrintPrice } from '../data/card-commerc
     .hero .featured-art img{display:block;width:100%;height:auto;object-fit:contain}
     .hero .featured-stage{--featured-painting-h:250px;--featured-title-size:1.3rem;--featured-caption-pad-top:10px;--featured-caption-pad-bottom:4px;--featured-buy-row-pad-top:0px;--featured-buy-row-h:0px;--featured-caption-slack:.25rem}
     .hero .featured-caption .card-buy-row{display:none}
-    .hero-slideshow{background:#2b2420 !important;filter:none !important;overflow:hidden}
-    .hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 3s ease-in-out;filter:saturate(.85) contrast(1.05)}
-    .hero-slide.is-active{opacity:1}
-    .hero-slideshow::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,9,9,.62) 0%,rgba(10,9,9,.38) 45%,rgba(10,9,9,.18) 100%)}
-    @media (prefers-reduced-motion: reduce){.hero-slide{transition:none}}
-    .hero-room-link{position:absolute;top:14px;right:18px;z-index:2;max-width:min(240px,46vw);font-size:.78rem;letter-spacing:.04em;line-height:1.3;text-align:right;color:rgba(255,255,255,.86);text-decoration:none;padding:6px 10px;border-radius:999px;background:rgba(16,14,13,.28)}
+    .hero{background:#1a1614}
+    .hero .hero-grid{z-index:4}
+    .hero-slideshow{background:#1a1614 !important;filter:none !important;overflow:hidden}
+    .hero-poster,.hero-video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;border:0;margin:0;padding:0;background:transparent}
+    .hero-poster{z-index:2}
+    .hero-video{z-index:1;opacity:0;transition:opacity 1.2s ease-in-out;pointer-events:none}
+    .hero-video.is-active{opacity:1}
+    .hero-slideshow.is-playing .hero-poster{opacity:0;transition:opacity .6s ease;z-index:0}
+    .hero-slideshow::after{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(100deg,rgba(10,9,9,.66) 0%,rgba(10,9,9,.42) 45%,rgba(10,9,9,.22) 100%),linear-gradient(180deg,rgba(10,9,9,.18) 0%,rgba(10,9,9,.08) 40%,rgba(10,9,9,.28) 100%)}
+    @media (prefers-reduced-motion: reduce){.hero-video{display:none}.hero-poster,.hero-slideshow.is-playing .hero-poster{opacity:1;transition:none}}
+    .hero-room-link{position:absolute;top:14px;right:18px;z-index:4;max-width:min(240px,46vw);font-size:.78rem;letter-spacing:.04em;line-height:1.3;text-align:right;color:rgba(255,255,255,.86);text-decoration:none;padding:6px 10px;border-radius:999px;background:rgba(16,14,13,.28)}
     .hero-room-link:hover,.hero-room-link:focus-visible{color:#fff;background:rgba(16,14,13,.5);text-decoration:underline}
-    .wall-peek{height:min(78vh,720px);background:#2c2723;display:flex;align-items:center;justify-content:center;overflow:hidden}
-    .wall-peek-link{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(1100px,92vw);color:#f4ede4;text-decoration:none}
-    .wall-peek-frame{display:block;width:100%;aspect-ratio:1600/880;max-height:calc(min(78vh,720px) - 130px);background:#3a332d;border-radius:4px;overflow:hidden}
-    .wall-peek-frame img{width:100%;height:100%;object-fit:contain;display:block}
-    .wall-peek-text{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-    .wall-peek-eyebrow{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
-    .wall-peek-title{font:600 2rem/1 'Cormorant Garamond',serif}
-    .wall-peek-sub{font-size:.85rem;opacity:.85}
-    .wall-peek-link:hover .wall-peek-title{text-decoration:underline}
-    @media (max-width:700px){.wall-peek{height:62vh}.wall-peek-frame{max-height:calc(62vh - 120px)}.hero-room-link{top:8px;right:10px;font-size:.72rem}.hero-grid .hero-copy{padding-top:52px}.hero .hero-panel{justify-self:center;margin-top:0}.hero .featured-art{width:min(260px,100%)}.hero .featured-stage{--featured-painting-h:200px;--featured-title-size:1.2rem}}
+    @media (max-width:700px){.hero-room-link{top:8px;right:10px;font-size:.72rem}.hero-grid .hero-copy{padding-top:52px}.hero .hero-panel{justify-self:center;margin-top:0}.hero .featured-art{width:min(260px,100%)}.hero .featured-stage{--featured-painting-h:200px;--featured-title-size:1.2rem}}
     /* Homepage carousels: no Pause/arrow/counter controls. Auto-advance continues, pauses on
        hover, focus and touch, and stays off for prefers-reduced-motion (exhibitions.js and
        featured-carousel/carousel.js). Swipe, scroll and keyboard arrows on the track still work. */
