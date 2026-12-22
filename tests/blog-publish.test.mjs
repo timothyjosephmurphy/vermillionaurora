@@ -339,6 +339,16 @@ test('a story can embed a stored video with its poster', () => {
   assert.match(renderStory(post, []), /<video controls playsinline[^>]+src="https:\/\/img\.tjm\.art\/blog\/test-canvas\/clip\.mp4"/);
 });
 
+test('a live story whose only media is a video can be saved without a photo', () => {
+  const base = { slug: 'test-canvas', title: 'T', summary: 'S', published_on: '2026-12-01', updated_at: '2026-12-01T00:00:00.000Z', status: 'published', card_key: 'blog/test-canvas/a.webp', card_alt: 'alt', social_key: 'blog/test-canvas/social.jpg' };
+  const videoOnly = { ...base, body_md: 'Before.\n\n![A clip of the painting](video:clip.mp4|clip-poster.jpg)' };
+  assert.ok(!publishProblems(videoOnly, []).includes('Add at least one photo in the story.'));
+  const noMedia = { ...base, body_md: 'Before.' };
+  assert.ok(publishProblems(noMedia, []).includes('Add at least one photo in the story.'));
+  const badVideo = { ...base, body_md: 'Before.\n\n![A clip](video:clip.mp4)' };
+  assert.ok(publishProblems(badVideo, []).includes('Add at least one photo in the story.'));
+});
+
 test('a video reference cannot name another folder, a script, or a missing poster', () => {
   for (const spec of ['../x/clip.mp4|p.jpg', 'clip.mp4', 'clip.html|p.jpg', 'clip.mp4|p.svg', 'a/b.mp4|p.jpg', 'clip.mp4"onerror=x|p.jpg']) {
     assert.doesNotMatch(videoFigure('test-canvas', 'alt', spec, ''), /<video/, spec);
