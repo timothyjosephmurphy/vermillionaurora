@@ -392,7 +392,7 @@ test('the homepage ends Exhibitions with the framed print wall',()=>{
  assert.deepEqual(heroClips.map(c=>c.id),['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles','07-hope-vermillion-aurora','08-strawberry-point-1']);
  assert.deepEqual(heroClips.slice(0,6).map(c=>[c.webm,c.mp4,c.poster]),['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles'].map(id=>[`https://img.tjm.art/hero/v1/${id}.webm`,`https://img.tjm.art/hero/v1/${id}.mp4`,`https://img.tjm.art/hero/v1/${id}-poster.webp`]));
  assert.deepEqual(heroClips[6],{id:'07-hope-vermillion-aurora',webm:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.webm',mp4:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.mp4',poster:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora-poster.webp'});
- assert.deepEqual(heroClips[7],{id:'08-strawberry-point-1',webm:'https://img.tjm.art/hero/v2/08-strawberry-point-1.webm?v=2',mp4:'https://img.tjm.art/hero/v2/08-strawberry-point-1.mp4?v=2',poster:'https://img.tjm.art/hero/v2/08-strawberry-point-1-poster.webp?v=2'});
+ assert.deepEqual(heroClips[7],{id:'08-strawberry-point-1',webm:'https://img.tjm.art/hero/v3/08-strawberry-point-1.webm?v=3',mp4:'https://img.tjm.art/hero/v3/08-strawberry-point-1.mp4?v=3',poster:'https://img.tjm.art/hero/v3/08-strawberry-point-1-poster.webp?v=3'});
  // The 3D gallery left the top nav to keep it on one line (TJ, Nov 12 2026); it stays in the hero and footer.
  assert.equal($('.main-nav a[href="https://tjm.art/play/"]').length,0);
  assert.equal($('.site-footer a[href="https://tjm.art/play/"]').length,1);
