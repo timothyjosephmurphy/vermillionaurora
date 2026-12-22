@@ -2,7 +2,8 @@
 // Password is the Worker secret BLOG_ADMIN_PASSWORD. Nothing here publishes on its own.
 import { STATIC_BLOG_SLUGS } from '../src/content/blog/static-slugs.mjs';
 import { authed, bearerToken, clientIp, cookieHeader, loginAllowed, LOGIN_FAIL_DELAY_MS, noteLoginFail, noteLoginOk, same, secretsAreDistinct, sessionCookie } from './blog-auth.mjs';
-import { isWebp, jpegSize, MAX_IMAGE_BYTES, photoKey, socialKey, validBase, validHash, validSlug, variantHeight, variantWidths, writeImage } from './blog-images.mjs';
+import { IMAGE_ORIGIN, isGlb, isWebp, jpegSize, MAX_IMAGE_BYTES, MAX_MODEL_BYTES, modelKey, photoKey, socialKey, validBase, validHash, validModelName, validSlug, variantHeight, variantWidths, writeImage } from './blog-images.mjs';
+import { safeModelUrl } from './blog-markdown.mjs';
 import { publishProblems } from './blog-render.mjs';
 import { anyPost, bumpRevision, listAll, photosFor, tablesReady } from './blog-store.mjs';
 
@@ -89,6 +90,7 @@ export async function blogAdmin(request, env) {
     if (op === 'photo' && request.method === 'PUT') return jsonResult(await putPhoto(env, url, request));
     if (op === 'photo/done' && request.method === 'POST') return json(await finishPhoto(env, await request.json().catch(() => ({}))));
     if (op === 'social' && request.method === 'PUT') return jsonResult(await putSocial(env, url, request));
+    if (op === 'model' && request.method === 'PUT') return jsonResult(await putModel(env, url, request));
     return json({ error: 'Unknown request.' }, 404);
   } catch (error) {
     const message = error?.message || 'Request failed.';
@@ -267,6 +269,23 @@ async function putSocial(env, url, request) {
   return { ok: true, key };
 }
 
+async function putModel(env, url, request) {
+  const slug = url.searchParams.get('slug') || '';
+  const name = String(url.searchParams.get('name') || '').toLowerCase();
+  if (!validSlug(slug) || !validModelName(name)) throw Error('Use a .glb file name with letters, digits, dot, dash, or underscore.');
+  if (!await anyPost(env.CATALOG_DB, slug)) throw Error('Save the story before uploading a 3D model.');
+  const type = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (type && type !== 'model/gltf-binary' && type !== 'application/octet-stream') throw Error('Upload a .glb file.');
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength < 12 || bytes.byteLength > MAX_MODEL_BYTES || !isGlb(bytes)) throw Error('That file is not a .glb model.');
+  const key = modelKey(slug, name);
+  const href = `${IMAGE_ORIGIN}/${key}`;
+  if (!safeModelUrl(href)) throw Error('That model address is not allowed.');
+  const wrote = await writeImage(env.IMAGES, key, bytes, 'model/gltf-binary', url.searchParams.get('replace') === '1');
+  if (wrote.conflict) return { error: 'That model is already stored. Confirm replace to overwrite it.', conflict: true, status: 409 };
+  return { ok: true, key, url: href, unchanged: !!wrote.unchanged };
+}
+
 export const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Stories admin</title>
 <style>
 body{margin:0;background:#fff;color:#2c2924;font:16px/1.5 Inter,system-ui,sans-serif}
@@ -281,7 +300,9 @@ main{display:grid;grid-template-columns:280px 1fr;gap:24px;padding:20px;max-widt
 label{display:block;margin:12px 0 4px;font-size:.9rem}
 input[type=text],input[type=date],textarea,select{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #d8cfc2;border-radius:6px}
 textarea{min-height:280px;resize:vertical}
-#drop{border:1px dashed #d8cfc2;border-radius:8px;padding:16px;background:#fafafa;margin:12px 0}
+#drop,#modelbox{border:1px dashed #d8cfc2;border-radius:8px;padding:16px;background:#fafafa;margin:12px 0}
+#modelbox model-viewer{display:block;width:100%;height:320px;background:#1b1d22;margin-top:12px}
+#modelbox model-viewer[hidden],#modelbox[hidden]{display:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .msg{min-height:1.4em}
 .err{color:#9c3e32}
@@ -312,6 +333,16 @@ small{color:#6f685e}
 <label>Alt text <input type="text" id="alt" placeholder="What the photo shows"></label>
 <p class="row"><input type="file" id="file" accept="image/*"> <label class="check"><input type="checkbox" id="makecard" checked> <span>Use this photo as the card and the share image</span></label></p>
 <label>Card image <select id="hero"></select></label>
+<p class="row"><button type="button" id="insertmodel">Insert 3D Model</button></p>
+<div id="modelbox" hidden>
+<p><small>Paste an R2 address such as https://img.tjm.art/blog/your-story/piece.glb, or upload a .glb. Poster, alt text, and caption are optional except the alt text.</small></p>
+<label>Model URL <input type="text" id="modelsrc" placeholder="https://img.tjm.art/blog/your-story/piece.glb"></label>
+<label>Poster image URL <input type="text" id="modelposter" placeholder="https://img.tjm.art/blog/your-story/poster.jpg"></label>
+<label>Model alt text <input type="text" id="modelalt" placeholder="What the 3D model shows"></label>
+<label>Caption <input type="text" id="modelcaption" placeholder="Drag to rotate, pinch or scroll to zoom."></label>
+<p class="row"><input type="file" id="modelfile" accept=".glb,model/gltf-binary"> <button type="button" id="modelupload">Upload .glb</button> <button type="button" id="modelinsert">Add to story</button> <button type="button" id="modelclose">Close</button></p>
+<model-viewer id="modelpreview" camera-controls auto-rotate camera-orbit="20deg 80deg auto" min-camera-orbit="auto auto 50%" max-camera-orbit="auto auto 200%" touch-action="pan-y" shadow-intensity="1" loading="lazy" style="width:100%;height:320px;background:#1b1d22" hidden></model-viewer>
+</div>
 <div class="row" id="tools">
 <button type="submit">Save</button>
 <button type="button" id="preview">Preview</button>
@@ -323,6 +354,7 @@ small{color:#6f685e}
 <iframe id="frame" title="Story preview" hidden></iframe>
 </div>
 </main>
+<script type="module" src="/blog/vendor/model-viewer-4.4.0.min.js"></script>
 <script>
 const $=function(s){return document.querySelector(s);};
 let posts=[], current=null, slugLocked=false, timer=0, files={};
@@ -479,6 +511,63 @@ $('#file').onchange=function(){take($('#file').files);};
 var drop=$('#drop');
 drop.ondragover=function(e){e.preventDefault();};
 drop.ondrop=function(e){e.preventDefault(); take(e.dataTransfer.files);};
+function safeModelSrc(raw){
+  var url=String(raw||'').trim();
+  if(!url||/[\\s<>"'\\\\]/.test(url)||url.indexOf('..')>=0)return '';
+  var path=url.split('?')[0];
+  if(/^https:\\/\\/img\\.tjm\\.art\\/[A-Za-z0-9._~/-]+\\.(glb|gltf)$/i.test(path))return url;
+  if(/^\\/[A-Za-z0-9._~/-]+\\.(glb|gltf)$/i.test(path)&&url.indexOf('//')!==0)return url;
+  return '';
+}
+function safePosterSrc(raw){
+  var url=String(raw||'').trim();
+  if(!url)return '';
+  if(/[\\s<>"'\\\\]/.test(url)||url.indexOf('..')>=0)return '';
+  var path=url.split('?')[0];
+  if(/^https:\\/\\/img\\.tjm\\.art\\/[A-Za-z0-9._~/-]+\\.(jpe?g|png|webp)$/i.test(path))return url;
+  if(/^\\/[A-Za-z0-9._~/-]+\\.(jpe?g|png|webp)$/i.test(path)&&url.indexOf('//')!==0)return url;
+  return '';
+}
+function previewModel(){
+  var view=$('#modelpreview'), src=safeModelSrc($('#modelsrc').value), poster=safePosterSrc($('#modelposter').value), alt=$('#modelalt').value.trim();
+  if(!src){view.hidden=true; view.removeAttribute('src'); view.removeAttribute('poster'); return;}
+  view.hidden=false; view.setAttribute('src', src); view.setAttribute('alt', alt||'3D model preview');
+  if(poster)view.setAttribute('poster', poster); else view.removeAttribute('poster');
+}
+function modelName(file){
+  var name=String(file&&file.name||'model.glb').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'');
+  if(!/\\.glb$/.test(name))name=(name.replace(/\\.[a-z0-9]+$/,'')||'model')+'.glb';
+  if(!/^[a-z0-9]/.test(name))name='model-'+name;
+  return name.slice(0,84);
+}
+$('#insertmodel').onclick=function(){$('#modelbox').hidden=false; previewModel();};
+$('#modelclose').onclick=function(){$('#modelbox').hidden=true;};
+['modelsrc','modelposter','modelalt'].forEach(function(id){$('#'+id).oninput=previewModel;});
+$('#modelupload').onclick=function(){
+  var file=$('#modelfile').files&&$('#modelfile').files[0];
+  if(!file){say('Choose a .glb file.', true); return;}
+  save().then(function(){
+    var slug=$('#slug').value.trim(), name=modelName(file);
+    say('Uploading 3D model…');
+    return file.arrayBuffer().then(function(buf){
+      return putFile('model?slug='+encodeURIComponent(slug)+'&name='+encodeURIComponent(name), buf, 'model/gltf-binary');
+    }).then(function(res){
+      $('#modelsrc').value=res.url; previewModel(); say('Model uploaded. Check the preview, then add it to the story.');
+    });
+  }).catch(function(err){say(err.message,true);});
+};
+$('#modelinsert').onclick=function(){
+  var src=safeModelSrc($('#modelsrc').value), posterRaw=$('#modelposter').value.trim(), poster=safePosterSrc(posterRaw), alt=$('#modelalt').value.trim().replace(/\\]/g,''), caption=$('#modelcaption').value.trim();
+  if(!src){say('Use a .glb or .gltf address on img.tjm.art, or a site path that starts with /.', true); return;}
+  if(posterRaw&&!poster){say('Poster must be a jpg, png, or webp on img.tjm.art, or a site path that starts with /.', true); return;}
+  if(!alt){say('Write the alt text for the 3D model first.', true); return;}
+  var spec=poster?src+'|'+poster:src;
+  var block='!['+alt+'](model:'+spec+')'+(caption?'\\n'+caption:'');
+  var gap=$('#body').value&&!$('#body').value.endsWith('\\n')?'\\n\\n':'';
+  $('#body').value=$('#body').value+gap+block+'\\n';
+  schedule();
+  say('3D model added to the story.');
+};
 $('#hero').onchange=function(){
   var id=$('#hero').value, file=files[id], slug=$('#slug').value;
   if(!file||!slug)return;
