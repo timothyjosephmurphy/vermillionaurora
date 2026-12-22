@@ -835,6 +835,15 @@ export const posts = [
     "imageUrl": ""
   },
   {
+    "id": "backfill-travel-guitar-sketch-2026-12-21",
+    "title": "Travel Guitar Sketch",
+    "scheduledAt": "2026-12-21T18:05:00-08:00",
+    "backfill": true,
+    "productUrl": "",
+    "text": "Travel Guitar Sketch. A short painting sketch on my road rig, my tiny Washburn Backpacker travel guitar, with my painting Hope, the Vermillion Aurora coming alive on the wall behind me.\n\nhttps://tjm.art/blog/travel-guitar-sketch/\n\n₿ preferred\n\nhttps://img.tjm.art/video/travel-guitar-sketch/travel-guitar-sketch-16x9.mp4",
+    "imageUrl": ""
+  },
+  {
     "id": "backfill-patterns-that-pattern-us-2026-12-21",
     "title": "The Patterns That Pattern Us",
     "scheduledAt": "2026-12-21T22:55:00-08:00",
