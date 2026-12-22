@@ -66,6 +66,25 @@ export const post = {
   </header>
   `,
   main: `
+    <figure class="model">
+      <model-viewer
+        src="https://img.tjm.art/blog/helix-inside-a-helix/helix-gallery-match.glb"
+        poster="https://img.tjm.art/blog/helix-inside-a-helix/closeup-on-spiral.jpg"
+        alt="TJ Murphy's 2008 inner helix sculpture: a vertical aluminum double-helix with ambigram-lettered rungs on a round flagstone dais, rotatable"
+        camera-controls
+        auto-rotate
+        camera-orbit="20deg 80deg 8m"
+        camera-target="0m 1.64m 0m"
+        field-of-view="30deg"
+        min-camera-orbit="auto auto 2m"
+        max-camera-orbit="auto auto 10m"
+        touch-action="pan-y"
+        shadow-intensity="1"
+        loading="lazy"
+        style="width:100%;height:480px;background:#111">
+      </model-viewer>
+      <figcaption>Drag to rotate, pinch or scroll to zoom. <a href="https://3dwarehouse.sketchup.com/model/78b2f0b5e26daf8046f9ad16668639a1/Meme-GeneBody-Soul-Sculpture-and-Setting" target="_blank" rel="noopener">Open the model on 3D Warehouse</a>.</figcaption>
+    </figure>
     <p>Back in 2008, in Cincinnati, a friend named Lindsay saw some ambigram banners I&#x27;d drawn that looked like DNA, and suggested I make a sculpture of them. That was all it took. I spent the summer in Google SketchUp, trying to turn those letters into something that could stand.</p>
     <p>The rungs of the helix carry front-back ambigrams, in the place where DNA would have nucleotides. Look through one side and you read MEME, or BODY. Walk around, and the same cutouts read GENE, or SOUL. The idea is that genes are the building blocks and instructions for bodies, and something similar can be said of memes and souls, in the secular sense: soul as mind, mind as the collection of patterns that make a person. Memes and genes as analogs and opposites, bodies and souls the same way.</p>
     <p>It was a Hofstadter project at heart, inspired especially by <em>Gödel, Escher, Bach</em> and <em>Metamagical Themas</em>.</p>
@@ -106,25 +125,6 @@ export const post = {
       <figcaption>Chuck Ginnever&#x27;s Daedalus (1972) at the University of Michigan Law Quad, photographed in 2010.</figcaption>
     </figure>
     <p>The SketchUp model has been sitting in 3D Warehouse since that October. I&#x27;m bringing it into <a href="https://tjm.art/play/?room=h8">the 3D gallery on tjm.art</a>, so you can walk around it while it turns.</p>
-    <figure class="model">
-      <model-viewer
-        src="https://img.tjm.art/blog/helix-inside-a-helix/helix-gallery-match.glb"
-        poster="https://img.tjm.art/blog/helix-inside-a-helix/closeup-on-spiral.jpg"
-        alt="TJ Murphy's 2008 inner helix sculpture: a vertical aluminum double-helix with ambigram-lettered rungs on a round flagstone dais, rotatable"
-        camera-controls
-        auto-rotate
-        camera-orbit="20deg 80deg 8m"
-        camera-target="0m 1.64m 0m"
-        field-of-view="30deg"
-        min-camera-orbit="auto auto 2m"
-        max-camera-orbit="auto auto 10m"
-        touch-action="pan-y"
-        shadow-intensity="1"
-        loading="lazy"
-        style="width:100%;height:480px;background:#111">
-      </model-viewer>
-      <figcaption>Drag to rotate, pinch or scroll to zoom. <a href="https://3dwarehouse.sketchup.com/model/78b2f0b5e26daf8046f9ad16668639a1/Meme-GeneBody-Soul-Sculpture-and-Setting" target="_blank" rel="noopener">Open the model on 3D Warehouse</a>.</figcaption>
-    </figure>
     <p>-TJ</p>
     {{signup}}
   `,
