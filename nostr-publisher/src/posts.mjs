@@ -833,6 +833,15 @@ export const posts = [
     "productUrl": "",
     "text": "Guitar Sketch III. A short improvisation, and my painting Sunrise in El Zonte coming to life on the wall behind me.\n\nhttps://tjm.art/paintings/sunrise-in-el-zonte-large/\n\n₿ preferred\n\nhttps://img.tjm.art/video/guitar-sketch-iii/guitar-sketch-iii-v3-1080p.mp4",
     "imageUrl": ""
+  },
+  {
+    "id": "backfill-patterns-that-pattern-us-2026-12-21",
+    "title": "The Patterns That Pattern Us",
+    "scheduledAt": "2026-12-21T22:55:00-08:00",
+    "backfill": true,
+    "productUrl": "",
+    "text": "\"The Patterns That Pattern Us\": a 4-ft steel double helix of laser-cut ambigrams, designed in 2008.\n\nBodies are made of genes, and patterned by them. Our souls are patterned by our memes. MEME or SOUL from one side; GENE or BODY from the other, like DNA base pairs.\n\nAnother layer: read three rungs at a time, in triplet codons like DNA, the ambigrams spell the formula of a helix: xt=cost,yt=sint,zt=t. A helix built from a message spelling the equation of a helix.\n\nThe full story, with an interactive 3D viewer you can turn yourself to watch one word become another:\n\nhttps://tjm.art/blog/the-patterns-that-pattern-us/\n\n₿ preferred",
+    "imageUrl": "https://img.tjm.art/blog/the-patterns-that-pattern-us/social.jpg"
   }
 
 ];

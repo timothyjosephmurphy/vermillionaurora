@@ -171,18 +171,22 @@ test('test note includes painting link, Nostr attribution and image', () => {
   assert.equal(scheduledSeconds(fixture[0]), Math.floor(Date.parse(fixture[0].scheduledAt) / 1000));
 });
 
-test('backfill: 63 missing X posts plus Guitar Sketch II and Guitar Sketch III, oldest first, ids unique', () => {
-  assert.equal(backfill.length, 65);
+test('backfill: 63 missing X posts plus Guitar Sketch II, Guitar Sketch III and The Patterns That Pattern Us, oldest first, ids unique', () => {
+  assert.equal(backfill.length, 66);
   assert.equal(new Set(allPosts.map(post => post.id)).size, allPosts.length);
   assert.ok(backfill.every(post => post.id.startsWith('backfill-')));
   const times = backfill.map(post => Date.parse(post.scheduledAt));
   assert.deepEqual(times, [...times].sort((a, b) => a - b));
-  const gs = backfill.at(-2);
+  const gs = backfill.at(-3);
   assert.equal(gs.id, 'backfill-guitar-sketch-ii-2026-12-15');
   assert.equal(gs.text, "Guitar Sketch II. That's me on guitar, with my paintings coming alive between the shots: a flamenco guitarist, Bell Rock in Sedona, a Mayan Warrior, and a sunset over the Twelve Apostles. Watercolor, a little psychedelia, and the music. More of my paintings at tjm.art/paintings/\n\nhttps://img.tjm.art/video/guitar-sketch-ii/guitar-sketch-ii-1080p.mp4");
-  const gs3 = backfill.at(-1);
+  const gs3 = backfill.at(-2);
   assert.equal(gs3.id, 'backfill-guitar-sketch-iii-2026-12-16');
   assert.equal(gs3.text, "Guitar Sketch III. A short improvisation, and my painting Sunrise in El Zonte coming to life on the wall behind me.\n\nhttps://tjm.art/paintings/sunrise-in-el-zonte-large/\n\n₿ preferred\n\nhttps://img.tjm.art/video/guitar-sketch-iii/guitar-sketch-iii-v3-1080p.mp4");
+  const ptpu = backfill.at(-1);
+  assert.equal(ptpu.id, 'backfill-patterns-that-pattern-us-2026-12-21');
+  assert.equal(ptpu.text, "\"The Patterns That Pattern Us\": a 4-ft steel double helix of laser-cut ambigrams, designed in 2008.\n\nBodies are made of genes, and patterned by them. Our souls are patterned by our memes. MEME or SOUL from one side; GENE or BODY from the other, like DNA base pairs.\n\nAnother layer: read three rungs at a time, in triplet codons like DNA, the ambigrams spell the formula of a helix: xt=cost,yt=sint,zt=t. A helix built from a message spelling the equation of a helix.\n\nThe full story, with an interactive 3D viewer you can turn yourself to watch one word become another:\n\nhttps://tjm.art/blog/the-patterns-that-pattern-us/\n\n₿ preferred");
+  assert.equal(ptpu.imageUrl, 'https://img.tjm.art/blog/the-patterns-that-pattern-us/social.jpg');
 });
 
 test('backfill: entries dated before activation are due, older campaign entries are not, and delivered ones never repeat', () => {
