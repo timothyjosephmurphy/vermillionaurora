@@ -12,11 +12,13 @@
   if (clips.length < 1 || layers.length < 2) return;
 
   const FADE_MS = 1200;
-  const PRELOAD_REMAINING_S = 2.4;
-  let at = 0, front = 0, fading = false, timer = null;
+  const FADE_BUFFER_S = 0.5;
+  const PRELOAD_REMAINING_S = 3;
+  let at = 0, front = 0, fading = false, timer = null, raf = 0;
 
   const clipAt = i => clips[(i + clips.length) % clips.length];
   const sourcesMatch = (video, clip) => video.dataset.clip === clip.id;
+  const fadeLeadS = () => FADE_MS / 1000 + FADE_BUFFER_S;
 
   function arm(video) {
     video.muted = true;
@@ -29,6 +31,8 @@
 
   function setClip(video, clip) {
     if (sourcesMatch(video, clip) && video.querySelector('source')) return;
+    // Never swap sources on a visible layer: load() clears the current frame.
+    if (Number(getComputedStyle(video).opacity) > 0.02) return;
     video.pause();
     video.removeAttribute('src');
     video.replaceChildren();
@@ -53,6 +57,7 @@
 
   function showPosterOnly() {
     clearTimeout(timer);
+    cancelAnimationFrame(raf);
     fading = false;
     box.classList.remove('is-playing');
     layers.forEach(video => {
@@ -60,6 +65,7 @@
       video.removeAttribute('autoplay');
       video.classList.remove('is-active');
       video.style.zIndex = '';
+      video.style.transition = '';
     });
     if (poster) poster.style.opacity = '';
   }
@@ -69,15 +75,34 @@
   }
 
   function preloadNext() {
-    if (motion.matches || clips.length < 2) return;
+    if (motion.matches || clips.length < 2 || fading) return;
     setClip(layers[1 - front], clipAt(at + 1));
   }
 
-  function whenReady(video, done) {
-    if (video.readyState >= 2) return done();
-    const ready = () => { video.removeEventListener('canplay', ready); video.removeEventListener('loadeddata', ready); done(); };
-    video.addEventListener('canplay', ready);
-    video.addEventListener('loadeddata', ready);
+  function whenPainted(video, done) {
+    let finished = false;
+    const finish = () => { if (finished) return; finished = true; done(); };
+    const afterPlaying = () => {
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        video.requestVideoFrameCallback(() => finish());
+        setTimeout(finish, 280);
+      } else {
+        finish();
+      }
+    };
+    if (!video.paused && video.readyState >= 2) return afterPlaying();
+    video.addEventListener('playing', afterPlaying, {once: true});
+    setTimeout(() => { if (!finished && video.readyState >= 2) afterPlaying(); }, 900);
+  }
+
+  function hideOutgoing(outgoing, incoming) {
+    outgoing.style.transition = 'none';
+    outgoing.classList.remove('is-active');
+    outgoing.pause();
+    outgoing.style.zIndex = '1';
+    incoming.style.zIndex = '2';
+    outgoing.offsetWidth;
+    outgoing.style.transition = '';
   }
 
   function advance() {
@@ -87,35 +112,47 @@
     const incoming = layers[1 - front];
     const outgoing = layers[front];
     setClip(incoming, clipAt(next));
-    whenReady(incoming, () => {
+    play(incoming);
+    whenPainted(incoming, () => {
       if (motion.matches) { fading = false; return showPosterOnly(); }
-      play(incoming);
       incoming.style.zIndex = '2';
       outgoing.style.zIndex = '1';
       incoming.classList.add('is-active');
       front = 1 - front;
       at = next;
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        outgoing.classList.remove('is-active');
-        outgoing.pause();
-        outgoing.style.zIndex = '';
-        incoming.style.zIndex = '';
-        try { outgoing.currentTime = 0; } catch {}
+      let settled = false;
+      const settle = () => {
+        if (settled) return;
+        settled = true;
+        incoming.removeEventListener('transitionend', onFadeEnd);
+        hideOutgoing(outgoing, incoming);
         fading = false;
         preloadNext();
-      }, FADE_MS);
+      };
+      const onFadeEnd = event => {
+        if (event.target !== incoming || (event.propertyName && event.propertyName !== 'opacity')) return;
+        settle();
+      };
+      incoming.addEventListener('transitionend', onFadeEnd);
+      timer = setTimeout(settle, FADE_MS + 80);
     });
   }
 
-  function onTime(event) {
-    const video = event.currentTarget;
+  function maybeAdvance(video) {
     if (video !== layers[front] || fading || motion.matches || document.hidden) return;
     const duration = video.duration;
     if (!Number.isFinite(duration) || duration <= 0) return;
     const remaining = duration - video.currentTime;
     if (remaining <= PRELOAD_REMAINING_S) preloadNext();
-    if (remaining <= FADE_MS / 1000 + 0.08) advance();
+    if (remaining <= fadeLeadS()) advance();
+  }
+
+  function onTime(event) { maybeAdvance(event.currentTarget); }
+
+  function tick() {
+    maybeAdvance(layers[front]);
+    raf = requestAnimationFrame(tick);
   }
 
   function start() {
@@ -125,13 +162,18 @@
     active.classList.add('is-active');
     play(active);
     preloadNext();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
   }
 
   layers.forEach(video => {
     arm(video);
     video.addEventListener('playing', markPlaying);
     video.addEventListener('timeupdate', onTime);
-    video.addEventListener('ended', () => { if (video === layers[front]) advance(); });
+    video.addEventListener('ended', () => {
+      if (video !== layers[front] || fading) return;
+      advance();
+    });
     video.addEventListener('error', () => {
       if (video !== layers[front] || clips.length < 2) return;
       clips.splice(at, 1);

@@ -88,5 +88,34 @@ try {
   assert(reduced.paused, 'reduced motion: videos do not play');
   assert.equal(reduced.playing, false, 'reduced motion: poster is not replaced by playback');
   await ctx.close();
+  const cycle = await browser.newContext({viewport: {width: 1280, height: 800}}), cyclePage = await cycle.newPage();
+  await cyclePage.addInitScript(() => {
+    window.__heroFaults = [];
+    const watch = () => {
+      document.querySelectorAll('.hero-video').forEach((video, layer) => {
+        ['ended', 'emptied', 'loadstart', 'seeking'].forEach(type => {
+          video.addEventListener(type, () => {
+            const opacity = Number(getComputedStyle(video).opacity);
+            if (opacity > 0.05) window.__heroFaults.push({type, layer, opacity, clip: video.dataset.clip, currentTime: video.currentTime});
+          });
+        });
+      });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
+  });
+  await cyclePage.goto(origin + '/', {waitUntil: 'load'});
+  await cyclePage.waitForFunction(() => document.querySelector('.hero-slideshow')?.classList.contains('is-playing'), null, {timeout: 15000}).catch(() => {});
+  const seen = new Set();
+  const started = Date.now();
+  while (Date.now() - started < 22000 && seen.size < 3) {
+    const clip = await cyclePage.evaluate(() => [...document.querySelectorAll('.hero-video')].find(v => v.classList.contains('is-active'))?.dataset.clip || '');
+    if (clip) seen.add(clip);
+    await cyclePage.waitForTimeout(200);
+  }
+  const faults = await cyclePage.evaluate(() => window.__heroFaults || []);
+  assert(seen.size >= 2, `hero cycled through multiple clips (${[...seen].join(', ')})`);
+  assert.deepEqual(faults, [], `hero layers stayed stable while visible: ${JSON.stringify(faults)}`);
+  await cycle.close();
   console.log('home hero ok');
 } finally { await browser.close(); server.close(); }
