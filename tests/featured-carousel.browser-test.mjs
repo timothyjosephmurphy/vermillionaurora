@@ -60,6 +60,8 @@ try {
     assert(s.heroTop >= 0 && s.heroTop < 140, `${name}: hero right under the header (${s.heroTop})`);
     assert.equal(s.clips, 8, `${name}: eight animated painting clips`);
     assert.equal(s.clipIds[0], '01-sunrise-el-zonte', `${name}: sunrise poster leads the cycle`);
+    const hope = JSON.parse(await page.locator('.hero-slideshow').getAttribute('data-hero-clips'))[6];
+    assert.deepEqual(hope, {id:'07-hope-vermillion-aurora', webm:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.webm', mp4:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.mp4', poster:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora-poster.webp'}, `${name}: trimmed Hope clip uses hero/v2`);
     assert.match(s.poster, /\/hero\/v1\/01-sunrise-el-zonte-poster\.webp$/, `${name}: LCP poster`);
     assert.equal(s.posterPriority, 'high', `${name}: poster fetchpriority`);
     assert.equal(s.videos, 2, `${name}: two video layers`);

@@ -36,9 +36,11 @@ const featured=availablePaintings[0]||homePaintings[0];
 // Hero background: TJ's animated paintings cycle full-bleed from R2. The first poster is the LCP;
 // later clips load only as they are about to play. Files stay on img.tjm.art — never in this repo.
 const HERO_ORIGIN='https://img.tjm.art/hero/v1';
-const HERO_CLIPS=['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles','07-hope-vermillion-aurora','08-strawberry-point-1'].map(id=>id==='08-strawberry-point-1'
-  ?{id,webm:'https://img.tjm.art/hero/v2/08-strawberry-point-1.webm?v=2',mp4:'https://img.tjm.art/hero/v2/08-strawberry-point-1.mp4?v=2',poster:'https://img.tjm.art/hero/v2/08-strawberry-point-1-poster.webp?v=2'}
-  :{id,webm:`${HERO_ORIGIN}/${id}.webm`,mp4:`${HERO_ORIGIN}/${id}.mp4`,poster:`${HERO_ORIGIN}/${id}-poster.webp`});
+const HERO_V2={
+  '07-hope-vermillion-aurora':{webm:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.webm',mp4:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.mp4',poster:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora-poster.webp'},
+  '08-strawberry-point-1':{webm:'https://img.tjm.art/hero/v2/08-strawberry-point-1.webm?v=2',mp4:'https://img.tjm.art/hero/v2/08-strawberry-point-1.mp4?v=2',poster:'https://img.tjm.art/hero/v2/08-strawberry-point-1-poster.webp?v=2'},
+};
+const HERO_CLIPS=['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles','07-hope-vermillion-aurora','08-strawberry-point-1'].map(id=>({id,...(HERO_V2[id]||{webm:`${HERO_ORIGIN}/${id}.webm`,mp4:`${HERO_ORIGIN}/${id}.mp4`,poster:`${HERO_ORIGIN}/${id}-poster.webp`})}));
 const HERO_FIRST=HERO_CLIPS[0];
 import { person, website, ld } from '../data/structured-data.mjs';
 import { printsFromLabel, showBuy, lowestPrintPrice } from '../data/card-commerce.mjs';
