@@ -49,6 +49,17 @@ A story can play an mp4 with a poster still. Both files must already be in the `
 
 File names are plain lowercase letters, digits, dot, dash, and underscore. The video ends in `.mp4` or `.webm`. The poster ends in `.jpg`, `.png`, or `.webp`. It renders as `<video controls playsinline preload="metadata" poster=…>`. Alt text is required. Anything else renders as plain text, not a player.
 
+## 3D model
+
+A story can embed an interactive `.glb` or `.gltf` with Google's `<model-viewer>`. The file must already be on `https://img.tjm.art/…` or a site path that starts with `/`. In the browser editor, **Insert 3D Model** uploads a `.glb` to `blog/<slug>/` or accepts a pasted R2 URL, then writes the block. In markdown:
+
+```markdown
+![What the model shows, for screen readers](model:https://img.tjm.art/blog/<slug>/piece.glb|https://img.tjm.art/blog/<slug>/poster.jpg)
+Drag to rotate, pinch or scroll to zoom.
+```
+
+The `|poster` is optional. The next line is an optional caption. The renderer emits `<figure class="model"><model-viewer …>` with camera controls, auto-rotate, lazy loading, a 560px-tall viewer, and a `#1b1d22` background. `/blog/vendor/model-viewer-4.4.0.min.js` is added only on stories that contain a model. A pasted `<figure class="model">` block is accepted and rewritten to that same markup. Other hosts and unsafe URLs render as plain text, not a viewer.
+
 ## Upload a draft
 
 ```bash
@@ -88,6 +99,7 @@ All of these need `Authorization: Bearer <BLOG_API_TOKEN>`. A wrong token is ref
 | `PUT /blog-admin/api/photo?...` | One already-resized WebP. The Worker does not resize. |
 | `POST /blog-admin/api/photo/done` | Record the photo after every size is uploaded. |
 | `PUT /blog-admin/api/social?slug=` | The 1200×630 JPEG. |
+| `PUT /blog-admin/api/model?slug=&name=` | One `.glb` stored at `blog/<slug>/<name>` and served from `https://img.tjm.art`. |
 
 `POST /blog-admin/api/save` with `"publish": true` also publishes, after the same checks. If the checks fail, the story stays a draft and the response says why.
 

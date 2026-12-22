@@ -46,6 +46,19 @@ function inline(source, photos, bust) {
 const VIDEO_FILE = /^[a-z0-9][a-z0-9._-]{0,80}\.(mp4|webm)$/;
 const POSTER_FILE = /^[a-z0-9][a-z0-9._-]{0,80}\.(jpg|jpeg|png|webp)$/;
 const SLUG = /^[a-z0-9-]+$/;
+const MODEL_PATH = /^\/[A-Za-z0-9._~/-]+\.(glb|gltf)$/i;
+const POSTER_PATH = /^\/[A-Za-z0-9._~/-]+\.(jpe?g|png|webp)$/i;
+const MODEL_HOST = /^https:\/\/img\.tjm\.art\/[A-Za-z0-9._~/-]+\.(glb|gltf)$/i;
+const POSTER_HOST = /^https:\/\/img\.tjm\.art\/[A-Za-z0-9._~/-]+\.(jpe?g|png|webp)$/i;
+const SAFE_QUERY = /^\?[A-Za-z0-9._~=&%-]*$/;
+export const MODEL_VIEWER_SRC = '/blog/vendor/model-viewer-4.4.0.min.js';
+export const MODEL_VIEWER_SCRIPT = `<script type="module" src="${MODEL_VIEWER_SRC}"></script>`;
+export const MODEL_STYLE = `
+    figure.model{margin:36px 0;background:#1b1d22}
+    figure.model model-viewer{display:block;width:100%;height:560px;background:#1b1d22}
+    figure.model figcaption{font-size:.82rem;line-height:1.45;color:var(--muted);margin-top:8px;text-align:left}
+    @media(max-width:700px){figure.model{margin:28px -19px}figure.model model-viewer{height:min(560px,70vh)}}
+  `;
 
 // ![alt](video:clip.mp4|poster.jpg) names two files already stored under blog/<slug>/ in tjm-images.
 export function videoFigure(slug, alt, spec, bust) {
@@ -54,6 +67,83 @@ export function videoFigure(slug, alt, spec, bust) {
   const src = srcOf(`blog/${slug}/${file}`, bust);
   const still = srcOf(`blog/${slug}/${poster}`, bust);
   return `<figure class="photo video"><video controls playsinline preload="metadata" poster="${esc(still)}" src="${esc(src)}" aria-label="${esc(alt)}"></video></figure>`;
+}
+
+function splitSafeUrl(raw) {
+  const url = String(raw || '').trim();
+  if (!url || /[\s<>"'\\]/.test(url) || url.includes('..') || url.includes('//', 8)) return null;
+  const q = url.indexOf('?');
+  if (q < 0) return { path: url, href: url };
+  const path = url.slice(0, q);
+  const query = url.slice(q);
+  if (!SAFE_QUERY.test(query)) return null;
+  return { path, href: url };
+}
+
+export function safeModelUrl(raw) {
+  const parts = splitSafeUrl(raw);
+  if (!parts) return '';
+  if (MODEL_HOST.test(parts.path) || (MODEL_PATH.test(parts.path) && !parts.path.startsWith('//'))) return parts.href;
+  return '';
+}
+
+export function safePosterUrl(raw) {
+  const url = String(raw || '').trim();
+  if (!url) return '';
+  const parts = splitSafeUrl(url);
+  if (!parts) return '';
+  if (POSTER_HOST.test(parts.path) || (POSTER_PATH.test(parts.path) && !parts.path.startsWith('//'))) return parts.href;
+  return '';
+}
+
+function attr(tag, name) {
+  const match = String(tag || '').match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'));
+  return match ? (match[1] ?? match[2] ?? match[3] ?? '') : '';
+}
+
+function captionFromHtml(html) {
+  return String(html || '')
+    .replace(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Pasted <figure class="model"> blocks become the shortcode so blank lines inside
+// the figure cannot split the markdown renderer.
+export function collapseModelFigures(md) {
+  return String(md || '').replace(/<figure\b[^>]*\bclass\s*=\s*["'][^"']*\bmodel\b[^"']*["'][^>]*>[\s\S]*?<\/figure>/gi, block => {
+    const viewer = block.match(/<model-viewer\b[^>]*>/i)?.[0] || '';
+    const src = attr(viewer, 'src');
+    const poster = attr(viewer, 'poster');
+    const alt = attr(viewer, 'alt').replace(/]/g, '');
+    const caption = captionFromHtml(block.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1] || '');
+    if (!src || !alt) return block;
+    const spec = poster ? `${src}|${poster}` : src;
+    return caption ? `![${alt}](model:${spec})\n${caption}` : `![${alt}](model:${spec})`;
+  });
+}
+
+export function modelFigure(alt, spec, caption, photos, bust) {
+  const text = String(alt || '').trim();
+  const [rawSrc, rawPoster] = String(spec || '').split('|');
+  const src = safeModelUrl(rawSrc);
+  const poster = rawPoster ? safePosterUrl(rawPoster) : '';
+  if (!text || !src || (rawPoster && !poster)) return `<p>${esc(text || '3D model')}</p>`;
+  const posterAttr = poster ? ` poster="${esc(poster)}"` : '';
+  const captionHtml = String(caption || '').trim()
+    ? `<figcaption>${inline(String(caption).trim(), photos || new Map(), bust || '')}</figcaption>`
+    : '';
+  return `<figure class="model"><model-viewer src="${esc(src)}"${posterAttr} alt="${esc(text)}" camera-controls auto-rotate camera-orbit="20deg 80deg auto" min-camera-orbit="auto auto 50%" max-camera-orbit="auto auto 200%" touch-action="pan-y" shadow-intensity="1" loading="lazy" style="width:100%;height:560px;background:#1b1d22"></model-viewer>${captionHtml}</figure>`;
+}
+
+export function storyHasModel(html) {
+  return /<model-viewer\b/i.test(String(html || ''));
 }
 
 function figure(photo, alt, eager, bust) {
@@ -69,7 +159,7 @@ function figure(photo, alt, eager, bust) {
 
 export function renderMarkdown(md, photos, { eagerFirst = true, cacheBust = '', slug = '' } = {}) {
   const byId = new Map((photos || []).map(photo => [photo.id, photo]));
-  const blocks = String(md || '').replace(/\r\n/g, '\n').trim().split(/\n\s*\n/);
+  const blocks = collapseModelFigures(String(md || '').replace(/\r\n/g, '\n')).trim().split(/\n\s*\n/);
   let first = eagerFirst;
   const out = [];
   for (const block of blocks) {
@@ -86,6 +176,13 @@ export function renderMarkdown(md, photos, { eagerFirst = true, cacheBust = '', 
     const onlyVideo = trimmed.match(/^!\[([^\]]*)\]\(video:([^)\s]+)\)$/);
     if (onlyVideo) {
       out.push(videoFigure(slug, onlyVideo[1], onlyVideo[2], ''));
+      first = false;
+      continue;
+    }
+    const modelLines = trimmed.split('\n');
+    const onlyModel = modelLines[0].match(/^!\[([^\]]*)\]\(model:([^)\s]+)\)$/);
+    if (onlyModel) {
+      out.push(modelFigure(onlyModel[1], onlyModel[2], modelLines.slice(1).join('\n'), byId, cacheBust));
       first = false;
       continue;
     }

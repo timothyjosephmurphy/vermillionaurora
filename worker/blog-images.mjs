@@ -2,6 +2,7 @@
 // file and the key, then writes tjm-images under blog/<slug>/.
 export const IMAGE_ORIGIN = 'https://img.tjm.art';
 export const MAX_IMAGE_BYTES = 8_000_000;
+export const MAX_MODEL_BYTES = 40_000_000;
 const WIDTHS = [480, 960, 1600];
 
 export function variantWidths(natural) {
@@ -23,6 +24,20 @@ export function photoKey(slug, base, hash, width) {
 
 export function socialKey(slug) {
   return `blog/${slug}/social.jpg`;
+}
+
+export function validModelName(name) {
+  return typeof name === 'string' && /^[a-z0-9][a-z0-9._-]{0,80}\.glb$/.test(name);
+}
+
+export function modelKey(slug, name) {
+  return `blog/${slug}/${name}`;
+}
+
+export function isGlb(bytes) {
+  const b = new Uint8Array(bytes);
+  if (b.byteLength < 12) return false;
+  return b[0] === 0x67 && b[1] === 0x6c && b[2] === 0x54 && b[3] === 0x46;
 }
 
 export function validSlug(slug) {

@@ -3,7 +3,7 @@ import { renderArticle } from '../src/content/blog/shell.mjs';
 import { logStyle } from '../src/content/blog/styles.mjs';
 import { blogPostingScript, polish } from '../src/content/blog/seo.mjs';
 import { IMAGE_ORIGIN } from './blog-images.mjs';
-import { hasH1Heading, renderMarkdown } from './blog-markdown.mjs';
+import { hasH1Heading, MODEL_STYLE, MODEL_VIEWER_SCRIPT, renderMarkdown, storyHasModel } from './blog-markdown.mjs';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -30,6 +30,7 @@ export function renderStory(post, photos, { noindex = false } = {}) {
   const modified = String(post.updated_at || '').slice(0, 10);
   const description = post.summary || post.title;
   const body = renderMarkdown(post.body_md, photos, { cacheBust: bust, slug });
+  const hasModel = storyHasModel(body);
   const head = [
     `<title>${esc(post.title)} | TJ Murphy</title>`,
     `<meta name="description" content="${esc(description)}">`,
@@ -52,6 +53,7 @@ export function renderStory(post, photos, { noindex = false } = {}) {
     social ? `<meta name="twitter:image" content="${esc(social)}">` : '',
     '<meta name="theme-color" content="#fff">',
     '<link href="/fonts/fonts.css" rel="stylesheet">',
+    hasModel ? MODEL_VIEWER_SCRIPT : '',
   ].filter(Boolean).join('\n  ');
   const between = `\n  <header class="hero">\n    <h1>${esc(post.title)}</h1>\n    <p class="byline">By TJ Murphy · <time datetime="${esc(day)}">${esc(formatDate(day))}</time></p>\n  </header>\n  `;
   const html = renderArticle({
@@ -60,7 +62,7 @@ export function renderStory(post, photos, { noindex = false } = {}) {
     between,
     main: `\n    ${body}\n    {{signup}}\n  `,
     afterFooter: '\n',
-  }, logStyle);
+  }, hasModel ? logStyle + MODEL_STYLE : logStyle);
   const polished = polish(html);
   const ld = noindex ? '' : blogPostingScript(polished, url);
   return ld ? polished.replace(/<\/head>/i, `${ld}</head>`) : polished;
