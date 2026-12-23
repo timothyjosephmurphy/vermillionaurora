@@ -108,7 +108,10 @@ test('home and product source keep the LCP image eager and preconnect early', ()
   const product = read('src/layouts/ProductLayout.astro');
   const painting = read('src/components/PaintingImage.astro');
   assert.match(home, /rel="preconnect" href="https:\/\/img\.tjm\.art" crossorigin/);
-  assert.match(home, /class="hero-slide is-active"[^>]*loading="eager"[^>]*fetchpriority="high"/);
+  assert.match(home, /class="hero-poster"[^>]*loading="eager"[^>]*fetchpriority="high"/);
+  assert.match(home, /01-sunrise-el-zonte/);
+  assert.match(home, /\$\{id\}-poster\.webp/);
+  assert.doesNotMatch(home, /painting-wall-peek/);
   assert.match(home, /src="script\.js" defer/);
   assert.match(product, /rel="preconnect" href="https:\/\/img\.tjm\.art" crossorigin/);
   assert.match(painting, /loading="eager"[^>]*fetchpriority="high"/);
@@ -120,9 +123,13 @@ test('built home and product ship one hashed stylesheet, deferred scripts, and a
   const homeHtml = readFileSync('dist/index.html', 'utf8');
   const home = load(homeHtml);
   assert.ok(home('link[rel="preconnect"][href="https://img.tjm.art"]').length, 'home preconnect');
-  const hero = home('.hero-slide.is-active');
+  const hero = home('.hero-poster');
   assert.equal(hero.attr('loading'), 'eager');
   assert.equal(hero.attr('fetchpriority'), 'high');
+  assert.match(hero.attr('src') || '', /\/hero\/v1\/01-sunrise-el-zonte-poster\.webp$/);
+  assert.equal(home('#painting-wall-peek').length, 0);
+  assert.equal(home('.hero-slideshow .hero-video').length, 2);
+  assert.equal(home('.hero-slideshow video[muted][playsinline]').length, 2);
   const blocking = home('link[rel="stylesheet"]').filter((_, el) => {
     const media = home(el).attr('media');
     return !media || media === 'all';

@@ -60,7 +60,7 @@ for(const profile of profiles){
     }
     if(url.hostname==='btcpay.example.test')return route.fulfill({contentType:'text/html',body:'<h1>BTCPay</h1>'});
     if(url.hostname==='web.squarecdn.com')return route.fulfill({contentType:'application/javascript',body:"window.Square={payments:()=>({card:async()=>({attach:async()=>{},tokenize:async()=>({status:'OK',token:'cnon:test'})}),paymentRequest:r=>r,applePay:async()=>{throw Error('no')},googlePay:async()=>{throw Error('no')}})};"});
-    if(url.hostname==='img.tjm.art'){const f=path.join(root,decodeURIComponent(url.pathname));return fs.existsSync(f)&&fs.statSync(f).isFile()?route.fulfill({body:fs.readFileSync(f),contentType:types[path.extname(f)]||'application/octet-stream'}):route.fulfill({status:404});}
+    if(url.hostname==='img.tjm.art'){const f=path.join(root,decodeURIComponent(url.pathname));if(fs.existsSync(f)&&fs.statSync(f).isFile())return route.fulfill({body:fs.readFileSync(f),contentType:types[path.extname(f)]||'application/octet-stream'});if(url.pathname.startsWith('/hero/'))return route.continue();return route.fulfill({status:404});}
     if(url.hostname!==new URL(origin).hostname)return route.abort();
     const file=path.join(root,decodeURIComponent(url.pathname),url.pathname.endsWith('/')?'index.html':'');
     if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({body:fs.readFileSync(file),contentType:types[path.extname(file)]||'application/octet-stream'});
