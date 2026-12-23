@@ -12,7 +12,7 @@ try {
   const url=new URL(route.request().url());
   if(url.pathname==='/inventory/status'){const ids=url.searchParams.get('ids').split(',');return route.fulfill({headers:{'Access-Control-Allow-Origin':origin},json:{version:catalogVersion,availability:Object.fromEntries(ids.map(id=>[id,allSold?'sold':['painting-portrait-in-green','painting-moonlit-water','paul-murphy-painting-1'].includes(id)?status:byId[id]?.listing.status||'available']))}});}
   // Display images live on img.tjm.art (R2); serve the same files from the local build.
-  if(url.hostname==='img.tjm.art'){const f='dist'+decodeURIComponent(url.pathname);return fs.existsSync(f)?route.fulfill({body:fs.readFileSync(f),contentType:'image/webp'}):route.fulfill({status:404});}
+  if(url.hostname==='img.tjm.art'){const f='dist'+decodeURIComponent(url.pathname);if(fs.existsSync(f))return route.fulfill({body:fs.readFileSync(f),contentType:'image/webp'});if(url.pathname.startsWith('/hero/'))return route.continue();return route.fulfill({status:404});}
   if(url.hostname!==new URL(origin).hostname)return route.abort();
   // Approved testimonials come from the Worker at request time; the static preview has none.
   if(url.pathname==='/testimonials/api/approved')return route.fulfill({json:{testimonials:[]}});
@@ -51,7 +51,7 @@ try {
   for(const route of ['/','/gallery/','/gallery/available/','/exhibitions/paul-murphy/']){
    await page.goto(origin+route);await page.waitForTimeout(400);
    let problems=await page.evaluate(buyCueProblems);
-   if(route==='/'){assert.equal(await page.locator('.hero .featured-art').count(),1,'hero has the Strawberry Point card');assert.equal(await page.locator('.hero-slideshow .hero-slide').count(),2,'hero crossfade has two layers');}
+   if(route==='/'){assert.equal(await page.locator('.hero .featured-art').count(),1,'hero has the Strawberry Point card');assert.equal(await page.locator('.hero-slideshow .hero-video').count(),2,'hero crossfade has two video layers');assert.equal(await page.locator('#painting-wall-peek').count(),0,'homepage no longer opens on the painting wall peek');}
    assert.deepEqual([...new Set(problems)],[],`${route} at ${width}px`);
   }
  }

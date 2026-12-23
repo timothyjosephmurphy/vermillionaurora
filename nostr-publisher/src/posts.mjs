@@ -851,6 +851,15 @@ export const posts = [
     "productUrl": "",
     "text": "\"The Patterns That Pattern Us\": a 4-ft steel double helix of laser-cut ambigrams, designed in 2008.\n\nBodies are made of genes, and patterned by them. Our souls are patterned by our memes. MEME or SOUL from one side; GENE or BODY from the other, like DNA base pairs.\n\nAnother layer: read three rungs at a time, in triplet codons like DNA, the ambigrams spell the formula of a helix: xt=cost,yt=sint,zt=t. A helix built from a message spelling the equation of a helix.\n\nThe full story, with an interactive 3D viewer you can turn yourself to watch one word become another:\n\nhttps://tjm.art/blog/the-patterns-that-pattern-us/\n\n₿ preferred",
     "imageUrl": "https://img.tjm.art/blog/the-patterns-that-pattern-us/social.jpg"
+  },
+  {
+    "id": "backfill-travel-guitar-sketch-v2-2026-12-22",
+    "title": "Travel Guitar Sketch updated cut",
+    "scheduledAt": "2026-12-22T00:31:53-08:00",
+    "backfill": true,
+    "productUrl": "",
+    "text": "Updated cut of Travel Guitar Sketch, with cleaner smoke-mask transitions and a softer, steadier cymatic background. Played on my tiny Washburn Backpacker travel guitar, with my painting Hope, the Vermillion Aurora coming alive on the wall behind me. https://tjm.art/blog/travel-guitar-sketch/\n\nhttps://img.tjm.art/blog/travel-guitar-sketch/travel_guitar_sketch_smoke_mask_v2.mp4",
+    "imageUrl": ""
   }
 
 ];
