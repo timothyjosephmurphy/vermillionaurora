@@ -79,7 +79,8 @@ export function publishProblems(post, photos) {
   const page = renderStory(post, photos);
   const titles = page.match(/<h1\b/gi) || [];
   if (titles.length !== 1) problems.push('The story needs exactly one title.');
-  if (!/<img\b/i.test(page)) problems.push('Add at least one photo in the story.');
+  // A story whose only media is an embedded video counts as having media.
+  if (!/<(img|video)\b/i.test(page)) problems.push('Add at least one photo in the story.');
   if (/<img\b[^>]*\salt=""/.test(page)) problems.push('Every photo needs alt text.');
   return problems;
 }
