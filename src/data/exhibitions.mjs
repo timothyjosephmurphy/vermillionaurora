@@ -13,10 +13,10 @@ export const exhibitions = [
     ] },
   { slug: 'woodinville-sip-and-stroll', title: 'Woodinville Arts Alliance 2026 Sip & Stroll', year: 'Nov 13–15, 2026', type: 'Group show',
     venue: 'The Winemakers Reserve', location: 'Woodinville, Washington',
-    image: '/display/strawberry-point-2-d1401313.jpg', alt: 'Strawberry Point Backpacking Trip #2, Third Place Overall at the Woodinville Sip & Stroll',
+    image: '/display/strawberry-point-1.jpg', alt: 'Strawberry Point Backpacking Trip #1, Third Place Overall at the Woodinville Sip & Stroll',
     contain: true,
     related: [
-      { href: '/paintings/strawberry-point-2/', label: 'Third Place Overall for the watercolor Strawberry Point Backpacking Trip #2' },
+      { href: '/paintings/strawberry-point-1/', label: 'Third Place Overall for the watercolor Strawberry Point Backpacking Trip #1' },
       { href: '/blog/third-place-sip-and-stroll-ghost-gallery/', label: 'Third Place at the Sip & Stroll' },
     ] },
   { slug: 'bitcoin-film-festival-warsaw', title: 'Bitcoin Film Festival', year: '2026', type: 'Group show',

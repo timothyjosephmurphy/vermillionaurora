@@ -1,22 +1,22 @@
 export const post = {
   slug: 'third-place-sip-and-stroll-ghost-gallery',
   headMeta: `<title>Third Place at the Sip &amp; Stroll, Plus a Show at Ghost Gallery | TJ Murphy</title>
-  <meta name="description" content="Strawberry Point Backpacking Trip #2 took third place overall at the Woodinville Arts Alliance Sip &amp; Stroll, and three small paintings from the series are in Ghost Gallery’s Holiday Mini Art Exhibit.">
+  <meta name="description" content="Strawberry Point Backpacking Trip #1 took third place overall at the Woodinville Arts Alliance Sip &amp; Stroll, and three small paintings from the series are in Ghost Gallery’s Holiday Mini Art Exhibit.">
   <link rel="canonical" href="https://tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/">
   <link rel="preconnect" href="https://img.tjm.art" crossorigin>
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="TJ Murphy">
   <meta property="og:title" content="Third Place at the Sip &amp; Stroll, Plus a Show at Ghost Gallery">
-  <meta property="og:description" content="Strawberry Point Backpacking Trip #2 took third place overall at the Woodinville Arts Alliance Sip &amp; Stroll, and three small paintings from the series are in Ghost Gallery’s Holiday Mini Art Exhibit.">
+  <meta property="og:description" content="Strawberry Point Backpacking Trip #1 took third place overall at the Woodinville Arts Alliance Sip &amp; Stroll, and three small paintings from the series are in Ghost Gallery’s Holiday Mini Art Exhibit.">
   <meta property="og:url" content="https://tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/">
   <meta property="og:image" content="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/og-third-place-sip-and-stroll-ghost-gallery.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Strawberry Point Backpacking Trip #2 on the wall at The Winemakers Reserve, with the 3rd place award pinned beside it">
+  <meta property="og:image:alt" content="Strawberry Point Backpacking Trip #1 on the wall at The Winemakers Reserve, with the 3rd place award pinned beside it">
   <meta property="article:published_time" content="2026-11-19">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Third Place at the Sip &amp; Stroll, Plus a Show at Ghost Gallery">
-  <meta name="twitter:description" content="Strawberry Point Backpacking Trip #2 took third place overall at the Woodinville Arts Alliance Sip &amp; Stroll, and three small paintings from the series are in Ghost Gallery’s Holiday Mini Art Exhibit.">
+  <meta name="twitter:description" content="Strawberry Point Backpacking Trip #1 took third place overall at the Woodinville Arts Alliance Sip &amp; Stroll, and three small paintings from the series are in Ghost Gallery’s Holiday Mini Art Exhibit.">
   <meta name="twitter:image" content="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/og-third-place-sip-and-stroll-ghost-gallery.jpg">
   <meta name="theme-color" content="#ffffff">
   <link href="/fonts/fonts.css" rel="stylesheet">
@@ -58,7 +58,7 @@ export const post = {
   <style>
     html,body{background:#fff}
   </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Third Place at the Sip & Stroll, Plus a Show at Ghost Gallery","description":"Strawberry Point Backpacking Trip #2 took third place overall at the Woodinville Arts Alliance Sip & Stroll, and three small paintings from the series are in Ghost Gallery’s Holiday Mini Art Exhibit.","datePublished":"2026-11-19","image":"https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/og-third-place-sip-and-stroll-ghost-gallery.jpg","author":{"@type":"Person","name":"TJ Murphy","url":"https://tjm.art/about/"},"publisher":{"@type":"Organization","name":"Vermillion Aurora Productions","url":"https://tjm.art/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Third Place at the Sip & Stroll, Plus a Show at Ghost Gallery","description":"Strawberry Point Backpacking Trip #1 took third place overall at the Woodinville Arts Alliance Sip & Stroll, and three small paintings from the series are in Ghost Gallery’s Holiday Mini Art Exhibit.","datePublished":"2026-11-19","image":"https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/og-third-place-sip-and-stroll-ghost-gallery.jpg","author":{"@type":"Person","name":"TJ Murphy","url":"https://tjm.art/about/"},"publisher":{"@type":"Organization","name":"Vermillion Aurora Productions","url":"https://tjm.art/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/"}}</script>
 `,
   between: `
   <header class="hero">
@@ -68,15 +68,15 @@ export const post = {
   `,
   main: `
     <figure class="photo">
-      <img src="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/hero-ribbon-trip2.jpg" width="1200" height="900" alt="Strawberry Point Backpacking Trip #2 on the wall at The Winemakers Reserve, with the 3rd place award pinned beside it" class="zoom" data-caption="Strawberry Point Backpacking Trip #2 on the wall at The Winemakers Reserve, with the 3rd place award pinned beside it" loading="eager" fetchpriority="high" decoding="async">
-      <figcaption>Strawberry Point Backpacking Trip #2 on the wall at The Winemakers Reserve, with the 3rd place award pinned beside it</figcaption>
+      <img src="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/hero-ribbon-trip2.jpg" width="1200" height="900" alt="Strawberry Point Backpacking Trip #1 on the wall at The Winemakers Reserve, with the 3rd place award pinned beside it" class="zoom" data-caption="Strawberry Point Backpacking Trip #1 on the wall at The Winemakers Reserve, with the 3rd place award pinned beside it" loading="eager" fetchpriority="high" decoding="async">
+      <figcaption>Strawberry Point Backpacking Trip #1 on the wall at The Winemakers Reserve, with the 3rd place award pinned beside it</figcaption>
     </figure>
-    <p>On Friday, November 13, my watercolor Strawberry Point Backpacking Trip #2 won third place overall at the Sip &amp; Stroll in Woodinville. I&#x27;m still a little surprised, and I&#x27;m grateful.</p>
+    <p>On Friday, November 13, my watercolor Strawberry Point Backpacking Trip #1 won third place overall at the Sip &amp; Stroll in Woodinville. I&#x27;m still a little surprised, and I&#x27;m grateful.</p>
     <p>The Sip &amp; Stroll is the juried members&#x27; show put on by the <a href="https://woodinvilleartsalliance.com/sip-stroll/">Woodinville Arts Alliance</a> (<a href="https://www.instagram.com/woodinvilleartsalliance/">Instagram</a>). This year it hung at <a href="https://www.thewinemakersreserve.com/">The Winemakers Reserve</a> (<a href="https://www.instagram.com/thewinemakersreserve/">Instagram</a>), a tasting room on Woodinville-Redmond Road in Woodinville. Friday night was the opening, with wine, live music, the artists standing with their work, and the awards. The show stayed up Saturday from 1 to 7 and Sunday from 1 to 5.</p>
-    <p>I had two paintings in it from my Strawberry Point series. They&#x27;re both 15 × 15 inch watercolors. Each one had a small Woodinville Arts Alliance card pinned next to it with the title and price. Trip #2 is the one that placed. It has an orange band of sky sitting low over dark water, with small shapes of rock and shore breaking up the surface. Trip #1 hung right next to it. It&#x27;s more yellow, with the sea stacks standing up in grey.</p>
+    <p>I had two paintings in it from my Strawberry Point series. They&#x27;re both 15 × 15 inch watercolors. Each one had a small Woodinville Arts Alliance card pinned next to it with the title and price. Trip #1 is the one that placed. It has an orange band of sky sitting low over dark water, with small shapes of rock and shore breaking up the surface. Trip #3 hung right next to it. It&#x27;s more yellow, with the sea stacks standing up in grey.</p>
     <figure class="photo">
-      <img src="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/trip1.jpg" width="1200" height="900" alt="Strawberry Point Backpacking Trip #1 with its Woodinville Arts Alliance wall label" class="zoom" data-caption="Strawberry Point Backpacking Trip #1 with its Woodinville Arts Alliance wall label" loading="lazy" decoding="async">
-      <figcaption>Strawberry Point Backpacking Trip #1 with its Woodinville Arts Alliance wall label</figcaption>
+      <img src="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/trip1.jpg" width="1200" height="900" alt="Strawberry Point Backpacking Trip #3 with its Woodinville Arts Alliance wall label" class="zoom" data-caption="Strawberry Point Backpacking Trip #3 with its Woodinville Arts Alliance wall label" loading="lazy" decoding="async">
+      <figcaption>Strawberry Point Backpacking Trip #3 with its Woodinville Arts Alliance wall label</figcaption>
     </figure>
     <figure class="photo portrait">
       <img src="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/ribbon-closeup.jpg" width="971" height="1200" alt="The 3rd Place award" class="zoom" data-caption="The 3rd Place award" loading="lazy" decoding="async">
@@ -85,8 +85,8 @@ export const post = {
     <p>The show is juried, so a judge stood in front of all the work and chose. I painted this whole series this year. Having someone with a trained eye choose one of those paintings meant a lot to me.</p>
     <p>I&#x27;m going to wear the ribbon to parties now, like a little name tag that says I got third place.</p>
     <figure class="photo">
-      <img src="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/selfie-wall.jpg" width="1200" height="900" alt="Me at the wall next to Trip #2 and its award" class="zoom" data-caption="Me at the wall next to Trip #2 and its award" loading="lazy" decoding="async">
-      <figcaption>Me at the wall next to Trip #2 and its award</figcaption>
+      <img src="https://img.tjm.art/blog/third-place-sip-and-stroll-ghost-gallery/selfie-wall.jpg" width="1200" height="900" alt="Me at the wall next to Trip #1 and its award" class="zoom" data-caption="Me at the wall next to Trip #1 and its award" loading="lazy" decoding="async">
+      <figcaption>Me at the wall next to Trip #1 and its award</figcaption>
     </figure>
     <p>No sales this weekend. Both paintings came home with me, and they&#x27;re listed on my site. The links are at the bottom of this post.</p>
     <h2>Ghost Gallery</h2>
@@ -100,8 +100,8 @@ export const post = {
     <h2>Where to see the work</h2>
     <p>Both Woodinville paintings are on my site:</p>
     <ul>
-      <li>Strawberry Point Backpacking Trip #2 (third place overall): <a href="https://tjm.art/paintings/strawberry-point-2/">https://tjm.art/paintings/strawberry-point-2/</a></li>
-      <li>Strawberry Point Backpacking Trip #1: <a href="https://tjm.art/paintings/strawberry-point-1/">https://tjm.art/paintings/strawberry-point-1/</a></li>
+      <li>Strawberry Point Backpacking Trip #1 (third place overall): <a href="https://tjm.art/paintings/strawberry-point-1/">https://tjm.art/paintings/strawberry-point-1/</a></li>
+      <li>Strawberry Point Backpacking Trip #3: <a href="https://tjm.art/paintings/strawberry-point-3/">https://tjm.art/paintings/strawberry-point-3/</a></li>
       <li>The whole series: <a href="https://tjm.art/gallery/strawberry-point/">https://tjm.art/gallery/strawberry-point/</a></li>
     </ul>
     <p class="pay-bitcoin"><span class="cart-payment-icons" aria-hidden="true"><svg class="cart-bitcoin-icon" viewBox="0 0 24 24" width="14" height="14" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 5.2h4.9c2.6 0 4.2 1.2 4.2 3.2 0 1.1-.5 1.9-1.4 2.4 1.3.4 2.1 1.5 2.1 3 0 2.2-1.7 3.7-4.5 3.7H8.2V5.2zm2.2 1.9V10H13c1.3 0 2-.5 2-1.5 0-.9-.7-1.4-2-1.4h-2.6zm0 4.8v3.7h2.9c1.4 0 2.1-.7 2.1-1.9s-.7-1.8-2.1-1.8h-2.9z" fill="currentColor"/><path d="M10.1 3.4v2M14.2 3.4v2M10.1 18.6v2M14.2 18.6v2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span> Bitcoin accepted on tjm.art.</p>
