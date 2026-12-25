@@ -17,7 +17,7 @@ export const logStyle = `
     .article p a{color:var(--red);text-underline-offset:3px}
     figure.photo{margin:36px 0;background:#e9e0d4}
     figure.photo img{display:block;width:100%;height:auto}
-    figure.photo video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+    figure.photo video{display:block;width:auto;max-width:100%;height:auto;aspect-ratio:auto 16/9;max-height:82vh;margin-inline:auto;background:#000}
     figure.photo.portrait img{width:auto;max-width:100%;max-height:82vh;margin:auto}
     .timeline{padding-left:1.2em;margin:0 0 1.5em}.timeline li{margin:0 0 .8em}
     footer{border-top:1px solid var(--line);max-width:1200px;margin:auto;padding:28px 24px 42px;display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:.78rem}
