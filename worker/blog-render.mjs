@@ -3,7 +3,7 @@ import { renderArticle } from '../src/content/blog/shell.mjs';
 import { logStyle } from '../src/content/blog/styles.mjs';
 import { blogPostingScript, polish } from '../src/content/blog/seo.mjs';
 import { IMAGE_ORIGIN } from './blog-images.mjs';
-import { hasH1Heading, MODEL_STYLE, MODEL_VIEWER_SCRIPT, renderMarkdown, storyHasModel } from './blog-markdown.mjs';
+import { hasH1Heading, MODEL_STYLE, MODEL_VIEWER_SCRIPT, TABLE_STYLE, renderMarkdown, storyHasModel, storyHasTable } from './blog-markdown.mjs';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -31,6 +31,7 @@ export function renderStory(post, photos, { noindex = false } = {}) {
   const description = post.summary || post.title;
   const body = renderMarkdown(post.body_md, photos, { cacheBust: bust, slug });
   const hasModel = storyHasModel(body);
+  const hasTable = storyHasTable(body);
   const head = [
     `<title>${esc(post.title)} | TJ Murphy</title>`,
     `<meta name="description" content="${esc(description)}">`,
@@ -62,7 +63,7 @@ export function renderStory(post, photos, { noindex = false } = {}) {
     between,
     main: `\n    ${body}\n    {{signup}}\n  `,
     afterFooter: '\n',
-  }, hasModel ? logStyle + MODEL_STYLE : logStyle);
+  }, logStyle + (hasModel ? MODEL_STYLE : '') + (hasTable ? TABLE_STYLE : ''));
   const polished = polish(html);
   const ld = noindex ? '' : blogPostingScript(polished, url);
   return ld ? polished.replace(/<\/head>/i, `${ld}</head>`) : polished;

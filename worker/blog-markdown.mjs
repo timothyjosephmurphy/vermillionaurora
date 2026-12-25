@@ -146,6 +146,108 @@ export function storyHasModel(html) {
   return /<model-viewer\b/i.test(String(html || ''));
 }
 
+export function storyHasTable(html) {
+  return /<table\b/i.test(String(html || ''));
+}
+
+export const TABLE_STYLE = `
+    .table-scroll{margin:0 0 1.25em;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+    .table-scroll:focus{outline:2px solid var(--gold);outline-offset:2px}
+    .table-scroll table{border-collapse:collapse;width:100%;font-size:.95rem;line-height:1.45}
+    .table-scroll th,.table-scroll td{border-bottom:1px solid var(--line);padding:.55em .75em;vertical-align:top;text-align:left;overflow-wrap:break-word;word-break:normal}
+    .table-scroll th{font-weight:600;background:#fff;border-bottom:2px solid var(--line);white-space:nowrap}
+    .table-scroll tbody tr:nth-child(even) td{background:#fafafa}
+    .table-scroll a{color:var(--red);text-underline-offset:3px;white-space:nowrap}
+    .table-scroll .ta-left{text-align:left}
+    .table-scroll .ta-center{text-align:center}
+    .table-scroll .ta-right{text-align:right}
+    @media(max-width:700px){
+      .table-scroll table{min-width:46rem}
+      .table-scroll th,.table-scroll td{padding:.5em .65em;min-width:6.5rem}
+    }
+  `;
+
+function slashCountBefore(text, index) {
+  let n = 0;
+  for (let i = index - 1; i >= 0 && text[i] === '\\'; i--) n++;
+  return n;
+}
+
+function hasUnescapedPipe(line) {
+  const s = String(line || '');
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '|' && slashCountBefore(s, i) % 2 === 0) return true;
+  }
+  return false;
+}
+
+function unescapeCell(cell) {
+  return String(cell || '').replace(/\\\|/g, '|');
+}
+
+function splitTableRow(line) {
+  let s = String(line || '').trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|') && slashCountBefore(s, s.length - 1) % 2 === 0) s = s.slice(0, -1);
+  const cells = [];
+  let cell = '';
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '|' && slashCountBefore(s, i) % 2 === 0) {
+      cells.push(unescapeCell(cell.trim()));
+      cell = '';
+      continue;
+    }
+    cell += s[i];
+  }
+  cells.push(unescapeCell(cell.trim()));
+  return cells;
+}
+
+function tableAlign(cell) {
+  const mark = String(cell || '').trim();
+  if (!/^:?-+:?$/.test(mark)) return null;
+  const left = mark.startsWith(':');
+  const right = mark.endsWith(':');
+  if (left && right) return 'center';
+  if (right) return 'right';
+  if (left) return 'left';
+  return '';
+}
+
+function parseTable(lines) {
+  if (!lines || lines.length < 2) return null;
+  if (!hasUnescapedPipe(lines[0]) || !hasUnescapedPipe(lines[1])) return null;
+  const header = splitTableRow(lines[0]);
+  const delim = splitTableRow(lines[1]);
+  if (!header.length || delim.length !== header.length) return null;
+  const aligns = delim.map(tableAlign);
+  if (aligns.some(align => align == null)) return null;
+  const rows = lines.slice(2).map(splitTableRow);
+  return { header, aligns, rows };
+}
+
+function alignClass(align) {
+  return align ? ` class="ta-${align}"` : '';
+}
+
+function tableCells(cells, count, tag, aligns, photos, bust) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const scope = tag === 'th' ? ' scope="col"' : '';
+    out.push(`<${tag}${scope}${alignClass(aligns[i])}>${inline(cells[i] || '', photos, bust)}</${tag}>`);
+  }
+  return out.join('');
+}
+
+function renderTable(table, photos, bust, index) {
+  const label = index > 1 ? `Table ${index}` : 'Table';
+  const head = `<thead><tr>${tableCells(table.header, table.header.length, 'th', table.aligns, photos, bust)}</tr></thead>`;
+  const body = table.rows.length
+    ? `<tbody>${table.rows.map(row => `<tr>${tableCells(row, table.header.length, 'td', table.aligns, photos, bust)}</tr>`).join('')}</tbody>`
+    : '<tbody></tbody>';
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${label}"><table>${head}${body}</table></div>`;
+}
+
 function figure(photo, alt, eager, bust) {
   const variants = [...(photo.variants || [])].filter(v => typeof v.key === 'string' && v.key.startsWith(`blog/${photo.slug}/`)).sort((a, b) => a.width - b.width);
   if (!variants.length || !alt) return `<p>${esc(alt || 'Photo')}</p>`;
@@ -161,6 +263,7 @@ export function renderMarkdown(md, photos, { eagerFirst = true, cacheBust = '', 
   const byId = new Map((photos || []).map(photo => [photo.id, photo]));
   const blocks = collapseModelFigures(String(md || '').replace(/\r\n/g, '\n')).trim().split(/\n\s*\n/);
   let first = eagerFirst;
+  let tables = 0;
   const out = [];
   for (const block of blocks) {
     const trimmed = block.trim();
@@ -208,6 +311,12 @@ export function renderMarkdown(md, photos, { eagerFirst = true, cacheBust = '', 
     }
     if (lines.every(line => /^> /.test(line))) {
       out.push('<blockquote><p>' + lines.map(line => inline(line.replace(/^> /, ''), byId, cacheBust)).join('<br>') + '</p></blockquote>');
+      continue;
+    }
+    const table = parseTable(lines);
+    if (table) {
+      tables += 1;
+      out.push(renderTable(table, byId, cacheBust, tables));
       continue;
     }
     out.push('<p>' + inline(trimmed, byId, cacheBust).replace(/\n/g, '<br>') + '</p>');

@@ -60,6 +60,21 @@ Drag to rotate, pinch or scroll to zoom.
 
 The `|poster` is optional. The next line is an optional caption. The renderer emits `<figure class="model"><model-viewer …>` with camera controls, auto-rotate, lazy loading, a 560px-tall viewer, and a `#1b1d22` background. `/blog/vendor/model-viewer-4.4.0.min.js` is added only on stories that contain a model. A pasted `<figure class="model">` block is accepted and rewritten to that same markup. Other hosts and unsafe URLs render as plain text, not a viewer.
 
+## Tables
+
+A story can include a pipe table. The block is a header row, a separator row, then body rows, with no blank lines inside the table:
+
+```markdown
+| Painting | Status | Clip |
+| --- | :---: | ---: |
+| Aunt Fran and Cousin Hillary | animated | [Watch the clip](https://tjm.art/) |
+| Oil \| watercolor | in progress | |
+```
+
+Outer pipes are optional. The separator cells are one or more hyphens, with an optional leading colon for left align, trailing colon for right align, or both for center. Write a literal pipe in a cell as `\|`. Cells use the same bold, italic, and link rules as the rest of the story. Raw HTML stays escaped, and `javascript:` links stay plain text. A line that merely contains `|` is not a table unless the next line is a matching separator. The renderer emits a `<table>` with `<thead>`, `<tbody>`, and `<th scope="col">`, wrapped in a keyboard-focusable region so a wide table can scroll sideways on a phone. Cards, the meta description, RSS, and Atom still use the story summary, not the table.
+
+The editor save path refuses a story longer than 100,000 characters (`The story is too long.`). A 300-row, 5-column table with links is typically about 60–80 KB and fits under that limit.
+
 ## Upload a draft
 
 ```bash
