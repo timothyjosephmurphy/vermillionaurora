@@ -40,7 +40,7 @@ const HERO_V2={
   '07-hope-vermillion-aurora':{webm:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.webm',mp4:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.mp4',poster:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora-poster.webp'},
   '08-strawberry-point-1':{webm:'https://img.tjm.art/hero/v3/08-strawberry-point-1.webm?v=3',mp4:'https://img.tjm.art/hero/v3/08-strawberry-point-1.mp4?v=3',poster:'https://img.tjm.art/hero/v3/08-strawberry-point-1-poster.webp?v=3'},
 };
-const HERO_CLIPS=['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles','07-hope-vermillion-aurora','08-strawberry-point-1'].map(id=>({id,...(HERO_V2[id]||{webm:`${HERO_ORIGIN}/${id}.webm`,mp4:`${HERO_ORIGIN}/${id}.mp4`,poster:`${HERO_ORIGIN}/${id}-poster.webp`})}));
+const HERO_CLIPS=['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles','07-hope-vermillion-aurora','08-strawberry-point-1','09-close-to-the-edge'].map(id=>({id,...(HERO_V2[id]||{webm:`${HERO_ORIGIN}/${id}.webm`,mp4:`${HERO_ORIGIN}/${id}.mp4`,poster:`${HERO_ORIGIN}/${id}-poster.webp`})}));
 const HERO_FIRST=HERO_CLIPS[0];
 import { person, website, ld } from '../data/structured-data.mjs';
 import { printsFromLabel, showBuy, lowestPrintPrice } from '../data/card-commerce.mjs';
@@ -351,7 +351,7 @@ import { printsFromLabel, showBuy, lowestPrintPrice } from '../data/card-commerc
     .hero-slideshow.is-playing .hero-poster{opacity:0;transition:opacity .6s ease;z-index:0}
     .hero-slideshow::after{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(100deg,rgba(10,9,9,.66) 0%,rgba(10,9,9,.42) 45%,rgba(10,9,9,.22) 100%),linear-gradient(180deg,rgba(10,9,9,.18) 0%,rgba(10,9,9,.08) 40%,rgba(10,9,9,.28) 100%)}
     @media (prefers-reduced-motion: reduce){.hero-video{display:none}.hero-poster,.hero-slideshow.is-playing .hero-poster{opacity:1;transition:none}}
-    .hero-room-link{position:absolute;top:14px;right:18px;z-index:4;max-width:min(240px,46vw);font-size:.78rem;letter-spacing:.04em;line-height:1.3;text-align:right;color:rgba(255,255,255,.86);text-decoration:none;padding:6px 10px;border-radius:999px;background:rgba(16,14,13,.28)}
+    .hero-room-link{position:absolute;top:14px;right:18px;z-index:5;max-width:min(240px,46vw);font-size:.78rem;letter-spacing:.04em;line-height:1.3;text-align:right;color:rgba(255,255,255,.86);text-decoration:none;padding:6px 10px;border-radius:999px;background:rgba(16,14,13,.28)}
     .hero-room-link:hover,.hero-room-link:focus-visible{color:#fff;background:rgba(16,14,13,.5);text-decoration:underline}
     @media (max-width:700px){.hero-room-link{top:8px;right:10px;font-size:.72rem}.hero-grid .hero-copy{padding-top:52px}.hero .hero-panel{justify-self:center;margin-top:0}.hero .featured-art{width:min(260px,100%)}.hero .featured-stage{--featured-painting-h:200px;--featured-title-size:1.2rem}}
     /* Homepage carousels: no Pause/arrow/counter controls. Auto-advance continues, pauses on

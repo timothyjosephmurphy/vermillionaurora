@@ -103,3 +103,14 @@ test('print-master quotes keep their fast gate unless serving configuration also
   assert.equal(mixed.tier,'full');
   assert.equal(mixed.print_quotes,'false');
 });
+
+test('homepage clickability check runs only for changes that can affect the homepage hero or header',()=>{
+  for(const file of ['src/pages/index.astro','src/components/SiteHeader.astro','src/layouts/ProductLayout.astro','src/scripts/paintings-wall.js','styles.css','home-compact.css','site-header.css','site-header.js','home-hero.js','script.js','featured-carousel/carousel.css','portrait-preview.css','tests/home-clickability.mjs','.github/workflows/release-gate.yml']){
+    assert.equal(classify([file]).clickability,'true',file);
+  }
+  for(const file of ['catalog/products.json','static/blog/photo.webp','src/pages/blog/index.astro','src/pages/about/index.astro','worker/site.mjs','docs/readme.md']){
+    assert.equal(classify([file]).clickability,'false',file);
+  }
+  assert.equal(classify(['catalog/products.json','src/pages/index.astro']).clickability,'true');
+  assert.equal(classify([],true).clickability,'false');
+});

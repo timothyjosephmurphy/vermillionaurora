@@ -48,8 +48,13 @@ for(const f of files){
   if(/^tests\/.*\.browser-test\.mjs$/.test(f)&&fs.existsSync(f)){if(f.includes('gallery-room'))room=true;else browser.add(f);}
   for(const [r,tests] of areas)if(r.test(f))for(const t of tests){if(t==='ROOM')room=true;else if(fs.existsSync(t))browser.add(t);}
 }
+// Homepage clickability check (studio-tracker #1049): run only when a change could cover the
+// homepage 3D gallery link, hero buttons, or header controls. The check's own files and the
+// release gate workflow run it too, so a change to the check is exercised by the gate.
+const clickabilityPaths=[/^src\/pages\/index\.astro$/,/^src\/(layouts|components)\//,/^src\/scripts\//,/^(styles|home-compact|site-header|portrait-preview)\.css$/,/^featured-carousel\/carousel\.css$/,/^(script|site-header|home-hero)\.js$/,/^tests\/home-clickability\.mjs$/,/^scripts\/ci\/classify-changes\.mjs$/,/^\.github\/workflows\/release-gate\.yml$/];
+const clickability=files.some(f=>clickabilityPaths.some(r=>r.test(f)));
 const blog=files.some(f=>/(^|\/)blog(\/|-)/.test(f));
-const out={tier,print_quotes:String(tier==='content'&&printOnly),browser_tests:[...browser].join(' '),room:String(room),blog:String(blog),count:String(files.length),deploy_checkout:'true',deploy_site:'true'};
+const out={tier,print_quotes:String(tier==='content'&&printOnly),browser_tests:[...browser].join(' '),room:String(room),blog:String(blog),clickability:String(clickability),count:String(files.length),deploy_checkout:'true',deploy_site:'true'};
 return out;
 }
 
