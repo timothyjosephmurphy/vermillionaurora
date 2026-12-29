@@ -39,6 +39,7 @@ jobs:
       print_quotes: ${{ steps.changes.outputs.print_quotes }}
       files: ${{ steps.changes.outputs.files }}
       room: ${{ steps.changes.outputs.room }}
+      clickability: ${{ steps.changes.outputs.clickability }}
       chromium_shards: ${{ steps.changes.outputs.chromium_shards }}
       chromium_shard_total: ${{ steps.changes.outputs.chromium_shard_total }}
     steps:
@@ -396,6 +397,61 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
+  # Homepage clickability (studio-tracker #1049): the 3D gallery link, hero buttons and header
+  # controls are not covered by another layer. Runs only when "Classify changed paths" reports
+  # clickability=true (homepage, shared layouts/components, global CSS, header/nav, or this check).
+  browser-clickability:
+    needs: prepare
+    if: needs.prepare.result == 'success' && needs.prepare.outputs.clickability == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --user root --shm-size=1g
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install dependencies
+        timeout-minutes: 10
+        run: |
+          n=0
+          until npm ci; do
+            n=$((n+1))
+            if [ "$n" -ge 2 ]; then exit 1; fi
+            echo "npm ci failed; retrying once"
+            sleep 8
+          done
+      - name: Download the built site
+        id: dist
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Clear a partial site download
+        if: steps.dist.outcome == 'failure'
+        timeout-minutes: 5
+        run: rm -rf dist || true
+      - name: Download the built site again
+        if: steps.dist.outcome == 'failure'
+        timeout-minutes: 12
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Check homepage links and buttons are clickable
+        timeout-minutes: 10
+        run: node tests/home-clickability.mjs
+
   print-quotes:
     needs: prepare
     if: needs.prepare.result == 'success' && (needs.prepare.outputs.print_quotes == 'true' || needs.prepare.outputs.tier == 'full' || needs.prepare.outputs.tier == 'code')
@@ -414,7 +470,7 @@ jobs:
 
   gate:
     name: gate
-    needs: [prepare, unit-and-print, browser-chromium, browser-webkit, print-quotes]
+    needs: [prepare, unit-and-print, browser-chromium, browser-webkit, browser-clickability, print-quotes]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -427,6 +483,7 @@ jobs:
           CHROMIUM: ${{ needs.browser-chromium.result }}
           WEBKIT: ${{ needs.browser-webkit.result }}
           QUOTES: ${{ needs.print-quotes.result }}
+          CLICKABILITY: ${{ needs.browser-clickability.result }}
         run: |
           node --input-type=module <<'NODE'
           const results = {
@@ -435,6 +492,7 @@ jobs:
             'browser-chromium': process.env.CHROMIUM,
             'browser-webkit': process.env.WEBKIT,
             'print-quotes': process.env.QUOTES,
+            'browser-clickability': process.env.CLICKABILITY,
           };
           console.log(results);
           if (results.prepare !== 'success') {
