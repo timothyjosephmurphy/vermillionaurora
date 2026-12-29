@@ -6,6 +6,8 @@ import { IMAGE_ORIGIN, isGlb, isWebp, jpegSize, MAX_IMAGE_BYTES, MAX_MODEL_BYTES
 import { safeModelUrl } from './blog-markdown.mjs';
 import { publishProblems } from './blog-render.mjs';
 import { anyPost, bumpRevision, listAll, photosFor, tablesReady } from './blog-store.mjs';
+import { DEFAULT_HERO_CLIPS } from '../src/data/hero-clips.mjs';
+import { putHeroMedia, readHeroManifest, saveHeroManifest } from './hero-manifest.mjs';
 
 const RESERVED = new Set([...STATIC_BLOG_SLUGS, 'index']);
 const json = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
@@ -91,6 +93,9 @@ export async function blogAdmin(request, env) {
     if (op === 'photo/done' && request.method === 'POST') return json(await finishPhoto(env, await request.json().catch(() => ({}))));
     if (op === 'social' && request.method === 'PUT') return jsonResult(await putSocial(env, url, request));
     if (op === 'model' && request.method === 'PUT') return jsonResult(await putModel(env, url, request));
+    if (op === 'hero' && request.method === 'GET') return json({ ...(await readHeroManifest(env, { includeDisabled: true })), defaults: DEFAULT_HERO_CLIPS });
+    if (op === 'hero' && request.method === 'POST') return json(await saveHeroManifest(env, await request.json().catch(() => ({}))));
+    if (op === 'hero/media' && request.method === 'PUT') return jsonResult(await putHeroMedia(env, url, request));
     return json({ error: 'Unknown request.' }, 404);
   } catch (error) {
     const message = error?.message || 'Request failed.';
@@ -310,8 +315,30 @@ iframe{width:100%;height:640px;border:1px solid #d8cfc2;border-radius:8px;backgr
 .check{display:flex;gap:8px;align-items:flex-start;margin:14px 0}
 .check input{margin-top:4px}
 small{color:#6f685e}
+
+.tabs{display:flex;gap:8px;padding:10px 20px;border-bottom:1px solid #d8cfc2;background:#fafafa;max-width:1180px;margin:0 auto}
+.tabs[hidden]{display:none}
+.tabs button{font:inherit;padding:8px 14px;border:1px solid #d8cfc2;background:#fff;border-radius:6px;cursor:pointer}
+.tabs button[aria-current="page"]{background:#2c2924;color:#fff;border-color:#2c2924}
+.hero-admin{max-width:980px;margin:0 auto;padding:20px}
+.hero-admin[hidden]{display:none}
+.hero-list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.hero-card{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:start;padding:12px;border:1px solid #d8cfc2;border-radius:8px;background:#fff}
+.hero-card.is-off{opacity:.58;background:#faf8f5}
+.hero-card.is-drag{outline:2px dashed #2c2924}
+.hero-thumb{width:120px;height:68px;object-fit:cover;border-radius:6px;background:#1a1614;display:block}
+.hero-meta strong{display:block;font-size:1rem}
+.hero-meta small{display:block;word-break:break-all}
+.hero-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hero-box{border:1px solid #d8cfc2;border-radius:8px;padding:16px;background:#fafafa;margin:16px 0}
+.hero-box h3{margin:0 0 8px;font-size:1.05rem}
+.hero-edit{margin-top:8px;padding-top:8px;border-top:1px solid #e7dfd4}
+.hero-edit[hidden]{display:none}
+.hero-primary{background:#2c2924;color:#fff;border-color:#2c2924}
+@media(max-width:700px){.hero-card{grid-template-columns:1fr}.hero-thumb{width:100%;height:140px}}
 </style></head><body>
-<header><h1><a href="/">TJ Murphy</a> · Stories admin</h1><button id="logout" hidden>Sign out</button></header>
+<header><h1><a href="/">TJ Murphy</a> · Site admin</h1><button id="logout" hidden>Sign out</button></header>
+<nav id="tabs" class="tabs" hidden><button type="button" id="tab-stories" aria-current="page">Stories</button><button type="button" id="tab-hero">Homepage Carousel</button></nav>
 <div id="login" style="max-width:520px;padding:32px 20px">
 <p>Write a story, add photos, look at the preview, then press Publish. Nothing goes on the site until you do. This page needs its own password, stored as the Worker secret BLOG_ADMIN_PASSWORD.</p>
 <form id="lf"><label>Password <input type="password" id="pw" autocomplete="current-password" required></label><button>Sign in</button><p class="msg err" id="lm"></p></form>
@@ -354,6 +381,56 @@ small{color:#6f685e}
 <iframe id="frame" title="Story preview" hidden></iframe>
 </div>
 </main>
+<section id="heroapp" class="hero-admin" hidden>
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h2 style="margin:0">Homepage Hero Carousel</h2>
+      <small id="herostatus">Loading…</small>
+    </div>
+    <div class="row" style="margin:0">
+      <button type="button" id="herosave" class="hero-primary">Save carousel</button>
+      <button type="button" id="heroreset">Reset to defaults</button>
+    </div>
+  </div>
+  <p class="msg" id="heromsg"></p>
+  <div id="herolist" class="hero-list"></div>
+
+  <div class="hero-box">
+    <h3>Upload &amp; transcode a new video clip</h3>
+    <p><small>Converts your video in the browser to a muted 1280px 24 fps H.264 MP4 (faststart), VP9 WebM, and WebP poster, then uploads to R2 under <code>hero/uploads/</code>. Best for short loops (5–20 s, under ~50 MB). Keep this tab open until upload finishes, then click Save carousel.</small></p>
+    <div class="row">
+      <label style="flex:1;min-width:180px;margin:0">Clip ID <input type="text" id="hupid" placeholder="10-my-painting"></label>
+      <label style="flex:1;min-width:180px;margin:0">Title <input type="text" id="huptitle" placeholder="My Painting"></label>
+    </div>
+    <p class="row"><input type="file" id="hupfile" accept="video/*"></p>
+    <label class="check"><input type="checkbox" id="hupwebm" checked> <span>Also generate VP9 WebM (matches existing hero clips; takes ~20–90 s in browser; uncheck for fast MP4 + poster only)</span></label>
+    <p class="row"><button type="button" id="hupgo" class="hero-primary">Transcode &amp; upload</button></p>
+    <p class="msg" id="hupmsg"></p>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-size:.9rem">Or upload pre-encoded MP4 / WebM / WebP files directly</summary>
+      <p><small>Upload already-encoded files directly to R2 <code>hero/uploads/</code> without browser transcoding.</small></p>
+      <div class="row">
+        <label style="flex:1;min-width:160px;margin:0">Poster (.webp) <input type="file" id="hrawposter" accept="image/webp,.webp"></label>
+        <label style="flex:1;min-width:160px;margin:0">MP4 (.mp4) <input type="file" id="hrawmp4" accept="video/mp4,.mp4"></label>
+        <label style="flex:1;min-width:160px;margin:0">WebM (.webm, optional) <input type="file" id="hrawwebm" accept="video/webm,.webm"></label>
+      </div>
+      <p class="row"><button type="button" id="hrawgo">Upload pre-encoded files</button></p>
+    </details>
+  </div>
+
+  <div class="hero-box">
+    <h3>Add clip by URL</h3>
+    <p><small>URLs must be on <code>https://img.tjm.art/</code> (or a same-origin path starting with <code>/</code>). After adding, click Save carousel to go live in ~30 seconds.</small></p>
+    <div class="row">
+      <label style="flex:1;min-width:180px;margin:0">Clip ID <input type="text" id="haddid" placeholder="10-new-clip"></label>
+      <label style="flex:1;min-width:180px;margin:0">Title <input type="text" id="haddtitle" placeholder="New Clip"></label>
+    </div>
+    <label>Poster URL (.webp / .jpg / .png) <input type="text" id="haddposter" placeholder="https://img.tjm.art/hero/v1/10-new-clip-poster.webp"></label>
+    <label>MP4 URL (.mp4) <input type="text" id="haddmp4" placeholder="https://img.tjm.art/hero/v1/10-new-clip.mp4"></label>
+    <label>WebM URL (.webm, optional) <input type="text" id="haddwebm" placeholder="https://img.tjm.art/hero/v1/10-new-clip.webm"></label>
+    <p class="row"><button type="button" id="haddgo">Add to list</button></p>
+  </div>
+</section>
 <script type="module" src="/blog/vendor/model-viewer-4.4.0.min.js"></script>
 <script>
 const $=function(s){return document.querySelector(s);};
@@ -574,9 +651,294 @@ $('#hero').onchange=function(){
   createImageBitmap(file,{imageOrientation:'from-image'}).then(function(bmp){return uploadSocial(slug,bmp).then(function(){bmp.close&&bmp.close(); return save();});})
     .then(function(){say('Share image updated.');}).catch(function(err){say(err.message,true);});
 };
+
+var heroClips=[], heroDefaults=[], heroLoaded=false, heroDragIdx=-1, ffInst=null, ffLoading=null;
+function hsay(text, bad){var n=$('#heromsg'); if(!n)return; n.textContent=text||''; n.className=bad?'msg err':'msg';}
+function hupsay(text, bad){var n=$('#hupmsg'); if(!n)return; n.textContent=text||''; n.className=bad?'msg err':'msg';}
+function showTab(which){
+  var isHero=which==='hero';
+  $('#app').hidden=isHero;
+  $('#heroapp').hidden=!isHero;
+  if(isHero){$('#tab-hero').setAttribute('aria-current','page'); $('#tab-stories').removeAttribute('aria-current'); if(!heroLoaded)loadHero();}
+  else{$('#tab-stories').setAttribute('aria-current','page'); $('#tab-hero').removeAttribute('aria-current');}
+}
+$('#tab-stories').onclick=function(){showTab('stories');};
+$('#tab-hero').onclick=function(){showTab('hero');};
+function renderHero(){
+  var enabledCount=heroClips.filter(function(c){return c.enabled!==false;}).length;
+  var list=$('#herolist');
+  list.innerHTML=heroClips.map(function(c,i){
+    var off=c.enabled===false;
+    return '<div class="hero-card'+(off?' is-off':'')+'" draggable="true" data-hidx="'+i+'">'
+      +'<img class="hero-thumb" src="'+esc(c.poster)+'" alt="" loading="lazy">'
+      +'<div class="hero-meta">'
+      +'<strong>'+(i+1)+'. '+esc(c.title||c.id)+' <small style="display:inline">('+esc(c.id)+')</small></strong>'
+      +'<small>Poster: '+esc(c.poster)+'</small>'
+      +(c.mp4?'<small>MP4: '+esc(c.mp4)+'</small>':'')
+      +(c.webm?'<small>WebM: '+esc(c.webm)+'</small>':'')
+      +'<div class="hero-edit" data-hedit="'+i+'" hidden>'
+      +'<label>Title <input type="text" data-hf="title" data-hi="'+i+'" value="'+esc(c.title||'')+'"></label>'
+      +'<label>Poster URL <input type="text" data-hf="poster" data-hi="'+i+'" value="'+esc(c.poster||'')+'"></label>'
+      +'<label>MP4 URL <input type="text" data-hf="mp4" data-hi="'+i+'" value="'+esc(c.mp4||'')+'"></label>'
+      +'<label>WebM URL <input type="text" data-hf="webm" data-hi="'+i+'" value="'+esc(c.webm||'')+'"></label>'
+      +'</div></div>'
+      +'<div class="hero-actions">'
+      +'<label style="margin:0;display:flex;align-items:center;gap:4px"><input type="checkbox" data-htoggle="'+i+'"'+(off?'':' checked')+'> On</label>'
+      +'<button type="button" data-hup="'+i+'"'+(i===0?' disabled':'')+'>↑</button>'
+      +'<button type="button" data-hdn="'+i+'"'+(i===heroClips.length-1?' disabled':'')+'>↓</button>'
+      +'<button type="button" data-hed="'+i+'">Edit</button>'
+      +'<button type="button" data-hrm="'+i+'">Remove</button>'
+      +'</div></div>';
+  }).join('');
+  var st=$('#herostatus');
+  if(st&&st.dataset.base)st.textContent=st.dataset.base+' · '+enabledCount+' of '+heroClips.length+' enabled';
+}
+function loadHero(){
+  hsay('Loading carousel…');
+  return api('hero').then(function(res){
+    heroClips=(res.clips||[]).map(function(c){return Object.assign({},c);});
+    heroDefaults=(res.defaults||[]).map(function(c){return Object.assign({},c);});
+    heroLoaded=true;
+    var base=(res.source==='r2'?'Live R2 manifest':'Built-in fallback (not saved to R2 yet)')+(res.updatedAt?' · saved '+new Date(res.updatedAt).toLocaleString():'');
+    $('#herostatus').dataset.base=base;
+    renderHero();
+    hsay('');
+  }).catch(function(err){hsay(err.message,true);});
+}
+function moveHero(from, to){
+  if(from===to||from<0||to<0||from>=heroClips.length||to>=heroClips.length)return;
+  var item=heroClips.splice(from,1)[0];
+  heroClips.splice(to,0,item);
+  renderHero();
+  hsay('Order changed. Click Save carousel to publish.');
+}
+$('#herolist').onclick=function(e){
+  var t=e.target;
+  if(t.hasAttribute('data-hup')){moveHero(Number(t.getAttribute('data-hup')),Number(t.getAttribute('data-hup'))-1); return;}
+  if(t.hasAttribute('data-hdn')){moveHero(Number(t.getAttribute('data-hdn')),Number(t.getAttribute('data-hdn'))+1); return;}
+  if(t.hasAttribute('data-hrm')){
+    var idx=Number(t.getAttribute('data-hrm'));
+    if(!confirm('Remove "'+heroClips[idx].id+'" from the carousel list?'))return;
+    heroClips.splice(idx,1); renderHero(); hsay('Clip removed. Click Save carousel to publish.'); return;
+  }
+  if(t.hasAttribute('data-hed')){
+    var box=$('#herolist [data-hedit="'+t.getAttribute('data-hed')+'"]');
+    if(box)box.hidden=!box.hidden;
+  }
+};
+$('#herolist').onchange=function(e){
+  var t=e.target;
+  if(t.hasAttribute('data-htoggle')){
+    var i=Number(t.getAttribute('data-htoggle'));
+    heroClips[i].enabled=!!t.checked;
+    renderHero();
+    hsay('Visibility changed. Click Save carousel to publish.');
+  }
+};
+$('#herolist').oninput=function(e){
+  var t=e.target;
+  if(t.hasAttribute('data-hf')){
+    var i=Number(t.getAttribute('data-hi')), f=t.getAttribute('data-hf');
+    heroClips[i][f]=t.value.trim();
+  }
+};
+$('#herolist').ondragstart=function(e){
+  var card=e.target.closest('.hero-card'); if(!card)return;
+  heroDragIdx=Number(card.getAttribute('data-hidx'));
+  card.classList.add('is-drag');
+};
+$('#herolist').ondragend=function(e){
+  var card=e.target.closest('.hero-card'); if(card)card.classList.remove('is-drag');
+  heroDragIdx=-1;
+};
+$('#herolist').ondragover=function(e){e.preventDefault();};
+$('#herolist').ondrop=function(e){
+  e.preventDefault();
+  var card=e.target.closest('.hero-card'); if(!card||heroDragIdx<0)return;
+  moveHero(heroDragIdx, Number(card.getAttribute('data-hidx')));
+  heroDragIdx=-1;
+};
+$('#herosave').onclick=function(){
+  hsay('Saving carousel…');
+  api('hero',{method:'POST',json:{clips:heroClips}}).then(function(res){
+    heroClips=(res.clips||[]).map(function(c){return Object.assign({},c);});
+    $('#herostatus').dataset.base='Live R2 manifest · saved '+new Date(res.updatedAt).toLocaleString();
+    renderHero();
+    hsay('Saved! Changes go live on tjm.art within ~30 seconds.');
+  }).catch(function(err){hsay(err.message,true);});
+};
+$('#heroreset').onclick=function(){
+  if(!heroDefaults.length)return;
+  if(!confirm('Load the built-in 9 default clips into the editor? Nothing changes on the site until you click Save carousel.'))return;
+  heroClips=heroDefaults.map(function(c){return Object.assign({},c);});
+  renderHero();
+  hsay('Loaded built-in defaults. Click Save carousel to publish.');
+};
+$('#haddtitle').oninput=function(){if(!$('#haddid').dataset.locked)$('#haddid').value=slugify($('#haddtitle').value);};
+$('#haddid').oninput=function(){$('#haddid').dataset.locked=$('#haddid').value?'1':'';};
+$('#haddgo').onclick=function(){
+  var id=slugify($('#haddid').value);
+  var title=$('#haddtitle').value.trim()||id;
+  var poster=$('#haddposter').value.trim();
+  var mp4=$('#haddmp4').value.trim();
+  var webm=$('#haddwebm').value.trim();
+  if(!id){hsay('Enter a clip ID first.',true); return;}
+  if(!poster||(!mp4&&!webm)){hsay('Enter a poster URL and at least an MP4 or WebM URL.',true); return;}
+  if(heroClips.some(function(c){return c.id===id;})){hsay('A clip with ID "'+id+'" is already in the list.',true); return;}
+  heroClips.push({id:id,title:title,enabled:true,poster:poster,mp4:mp4,webm:webm});
+  renderHero();
+  $('#haddid').value=''; $('#haddid').dataset.locked=''; $('#haddtitle').value=''; $('#haddposter').value=''; $('#haddmp4').value=''; $('#haddwebm').value='';
+  hsay('Added "'+id+'" to the list. Click Save carousel to publish.');
+};
+$('#huptitle').oninput=function(){if(!$('#hupid').dataset.locked)$('#hupid').value=slugify($('#huptitle').value);};
+$('#hupid').oninput=function(){$('#hupid').dataset.locked=$('#hupid').value?'1':'';};
+$('#hupfile').onchange=function(){
+  var f=$('#hupfile').files&&$('#hupfile').files[0];
+  if(f&&!$('#hupid').value){
+    var base=slugify(f.name.replace(/\.[a-z0-9]+$/i,''));
+    $('#hupid').value=base;
+    if(!$('#huptitle').value)$('#huptitle').value=base.replace(/-/g,' ');
+  }
+};
+function toBlobURL(url, mime){
+  return fetch(url).then(function(r){if(!r.ok)throw Error('Could not load '+url); return r.arrayBuffer();})
+    .then(function(buf){return URL.createObjectURL(new Blob([buf],{type:mime}));});
+}
+function loadScript(src){
+  return new Promise(function(resolve,reject){
+    if(window.FFmpegWASM&&window.FFmpegWASM.FFmpeg)return resolve();
+    var s=document.createElement('script'); s.src=src; s.onload=resolve; s.onerror=function(){reject(Error('Could not load ffmpeg.wasm script.'));};
+    document.head.appendChild(s);
+  });
+}
+function ensureFfmpeg(){
+  if(ffInst)return Promise.resolve(ffInst);
+  if(ffLoading)return ffLoading;
+  hupsay('Loading in-browser video transcoder (~9 MB, first time only)…');
+  ffLoading=loadScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js').then(function(){
+    var ff=new window.FFmpegWASM.FFmpeg();
+    ff.on('progress',function(p){
+      if(p&&typeof p.progress==='number'&&p.progress>=0&&p.progress<=1){
+        var pct=Math.round(p.progress*100);
+        if(ff._stage)hupsay(ff._stage+' ('+pct+'%)…');
+      }
+    });
+    return Promise.all([
+      toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript'),
+      toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js','text/javascript'),
+      toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm','application/wasm'),
+    ]).then(function(urls){
+      return ff.load({classWorkerURL:urls[0],coreURL:urls[1],wasmURL:urls[2]}).then(function(){ffInst=ff; return ff;});
+    });
+  }).catch(function(err){ffLoading=null; throw err;});
+  return ffLoading;
+}
+function posterFromVideo(file){
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file);
+    var v=document.createElement('video');
+    v.muted=true; v.playsInline=true; v.preload='auto'; v.src=url;
+    var done=false;
+    function finish(err,blob){if(done)return; done=true; URL.revokeObjectURL(url); if(err)reject(err); else resolve(blob);}
+    v.onerror=function(){finish(Error('Browser could not decode video frame for poster.'));};
+    v.onloadeddata=function(){
+      var w=Math.min(1280, v.videoWidth||1280);
+      var h=Math.max(2, Math.round(w*(v.videoHeight||720)/(v.videoWidth||1280)/2)*2);
+      var c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(v,0,0,w,h);
+      c.toBlob(function(b){if(b&&b.type==='image/webp')finish(null,b); else finish(Error('Canvas WebP unsupported'));},'image/webp',0.85);
+    };
+  });
+}
+function putHeroBlob(id, kind, v, blob, mime){
+  return putFile('hero/media?id='+encodeURIComponent(id)+'&kind='+encodeURIComponent(kind)+'&v='+encodeURIComponent(v), blob, mime);
+}
+$('#hupgo').onclick=function(){
+  var file=$('#hupfile').files&&$('#hupfile').files[0];
+  var id=slugify($('#hupid').value);
+  var title=$('#huptitle').value.trim()||id;
+  var makeWebm=!!$('#hupwebm').checked;
+  if(!file){hupsay('Choose a video file first.',true); return;}
+  if(!id){hupsay('Enter a clip ID first.',true); return;}
+  if(heroClips.some(function(c){return c.id===id;})){hupsay('Clip ID "'+id+'" already exists in the list. Pick a new ID.',true); return;}
+  var v=Date.now().toString(36).slice(-8);
+  var ext=(file.name.match(/\.[a-z0-9]+$/i)||['.mp4'])[0].toLowerCase();
+  var inName='in'+ext;
+  var btn=$('#hupgo'); btn.disabled=true;
+  var urls={poster:'',mp4:'',webm:''};
+  var posterP=posterFromVideo(file).catch(function(){return null;});
+  ensureFfmpeg().then(function(ff){
+    return file.arrayBuffer().then(function(buf){
+      return ff.writeFile(inName, new Uint8Array(buf));
+    }).then(function(){
+      return posterP.then(function(blob){
+        if(blob)return blob;
+        ff._stage='Generating WebP poster';
+        hupsay('Generating WebP poster…');
+        return ff.exec(['-i',inName,'-frames:v','1','-vf','scale=min(1280\,iw):-2','-c:v','libwebp','-q:v','82','poster.webp'])
+          .then(function(){return ff.readFile('poster.webp');})
+          .then(function(data){return new Blob([data.buffer],{type:'image/webp'});});
+      });
+    }).then(function(posterBlob){
+      hupsay('Uploading WebP poster…');
+      return putHeroBlob(id,'poster',v,posterBlob,'image/webp').then(function(r){urls.poster=r.url;});
+    }).then(function(){
+      ff._stage='Transcoding muted H.264 MP4';
+      hupsay('Transcoding muted H.264 MP4 (1280px, 24 fps, faststart)…');
+      return ff.exec(['-i',inName,'-an','-vf','scale=min(1280\,iw):-2','-r','24','-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart','out.mp4'])
+        .then(function(){return ff.readFile('out.mp4');});
+    }).then(function(mp4Data){
+      hupsay('Uploading MP4 ('+Math.round(mp4Data.byteLength/1024)+' KB)…');
+      return putHeroBlob(id,'mp4',v,new Blob([mp4Data.buffer],{type:'video/mp4'}),'video/mp4').then(function(r){urls.mp4=r.url;});
+    }).then(function(){
+      if(!makeWebm)return;
+      ff._stage='Transcoding muted VP9 WebM';
+      hupsay('Transcoding muted VP9 WebM (1280px, 24 fps)…');
+      return ff.exec(['-i',inName,'-an','-vf','scale=min(1280\,iw):-2','-r','24','-c:v','libvpx-vp9','-b:v','0','-crf','34','-deadline','realtime','-cpu-used','5','-pix_fmt','yuv420p','out.webm'])
+        .then(function(){return ff.readFile('out.webm');})
+        .then(function(webmData){
+          hupsay('Uploading WebM ('+Math.round(webmData.byteLength/1024)+' KB)…');
+          return putHeroBlob(id,'webm',v,new Blob([webmData.buffer],{type:'video/webm'}),'video/webm').then(function(r){urls.webm=r.url;});
+        });
+    }).finally(function(){
+      ff._stage='';
+      ['out.mp4','out.webm','poster.webp',inName].forEach(function(n){ff.deleteFile(n).catch(function(){});});
+    });
+  }).then(function(){
+    heroClips.push({id:id,title:title,enabled:true,poster:urls.poster,mp4:urls.mp4,webm:urls.webm});
+    renderHero();
+    $('#hupfile').value=''; $('#hupid').value=''; $('#hupid').dataset.locked=''; $('#huptitle').value='';
+    hupsay('Uploaded! Added "'+id+'" to the carousel list. Click Save carousel above to publish.');
+  }).catch(function(err){
+    hupsay(err.message||'Upload failed.',true);
+  }).finally(function(){btn.disabled=false;});
+};
+$('#hrawgo').onclick=function(){
+  var id=slugify($('#hupid').value);
+  var title=$('#huptitle').value.trim()||id;
+  var fp=$('#hrawposter').files&&$('#hrawposter').files[0];
+  var fm=$('#hrawmp4').files&&$('#hrawmp4').files[0];
+  var fw=$('#hrawwebm').files&&$('#hrawwebm').files[0];
+  if(!id){hupsay('Enter a Clip ID above first.',true); return;}
+  if(!fp||(!fm&&!fw)){hupsay('Choose a .webp poster and at least a .mp4 or .webm file.',true); return;}
+  if(heroClips.some(function(c){return c.id===id;})){hupsay('Clip ID "'+id+'" already exists in the list.',true); return;}
+  var v=Date.now().toString(36).slice(-8);
+  var urls={poster:'',mp4:'',webm:''};
+  hupsay('Uploading pre-encoded files to R2…');
+  var chain=putHeroBlob(id,'poster',v,fp,'image/webp').then(function(r){urls.poster=r.url;});
+  if(fm)chain=chain.then(function(){return putHeroBlob(id,'mp4',v,fm,'video/mp4').then(function(r){urls.mp4=r.url;});});
+  if(fw)chain=chain.then(function(){return putHeroBlob(id,'webm',v,fw,'video/webm').then(function(r){urls.webm=r.url;});});
+  chain.then(function(){
+    heroClips.push({id:id,title:title,enabled:true,poster:urls.poster,mp4:urls.mp4,webm:urls.webm});
+    renderHero();
+    $('#hrawposter').value=''; $('#hrawmp4').value=''; $('#hrawwebm').value=''; $('#hupid').value=''; $('#hupid').dataset.locked=''; $('#huptitle').value='';
+    hupsay('Uploaded! Added "'+id+'" to the list. Click Save carousel above to publish.');
+  }).catch(function(err){hupsay(err.message,true);});
+};
+
 function boot(){
   return api('session').then(function(){
-    $('#login').hidden=true; $('#app').hidden=false; $('#logout').hidden=false; $('#date').value=$('#date').value||today();
+    $('#login').hidden=true; $('#tabs').hidden=false; $('#app').hidden=false; $('#logout').hidden=false; $('#date').value=$('#date').value||today();
     return loadList();
   });
 }
