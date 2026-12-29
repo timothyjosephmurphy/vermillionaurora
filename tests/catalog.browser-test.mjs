@@ -16,6 +16,7 @@ try {
   if(url.hostname!==new URL(origin).hostname)return route.abort();
   // Approved testimonials come from the Worker at request time; the static preview has none.
   if(url.pathname==='/testimonials/api/approved')return route.fulfill({json:{testimonials:[]}});
+  if(url.pathname==='/api/hero-manifest')return route.fulfill({json:{version:1,source:'fallback',clips:[]}});
   const file=path.join(root,decodeURIComponent(url.pathname),url.pathname.endsWith('/')?'index.html':'');
   if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({body:fs.readFileSync(file),contentType:({'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream'});
   missing.push(url.pathname);return route.fulfill({status:404});
