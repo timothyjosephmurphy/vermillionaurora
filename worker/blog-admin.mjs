@@ -322,6 +322,7 @@ small{color:#6f685e}
 .tabs button[aria-current="page"]{background:#2c2924;color:#fff;border-color:#2c2924}
 .hero-admin{max-width:980px;margin:0 auto;padding:20px}
 .hero-admin[hidden]{display:none}
+main[hidden]{display:none}
 .hero-list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
 .hero-card{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:start;padding:12px;border:1px solid #d8cfc2;border-radius:8px;background:#fff}
 .hero-card.is-off{opacity:.58;background:#faf8f5}
