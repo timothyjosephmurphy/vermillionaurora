@@ -58,12 +58,14 @@ try {
     assert.equal(s.wall, null, `${name}: painting wall peek is gone`);
     assert.equal(s.y, 0, `${name}: lands at the top of the homepage`);
     assert(s.heroTop >= 0 && s.heroTop < 140, `${name}: hero right under the header (${s.heroTop})`);
-    assert.equal(s.clips, 8, `${name}: eight animated painting clips`);
+    assert.equal(s.clips, 9, `${name}: nine animated painting clips`);
     assert.equal(s.clipIds[0], '01-sunrise-el-zonte', `${name}: sunrise poster leads the cycle`);
     const hope = JSON.parse(await page.locator('.hero-slideshow').getAttribute('data-hero-clips'))[6];
     assert.deepEqual(hope, {id:'07-hope-vermillion-aurora', webm:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.webm', mp4:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.mp4', poster:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora-poster.webp'}, `${name}: trimmed Hope clip uses hero/v2`);
     const strawberry = JSON.parse(await page.locator('.hero-slideshow').getAttribute('data-hero-clips'))[7];
     assert.deepEqual(strawberry, {id:'08-strawberry-point-1', webm:'https://img.tjm.art/hero/v3/08-strawberry-point-1.webm?v=3', mp4:'https://img.tjm.art/hero/v3/08-strawberry-point-1.mp4?v=3', poster:'https://img.tjm.art/hero/v3/08-strawberry-point-1-poster.webp?v=3'}, `${name}: reanimated Strawberry Point clip uses hero/v3`);
+    const closeToTheEdge = JSON.parse(await page.locator('.hero-slideshow').getAttribute('data-hero-clips'))[8];
+    assert.deepEqual(closeToTheEdge, {id:'09-close-to-the-edge', webm:'https://img.tjm.art/hero/v1/09-close-to-the-edge.webm', mp4:'https://img.tjm.art/hero/v1/09-close-to-the-edge.mp4', poster:'https://img.tjm.art/hero/v1/09-close-to-the-edge-poster.webp'}, `${name}: Close to the Edge is clip 09 on hero/v1`);
     assert.match(s.poster, /\/hero\/v1\/01-sunrise-el-zonte-poster\.webp$/, `${name}: LCP poster`);
     assert.equal(s.posterPriority, 'high', `${name}: poster fetchpriority`);
     assert.equal(s.videos, 2, `${name}: two video layers`);
