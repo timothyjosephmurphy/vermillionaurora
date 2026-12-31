@@ -7,6 +7,7 @@ import catalog, { inventory } from './checkout-catalog.mjs';
 import { prints, printCatalogInstalledVersion } from './print-catalog-store.mjs';
 import syncWorks from './etsy-sync-source.mjs';
 import { readLive } from './catalog-d1.mjs';
+import { isWithdrawnFromSale, isWithdrawnPrint } from '../catalog/withdrawn-sales.mjs';
 let base = null;
 let applied = 'built';
 const refill = (target, source) => {
@@ -50,6 +51,10 @@ export function overlay(live) {
       for (const f of v.frames || []) { const fe = prints[`print-${w.id}-${v.key}-frame-${f.key}`]; if (fe) f.price = fe.amount; }
     }
   }
+  // Works withdrawn from sale entirely stay withdrawn even if older D1 rows still enable them.
+  for (const id of Object.keys(catalog)) if (isWithdrawnFromSale(id)) delete catalog[id];
+  for (const id of Object.keys(inventory)) if (isWithdrawnFromSale(id)) inventory[id] = { ...inventory[id], status: 'not-for-sale' };
+  for (const id of Object.keys(prints)) if (isWithdrawnPrint(id) || isWithdrawnFromSale(prints[id]?.productId)) delete prints[id];
   applied = live.rev;
 }
 export async function applyCatalogOverlay(env) {

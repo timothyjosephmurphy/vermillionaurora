@@ -29,7 +29,7 @@ export const wallArtworks=layout.artworks.map(position=>{
     imageWidth:print.imageSize.width*WALL_UNIT,imageHeight:print.imageSize.height*WALL_UNIT,
     fullSrc,sourceSha256:source.sha256,sourceWidth:source.widthPx,sourceHeight:source.heightPx,
     sources,
-    description:`${product.medium||'Watercolor'}${product.year?` · ${product.year}`:''}`
+    description:`${product.id==='cormorant-presiding-over-sunset-on-puget-sound'?'Outdoor acrylic':product.medium||'Watercolor'}${product.year?` · ${product.year}`:''}`
   };
 });
 export {layout as wallLayout};

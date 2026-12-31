@@ -90,7 +90,10 @@ test('several versions: primary shown, poster strip of buttons, keyboard reachab
     { id: 3, video_url: 'https://img.tjm.art/animations/c.mp4', poster_url: 'https://img.tjm.art/animations/c.webp', is_primary: 0, sort_order: 2 },
   ], 'Painting #354');
   assert.match(block, /data-src="https:\/\/img\.tjm\.art\/animations\/a\.mp4"/);
-  assert.match(block, /More versions/);
+  assert.match(block, /<p class="painting-animation-versions-label"[^>]*>Animations rendered from the original painting<\/p>/);
+  assert.match(block, /<\/video><p class="painting-animation-caption">Animation rendered from the original painting<\/p>/);
+  assert.match(block, /aria-label="Show animation 2 of 3"/);
+  assert.match(block, /aria-label="Animation rendered from the original painting: Painting #354"/);
   const buttons = block.match(/<button type="button" class="painting-animation-thumb"[^>]*>/g);
   assert.equal(buttons.length, 3);
   assert.match(buttons[0], /aria-pressed="true"/);

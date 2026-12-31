@@ -8,7 +8,7 @@ import {publicSlug} from '../catalog/urls.mjs';
 import {publicCartItem} from '../cloudflare/cart-policy.mjs';
 const origin='https://vermillionaurora.com',root=path.resolve('dist');
 const editions=Object.values(prints).filter(p=>p.sizeBasis==='image-proportional'&&!p.productId.startsWith('book-art-'));
-const ids=[...new Set(editions.map(p=>p.productId))];assert.equal(ids.length,148);assert.equal(editions.filter(p=>!p.frame).length,407);assert.equal(editions.filter(p=>p.frame).length,1221);
+const ids=[...new Set(editions.map(p=>p.productId))];assert.equal(ids.length,147);assert.equal(editions.filter(p=>!p.frame).length,404);assert.equal(editions.filter(p=>p.frame).length,1212);
 const available=editions.map(p=>({...publicCartItem({...p,quantity:1}),status:'available',methods:['paypal','bitcoin']}));
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox']});
 try {

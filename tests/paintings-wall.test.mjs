@@ -1,4 +1,5 @@
 import olderWorkProducts from '../catalog/older-work-products.mjs';
+import {isWithdrawnFromSale} from '../catalog/withdrawn-sales.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ test('the TJ wall draws every TJ work with a size or a print; Paul\'s wall every
   const drawnTJ=new Set(tjWall.artworks.map(a=>a.id)),listed=new Set(notToScale.map(i=>i.id));
   assert(tjWorks.every(p=>drawnTJ.has(p.id)!==listed.has(p.id)),'each TJ work is drawn or listed, never both');
   assert(tjWall.artworks.length>=204); // 205 before the Oct 15 2026 twin merge (archived-painting-412 = painting-studio-figure)
-  assert(tjWall.artworks.filter(a=>a.scaleBasis==='actual').length>=130&&tjWall.artworks.filter(a=>a.scaleBasis==='print').length>=71); // Nov 22 2026: Dawn and her father Pete at Burning Man prints removed (#901); it no longer has a print size for the wall
+  assert(tjWall.artworks.filter(a=>a.scaleBasis==='actual').length>=130&&tjWall.artworks.filter(a=>a.scaleBasis==='print').length>=70); // Nov 22 2026: Dawn and her father Pete at Burning Man prints removed (#901); it no longer has a print size for the wall
   const paulExpected=products.filter(p=>p.type==='painting'&&!p.bookGallery&&p.artist==='Paul Murphy'&&p.dimensions?.width>0&&p.dimensions?.height>0);
   assert.deepEqual(paulWall.artworks.map(a=>a.id).sort(),paulExpected.map(p=>p.id).sort());
   for(const [artist,wall] of walls){assert.equal(new Set(wall.artworks.map(a=>a.id)).size,wall.artworks.length);assert(wall.artworks.every(a=>a.artist===artist));}
@@ -92,9 +93,9 @@ test('works with neither a size nor a print are listed, not drawn',()=>{
   const drawn=new Set([...tjWall.artworks,...paulWall.artworks].map(a=>a.id));
   assert(notToScale.every(i=>!drawn.has(i.id)&&/^\/(paintings\/[a-z0-9-]+\/|products\/[a-z0-9-]+\/|commissions\/#[a-z]+)$/.test(i.href)));
   assert.equal(notToScale.filter(i=>i.kind==='Commission package').length,3);
-  assert.equal(notToScale.filter(i=>i.kind==='Archived painting').length,0);
+  assert.deepEqual(notToScale.filter(i=>i.kind==='Archived painting').map(i=>i.id),['archived-painting-354']);
 });
-test('the print wall includes the 54 archive additions',()=>{assert.equal(wallArtworks.length,77);assert(archiveProducts.every(p=>wallArtworks.some(a=>a.id===p.id)));});
+test('the print wall includes the 54 archive additions',()=>{assert.equal(wallArtworks.length,76);assert(archiveProducts.filter(p=>!isWithdrawnFromSale(p.id)).every(p=>wallArtworks.some(a=>a.id===p.id)));assert(!wallArtworks.some(a=>isWithdrawnFromSale(a.id)));});
 test('hang sets stay contiguous, triptychs are one row, and the four temples are a 2×2',()=>{
   const byId=new Map(tjWall.artworks.map(a=>[a.id,a]));
   const inch=a=>({x:a.x/WALL_UNIT,y:a.y/WALL_UNIT,w:a.width/WALL_UNIT,h:a.height/WALL_UNIT});

@@ -9,6 +9,7 @@ import collections from '../catalog/collections.json' with {type:'json'};
 import {readyPrints,config} from '../catalog/prints.mjs';
 import {wallArtworks} from '../src/data/gallery-wall.mjs';
 import {roomArtworks} from '../src/data/gallery-room.mjs';
+import {isWithdrawnFromSale} from '../catalog/withdrawn-sales.mjs';
 import {manifestCoversSource} from '../scripts/lib/print-master-file.mjs';
 
 test('all 54 archive masters retain exact bytes and offer native-resolution editions with three verified frames',async()=>{
@@ -21,6 +22,12 @@ test('all 54 archive masters retain exact bytes and offer native-resolution edit
     const masterPath=new URL('../static'+new URL(art.source.url).pathname,import.meta.url);
     try{const bytes=await readFile(masterPath);assert.equal(createHash('sha256').update(bytes).digest('hex'),recipe.sha256);}
     catch(error){if(error.code!=='ENOENT')throw error;assert.equal(manifestCoversSource(art.source)?.sha256,recipe.sha256,recipe.id);}
+    if(isWithdrawnFromSale(recipe.id)){
+      assert.equal(art.enabled,false,recipe.id);
+      assert.equal(Object.values(readyPrints).filter(v=>v.productId===recipe.id).length,0,recipe.id);
+      assert.equal(wallArtworks.filter(a=>a.id===recipe.id).length,0,recipe.id);
+      continue;
+    }
     assert(art.enabled&&!art.testOnly&&!art.sampleOnly);
     const base=Object.values(readyPrints).filter(v=>v.productId===recipe.id&&!v.mat&&!v.frame);
     assert(base.length>0,recipe.id);
@@ -32,7 +39,7 @@ test('all 54 archive masters retain exact bytes and offer native-resolution edit
     }
     assert.equal(wallArtworks.filter(a=>a.id===recipe.id).length,1,recipe.id);
   }
-  assert.equal(wallArtworks.length,77);
+  assert.equal(wallArtworks.length,76);
   assert.equal(roomArtworks.length,24,'Expanded Print Wall does not overcrowd the curated 3D room');
 });
 

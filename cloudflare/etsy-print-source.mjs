@@ -1,5 +1,5 @@
 // Generated from the approved print catalog. Do not edit by hand.
-export const sourcePrintVersion="587bd5150661f417cd79";
+export const sourcePrintVersion="0047acc2da0c6339a5ab";
 export default [
   {
     "id": "warszawska-syrenka",

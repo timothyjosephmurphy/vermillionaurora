@@ -1,4 +1,5 @@
 import {finerworksOptions} from './finerworks-options.mjs';
+import {isWithdrawnFromSale} from './withdrawn-sales.mjs';
 // Image measurements are independent of the vendor's paper measurements.
 export const PRINT_SCALES = [
   {key:'full',label:'Original-size print',scale:1},
@@ -29,6 +30,7 @@ export function resolutionFor(source,image) {
 // Buyer-facing sizes show one decimal place; the catalog keeps exact values for fulfillment.
 export function sizeLabel(size) {return `${Number(size.width.toFixed(1))} × ${Number(size.height.toFixed(1))} in`;}
 export function printOptions(product,config,papers) {
+  if(isWithdrawnFromSale(product?.id))return [];
   if(config.provider==='finerworks')return finerworksOptions(product,config,papers,{PRINT_SCALES,scaledDimensions,inches,resolutionFor});
   if(product.type!=='painting'||!product.dimensions)return [];
   const art=config.artworks[product.id]||{},testOnly=art.testOnly===true,dimensions=art.dimensions||product.dimensions;

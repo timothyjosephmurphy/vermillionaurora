@@ -19294,7 +19294,7 @@
       }
     },
     "archived-painting-354": {
-      "enabled": true,
+      "enabled": false,
       "sizing": "image-proportional",
       "sizingApproved": true,
       "paper": "watercolor-bright-white",
