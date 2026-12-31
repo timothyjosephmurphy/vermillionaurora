@@ -30,6 +30,7 @@ import { withSiteSecurityHeaders, handleCspReport, CSP_REPORT_PATH } from './sec
 import { isPrintMasterRequest, servePrintMaster, PRINT_MASTER_WORKER_FIRST } from './print-masters.mjs';
 import { blogResponse, isBlogWorkerPath } from './blog-pages.mjs';
 import { HERO_MANIFEST_PATH, heroManifestResponse } from './hero-manifest.mjs';
+import { withPaintingAnimation } from './painting-animations.mjs';
 import { climbResponse, isClimbPath } from './climb.mjs';
 import { deltoidResponse, isDeltoidPath } from './deltoid-gate.mjs';
 import {
@@ -198,8 +199,9 @@ export default {
     // Live catalog (tjm-catalog D1): owner admin, and catalog pages patched at request time (built page on any D1 error).
     if (/^\/catalog-admin(?:\/|$)/.test(url.pathname)) return withSiteSecurityHeaders(await catalogAdmin(request, env, ctx));
     if (CATALOG_PATHS(url.pathname) && url.hostname === (env.PRIMARY_HOST || 'tjm.art')) {
-      try { return withSiteSecurityHeaders(await catalogResponse(request, env, ctx)); } catch { return env.ASSETS.fetch(request); }
+      // Painting pages with animated versions in D1 (painting_animations) get the animation block under the still.
+      try { return withSiteSecurityHeaders(await withPaintingAnimation(await catalogResponse(request, env, ctx), request, env)); } catch { return env.ASSETS.fetch(request); }
     }
-    return env.ASSETS.fetch(request);
+    return withPaintingAnimation(await env.ASSETS.fetch(request), request, env);
   },
 };
