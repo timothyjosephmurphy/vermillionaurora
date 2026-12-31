@@ -43,6 +43,7 @@ export const PLAY_WORKER_FIRST = ['/play', '/play/*'];
 
 export const PRINT_MASTER_WORKER_FIRST = ['/print-masters/*', '/api/print-master/*'];
 export const CSP_REPORT_PATHS = ['/csp-report'];
+export const HERO_MANIFEST_PATHS = ['/api/hero-manifest'];
 
 // /blog/* has to run first: not_found_handling is 404-page, so a story that exists
 // only in D1 would never reach the Worker. Known static slugs are passed straight
@@ -77,6 +78,7 @@ export const WORKER_FIRST_PATTERNS = [
   ...PLAY_WORKER_FIRST,
   ...PRINT_MASTER_WORKER_FIRST,
   ...CSP_REPORT_PATHS,
+  ...HERO_MANIFEST_PATHS,
   ...BLOG_WORKER_FIRST,
   ...CLIMB_WORKER_FIRST,
   ...DELTOID_WORKER_FIRST,

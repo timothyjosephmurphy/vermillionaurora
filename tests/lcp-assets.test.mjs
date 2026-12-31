@@ -109,8 +109,10 @@ test('home and product source keep the LCP image eager and preconnect early', ()
   const painting = read('src/components/PaintingImage.astro');
   assert.match(home, /rel="preconnect" href="https:\/\/img\.tjm\.art" crossorigin/);
   assert.match(home, /class="hero-poster"[^>]*loading="eager"[^>]*fetchpriority="high"/);
-  assert.match(home, /01-sunrise-el-zonte/);
-  assert.match(home, /\$\{id\}-poster\.webp/);
+  const heroClips = read('src/data/hero-clips.mjs');
+  assert.match(home, /\.\.\/data\/hero-clips\.mjs/);
+  assert.match(heroClips, /01-sunrise-el-zonte/);
+  assert.match(heroClips, /\$\{id\}-poster\.webp/);
   assert.doesNotMatch(home, /painting-wall-peek/);
   assert.match(home, /src="script\.js" defer/);
   assert.match(product, /rel="preconnect" href="https:\/\/img\.tjm\.art" crossorigin/);

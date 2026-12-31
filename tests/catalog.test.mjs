@@ -388,12 +388,13 @@ test('the homepage ends Exhibitions with the framed print wall',()=>{
  assert.equal($('.hero-slideshow .hero-video').length,2);
  assert.match($('.hero-poster').attr('src')||'',/https:\/\/img\.tjm\.art\/hero\/v1\/01-sunrise-el-zonte-poster\.webp$/);
  const heroClips=JSON.parse($('.hero-slideshow').attr('data-hero-clips')||'[]');
+ assert.equal($('.hero-slideshow').attr('data-hero-manifest'),'/api/hero-manifest');
  assert.equal(heroClips.length,9);
  assert.deepEqual(heroClips.map(c=>c.id),['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles','07-hope-vermillion-aurora','08-strawberry-point-1','09-close-to-the-edge']);
  assert.deepEqual(heroClips.slice(0,6).map(c=>[c.webm,c.mp4,c.poster]),['01-sunrise-el-zonte','02-el-zonte-at-dawn','03-el-zonte-before-dawn','04-flamenco-guitarist-zihuatanejo','05-sedona-bell-rock','06-sunset-twelve-apostles'].map(id=>[`https://img.tjm.art/hero/v1/${id}.webm`,`https://img.tjm.art/hero/v1/${id}.mp4`,`https://img.tjm.art/hero/v1/${id}-poster.webp`]));
  assert.deepEqual(heroClips[6],{id:'07-hope-vermillion-aurora',webm:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.webm',mp4:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora.mp4',poster:'https://img.tjm.art/hero/v2/07-hope-vermillion-aurora-poster.webp'});
  assert.deepEqual(heroClips[7],{id:'08-strawberry-point-1',webm:'https://img.tjm.art/hero/v3/08-strawberry-point-1.webm?v=3',mp4:'https://img.tjm.art/hero/v3/08-strawberry-point-1.mp4?v=3',poster:'https://img.tjm.art/hero/v3/08-strawberry-point-1-poster.webp?v=3'});
-assert.deepEqual(heroClips[8],{id:'09-close-to-the-edge', webm:'https://img.tjm.art/hero/v1/09-close-to-the-edge.webm', mp4:'https://img.tjm.art/hero/v1/09-close-to-the-edge.mp4', poster:'https://img.tjm.art/hero/v1/09-close-to-the-edge-poster.webp'});
+ assert.deepEqual(heroClips[8],{id:'09-close-to-the-edge',webm:'https://img.tjm.art/hero/v1/09-close-to-the-edge.webm',mp4:'https://img.tjm.art/hero/v1/09-close-to-the-edge.mp4',poster:'https://img.tjm.art/hero/v1/09-close-to-the-edge-poster.webp'});
  // The 3D gallery left the top nav to keep it on one line (TJ, Nov 12 2026); it stays in the hero and footer.
  assert.equal($('.main-nav a[href="https://tjm.art/play/"]').length,0);
  assert.equal($('.site-footer a[href="https://tjm.art/play/"]').length,1);
