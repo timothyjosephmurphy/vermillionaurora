@@ -1,9 +1,9 @@
 {
  "schema": 1,
  "meta": {
-  "catalog_version": "9d24d61afcf693d2e8b1",
-  "print_version": "587bd5150661f417cd79",
-  "rev": "1604"
+  "catalog_version": "1f9d208d150a203cc952",
+  "print_version": "0047acc2da0c6339a5ab",
+  "rev": "1605"
  },
  "paintings": [
   {
@@ -10926,8 +10926,8 @@
    "image_h": 24.2967,
    "paper_w": 19.8,
    "paper_h": 26.3,
-   "enabled": 1,
-   "updated_at": "2026-10-30T02:35:28.904Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-full-frame-black",
@@ -10940,8 +10940,8 @@
    "image_h": 24.2967,
    "paper_w": 19.8,
    "paper_h": 26.3,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-full-frame-natural",
@@ -10954,8 +10954,8 @@
    "image_h": 24.2967,
    "paper_w": 19.8,
    "paper_h": 26.3,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-full-frame-white",
@@ -10968,8 +10968,8 @@
    "image_h": 24.2967,
    "paper_w": 19.8,
    "paper_h": 26.3,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-medium",
@@ -10982,8 +10982,8 @@
    "image_h": 18.22,
    "paper_w": 15.35,
    "paper_h": 20.22,
-   "enabled": 1,
-   "updated_at": "2026-10-30T02:35:28.904Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-medium-frame-black",
@@ -10996,8 +10996,8 @@
    "image_h": 18.22,
    "paper_w": 15.35,
    "paper_h": 20.22,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-medium-frame-natural",
@@ -11010,8 +11010,8 @@
    "image_h": 18.22,
    "paper_w": 15.35,
    "paper_h": 20.22,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-medium-frame-white",
@@ -11024,8 +11024,8 @@
    "image_h": 18.22,
    "paper_w": 15.35,
    "paper_h": 20.22,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-small",
@@ -11038,8 +11038,8 @@
    "image_h": 12.1467,
    "paper_w": 10.9,
    "paper_h": 14.15,
-   "enabled": 1,
-   "updated_at": "2026-10-30T02:35:28.904Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-small-frame-black",
@@ -11052,8 +11052,8 @@
    "image_h": 12.1467,
    "paper_w": 10.9,
    "paper_h": 14.15,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-small-frame-natural",
@@ -11066,8 +11066,8 @@
    "image_h": 12.1467,
    "paper_w": 10.9,
    "paper_h": 14.15,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-354-small-frame-white",
@@ -11080,8 +11080,8 @@
    "image_h": 12.1467,
    "paper_w": 10.9,
    "paper_h": 14.15,
-   "enabled": 1,
-   "updated_at": "2026-11-12T08:55:45.484Z"
+   "enabled": 0,
+   "updated_at": "2026-12-31T08:56:39.301Z"
   },
   {
    "id": "print-archived-painting-362-full",
