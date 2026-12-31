@@ -1,4 +1,4 @@
-// Animated versions of original paintings on their product pages (/paintings/<slug>/).
+// Animations rendered from original paintings on their product pages (/paintings/<slug>/).
 // Rows live in the tjm-catalog D1 table painting_animations (catalog/d1/painting-animations-schema.sql),
 // one row per animation. The still painting stays the main image (and the LCP element); the animation block is
 // added under it inside .product-media, with the video lazy-loaded by its own script.
@@ -58,6 +58,7 @@ export const ANIMATION_STYLE = `<style>
 .painting-animation{margin:1.5rem 0 0;max-width:100%}
 .painting-animation-heading{margin:0 0 .6rem;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .painting-animation-video{display:block;width:auto;height:auto;max-width:100%;max-height:75vh;background:var(--paper);border:1px solid var(--line)}
+.painting-animation-caption{margin:.5rem 0 0;font-size:.85rem;color:var(--muted)}
 .painting-animation-versions{margin-top:.9rem}
 .painting-animation-versions-label{margin:0 0 .5rem;font-size:.8rem;color:var(--muted)}
 .painting-animation-strip{display:flex;flex-wrap:wrap;gap:.6rem;margin:0;padding:0;list-style:none}
@@ -132,17 +133,18 @@ export function animationBlock(rows, paintingTitle = '') {
   const size = w && h ? ` width="${w}" height="${h}"` : '';
   const ratio = w && h ? ` style="aspect-ratio: ${w} / ${h}"` : '';
   const strip = versions.length > 1
-    ? `<div class="painting-animation-versions"><p class="painting-animation-versions-label" id="painting-animation-versions-label">More versions</p>` +
+    ? `<div class="painting-animation-versions"><p class="painting-animation-versions-label" id="painting-animation-versions-label">Animations rendered from the original painting</p>` +
       `<ul class="painting-animation-strip" aria-labelledby="painting-animation-versions-label">` +
       versions.map((v, i) => {
         const thumb = safeUrl(v.poster_url) ? `<img src="${esc(v.poster_url)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${i + 1}</span>`;
-        return `<li><button type="button" class="painting-animation-thumb" aria-pressed="${i === 0 ? 'true' : 'false'}" aria-label="Show animated version ${i + 1} of ${versions.length}" data-video="${esc(v.video_url)}"${safeUrl(v.poster_url) ? ` data-poster="${esc(v.poster_url)}"` : ''}${dim(v.width) && dim(v.height) ? ` data-width="${dim(v.width)}" data-height="${dim(v.height)}"` : ''}>${thumb}</button></li>`;
+        return `<li><button type="button" class="painting-animation-thumb" aria-pressed="${i === 0 ? 'true' : 'false'}" aria-label="Show animation ${i + 1} of ${versions.length}" data-video="${esc(v.video_url)}"${safeUrl(v.poster_url) ? ` data-poster="${esc(v.poster_url)}"` : ''}${dim(v.width) && dim(v.height) ? ` data-width="${dim(v.width)}" data-height="${dim(v.height)}"` : ''}>${thumb}</button></li>`;
       }).join('') +
       `</ul></div>`
     : '';
-  return `<section class="painting-animation" data-painting-animation aria-label="Animated version of ${esc(name)}">` +
-    `<h2 class="painting-animation-heading">Animated version</h2>` +
-    `<video class="painting-animation-video" muted loop playsinline preload="none"${poster}${size}${ratio} data-src="${esc(first.video_url)}" aria-label="Animated version of ${esc(name)}" disablepictureinpicture disableremoteplayback></video>` +
+  return `<section class="painting-animation" data-painting-animation aria-label="${versions.length > 1 ? 'Animations' : 'Animation'} rendered from the original painting: ${esc(name)}">` +
+    `<h2 class="painting-animation-heading">Animation</h2>` +
+    `<video class="painting-animation-video" muted loop playsinline preload="none"${poster}${size}${ratio} data-src="${esc(first.video_url)}" aria-label="Animation rendered from the original painting: ${esc(name)}" disablepictureinpicture disableremoteplayback></video>` +
+    `<p class="painting-animation-caption">Animation rendered from the original painting</p>` +
     strip +
     `</section>` + ANIMATION_STYLE + ANIMATION_SCRIPT;
 }

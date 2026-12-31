@@ -1,5 +1,5 @@
 // Generated from the approved catalog for the targeted Etsy sync. Do not edit by hand.
-export const syncSourceVersion="587bd5150661f417cd79";
+export const syncSourceVersion="0047acc2da0c6339a5ab";
 export default [
   {
     "id": "el-zonte-before-dawn",

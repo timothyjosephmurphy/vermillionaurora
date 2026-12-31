@@ -13,6 +13,7 @@ import strawberryPointProducts from './strawberry-point-products.mjs';
 // Medium (mediumDisplay). It is deliberately NOT written to `medium`, because the Painting Wall and 3D walkthrough group
 // works by medium-or-eyebrow. Paul Murphy's works (TJ, Oct 22): Watercolor, 2025, shown the same way (yearDisplay).
 const withMedium=p=>p.type!=='painting'||p.medium?p
+  :p.id==='cormorant-presiding-over-sunset-on-puget-sound'?{...p,mediumDisplay:'Outdoor acrylic'}
   :p.artist==='TJ Murphy'?{...p,mediumDisplay:'Watercolor pastel'}
   :p.artist==='Paul Murphy'?{...p,mediumDisplay:'Watercolor',...(p.year?{}:{yearDisplay:2025})}:p;
 // Short factual descriptions (short-descriptions.json) go first, ahead of any story already on the record.

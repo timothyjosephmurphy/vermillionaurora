@@ -2,7 +2,9 @@
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import PrintOptions from '../../components/PrintOptions.astro';
-import {proposals} from '../../../catalog/prints.mjs';
+import {proposals as allProposals} from '../../../catalog/prints.mjs';
+import {isWithdrawnFromSale} from '../../../catalog/withdrawn-sales.mjs';
+const proposals=allProposals.filter(({product})=>!isWithdrawnFromSale(product.id));
 import {publicImageSrc} from '../../data/public-image.mjs';
 export function getStaticPaths(){return proposals.map(({product})=>({params:{slug:product.slug},props:{product}}));}
 const {product}=Astro.props;

@@ -439,7 +439,6 @@ print-preview/archived-painting-249/index.html
 print-preview/archived-painting-301/index.html
 print-preview/archived-painting-307/index.html
 print-preview/archived-painting-308/index.html
-print-preview/archived-painting-354/index.html
 print-preview/archived-painting-362/index.html
 print-preview/archived-painting-363/index.html
 print-preview/archived-painting-364/index.html

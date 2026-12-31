@@ -1,4 +1,5 @@
 import manifest from './archive-paintings.json' with {type:'json'};
+import {isWithdrawnFromSale} from './withdrawn-sales.mjs';
 import {deriveParcel} from './shipping.mjs';
 import {estimatePaperParcelWeightLb} from './shipping-estimates.mjs';
 
@@ -19,7 +20,8 @@ export default archivePaintings.map(p => {
   return {
     id:p.id,slug:p.id,type:'painting',title:archiveTitle(p),artist:'TJ Murphy',
     description:p.description||`${archiveTitle(p)} by TJ Murphy, from Archived Paintings.${p.index!==null&&p.inscription&&p.inscription!==archiveTitle(p)?` ${p.inscription}.`:''}`,
-    eyebrow:'Archived Paintings',listing:{status:price?'available':'not-for-sale',price},
+    eyebrow:'Archived Paintings',listing:{status:price&&!isWithdrawnFromSale(p.id)?'available':'not-for-sale',price:isWithdrawnFromSale(p.id)?null:price},
+    ...(isWithdrawnFromSale(p.id)?{withdrawnFromSale:true}:{}),
     medium:p.medium||null,year:p.year||null,dimensions,
     facts:[
       ...(p.index===null?[]:[{label:'Archive index',value:`#${p.index}`}]),

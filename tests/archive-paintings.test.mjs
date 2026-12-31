@@ -1,3 +1,4 @@
+import {isWithdrawnFromSale} from '../catalog/withdrawn-sales.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -69,9 +70,9 @@ test('archive gallery and all painting pages render and are discoverable',()=>{
     if(!isPublicPainting(p.id))continue;
     const page=load(fs.readFileSync(`dist/paintings/${publicSlug(p.id)}/index.html`,'utf8'));
     assert.equal(page('h1').text(),p.title);
-    assert.equal(page('.product-availability').text(),p.listing.status==='available'?'Available':p.archive.originalWithdrawn?'Not for sale':'Archived painting');
-    assert.equal(page('.product-purchase-actions').length,1);
-    assert.equal(page('[data-print-open]').length,1,'Every archive painting has purchasable print editions');
+    assert.equal(page('.product-availability').text(),isWithdrawnFromSale(p.id)?'Not for sale':p.listing.status==='available'?'Available':p.archive.originalWithdrawn?'Not for sale':'Archived painting');
+    assert.equal(page('.product-purchase-actions').length,isWithdrawnFromSale(p.id)?0:1);
+    assert.equal(page('[data-print-open]').length,isWithdrawnFromSale(p.id)?0:1,'Every archive painting still offered has purchasable print editions');
     assert.equal(page('[data-original-purchase]').length,p.listing.status==='available'?1:0);
     assert.equal(page('.product-back').attr('href'),'/gallery/archived/');
     assert(page('.painting-image-trigger img').attr('srcset'));
