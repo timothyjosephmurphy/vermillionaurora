@@ -162,3 +162,26 @@ test('seed script maps archive slugs, orders primary then versions, and rejects 
   db.exec(sql); // re-running refreshes rather than duplicating
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM painting_animations').get().n, 4);
 });
+
+test('seed script reads the keepers list, maps dates and stores provenance in notes, ignoring excluded lists', () => {
+  const dir = fs.mkdtempSync('/tmp/anim-keepers-');
+  const input = `${dir}/keepers.json`;
+  const anim = (n, extra = {}) => ({ video_url: `https://img.tjm.art/painting-animations/v1/${n}.mp4`, poster_url: `https://img.tjm.art/painting-animations/v1/${n}-poster.jpg`, service: 'Grok Imagine', model: 'm', date: '2026-12-30', prompt: null, duration_s: 6, width: 720, height: 960, source_ledger: '/workspace/painting-animations/batch9/clips.json', md5: 'abc', ...extra });
+  fs.writeFileSync(input, JSON.stringify({
+    pending_excluded: [{ archive_slug: 'archived-painting-1', public_slug: 'rainier-from-denny-blaine-at-sunrise-i', primary: anim('excluded') }],
+    keepers: [{ public_slug: 'painting-354', archive_slug: 'archived-painting-354', title: 'Painting #354', primary: anim('p', { note: "TJ's pick" }), versions: [anim('v1', { version_note: 'earlier cut' })] }],
+    not_listed_composites: [{ archive_slug: 'archived-painting-15', primary: anim('composite') }],
+  }));
+  const r = spawnSync(process.execPath, ['scripts/seed-painting-animations.mjs', input], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const db = new DatabaseSync(':memory:');
+  db.exec(SCHEMA);
+  db.exec(r.stdout);
+  db.exec(r.stdout);
+  const rows = db.prepare('SELECT product_slug, video_url, created, prompt, notes, is_primary, sort_order FROM painting_animations ORDER BY sort_order').all();
+  assert.equal(rows.length, 2);
+  assert.deepEqual({ ...rows[0] }, { product_slug: 'painting-354', video_url: 'https://img.tjm.art/painting-animations/v1/p.mp4', created: '2026-12-30', prompt: null, notes: "TJ's pick | source_ledger: batch9/clips.json | md5: abc", is_primary: 1, sort_order: 0 });
+  assert.equal(rows[1].notes, 'earlier cut | source_ledger: batch9/clips.json | md5: abc');
+  assert.equal(rows[1].is_primary, 0);
+  assert.doesNotMatch(r.stdout, /excluded\.mp4|composite\.mp4/);
+});

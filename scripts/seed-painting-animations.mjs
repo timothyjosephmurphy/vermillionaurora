@@ -8,9 +8,10 @@
 //   npx wrangler d1 execute tjm-catalog --remote --file=seed.sql
 //
 // Accepted shapes (keys are matched loosely):
-//   [ {painting}, ... ] | { paintings: [...] } | { keepers: [...] } | { "<slug>": {painting}, ... }
-//   painting: { archive_slug | slug | painting_slug, product_slug?, title?, primary: {version} | version fields, versions?: [{version}] }
-//   version:  { video_url | video | url | file | path, poster_url | poster, service, model, created, prompt, duration_s | duration, width, height, notes }
+//   [ {painting}, ... ] | { keepers: [...] } | { paintings: [...] } | { "<slug>": {painting}, ... }
+// Only the keepers list is read; other lists in the file (pending_excluded, not_listed_composites) are ignored.
+//   painting: { archive_slug | slug | painting_slug, public_slug? | product_slug?, title?, primary: {version} | version fields, versions?: [{version}] }
+//   version:  { video_url | video | url | file | path, poster_url | poster, service, model, created | date, prompt, duration_s | duration, width, height, notes | note, version_note, source_ledger, md5 }
 // product_slug is the public slug (/paintings/<product_slug>/), mapped from the archive slug with painting-url-map.json.
 // Local media paths are rewritten to https://img.tjm.art/animations/<basename>; uploads.json lists the local -> R2 key copies.
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ const data = JSON.parse(fs.readFileSync(input, 'utf8'));
 
 function entries(d) {
   if (Array.isArray(d)) return d;
-  for (const k of ['paintings', 'keepers', 'items', 'rows']) if (Array.isArray(d?.[k])) return d[k];
+  for (const k of ['keepers', 'paintings', 'items', 'rows']) if (Array.isArray(d?.[k])) return d[k];
   if (d && typeof d === 'object') return Object.entries(d).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => ({ slug: k, ...v }));
   return [];
 }
@@ -76,7 +77,12 @@ function versionRow(v, painting) {
     duration_s: pick(v, ['duration_s', 'duration', 'durationSeconds', 'seconds']),
     width: pick(v, ['width', 'w']),
     height: pick(v, ['height', 'h']),
-    notes: pick(v, ['notes', 'note']),
+    notes: [
+      pick(v, ['notes', 'note']),
+      pick(v, ['version_note']),
+      pick(v, ['source_ledger']) ? 'source_ledger: ' + String(typeof v.source_ledger === 'object' ? JSON.stringify(v.source_ledger) : v.source_ledger).replace(/^.*\/painting-animations\//, '') : null,
+      pick(v, ['md5']) ? 'md5: ' + v.md5 : null,
+    ].filter(Boolean).join(' | ') || null,
     title: pick(v, ['title']) ?? pick(painting, ['title']),
   };
 }
